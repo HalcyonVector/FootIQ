@@ -1,7 +1,7 @@
 {
-  "asset": "footiq-data-e16624347165.zip",
-  "sha256": "e16624347165e7b302186cfe4e969271f92811bb3d55d50ce8efad58612b5c98",
-  "bytes": 284347863,
-  "built": "2026-11-22",
-  "url": "https://github.com/HalcyonVector/FootIQ/releases/download/data/footiq-data-e16624347165.zip"
+  "asset": "footiq-data-aec81ab71363.zip",
+  "sha256": "aec81ab7136314465f4cae474a198d62d2ad5620b7b00bcf56cad31f2971d98b",
+  "bytes": 291227736,
+  "built": "2026-12-08",
+  "url": "https://github.com/HalcyonVector/FootIQ/releases/download/data/footiq-data-aec81ab71363.zip"
 }
