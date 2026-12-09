@@ -2146,3 +2146,35 @@ footer {
 
 /* Compare header: the "Limited sample" chip under a player's team line */
 .cph-warn{display:inline-block;margin-top:5px;font-size:11px;padding:2px 8px}
+
+/* ══ Player home page: Breakout players, linked tiles and cards, method cards ══ */
+.section-sub{max-width:640px;margin:10px auto 0;font-size:13px;color:var(--muted);line-height:1.6}
+.breakout-section{margin:48px 0}
+.breakout-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.breakout-card{display:flex;flex-direction:column;gap:4px;padding:18px;text-decoration:none;color:inherit;
+  transition:transform .25s,border-color .25s}
+.breakout-card:hover{transform:translateY(-3px);border-color:rgba(236,72,153,.35)}
+.bo-name{font-size:15px;font-weight:700;color:var(--text)}
+.bo-meta{font-size:12px;color:var(--muted)}
+.bo-rating{margin-top:8px;font-size:13px;color:var(--dim)}
+.bo-from{color:var(--muted)}
+.bo-to{font-weight:800;color:var(--c0);font-size:16px}
+.bo-change{font-weight:700;color:#22c55e;margin-left:4px}
+.bo-stat{font-size:12px;color:var(--muted);margin-top:2px}
+a.league-badge,a.feature-card{text-decoration:none;color:inherit}
+/* league logos are made for a light page: a light backing keeps the dark ones (Premier League, Eredivisie) visible */
+.lb-img{background:#eef1f6;padding:6px;border-radius:10px}
+.fc-example{margin-top:auto;font-size:12px;font-weight:600;color:var(--c0)}
+.how-grid{grid-template-columns:repeat(2,1fr)}
+.hint-recent{text-decoration:none}
+@media(max-width:900px){.breakout-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+  .how-grid{grid-template-columns:1fr}
+  /* two to a row on a phone, tighter, so eight players fit in about one screen */
+  .breakout-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .breakout-card{padding:12px;gap:2px}
+  .bo-name{font-size:13.5px;line-height:1.25}
+  .bo-meta,.bo-stat{font-size:11px}
+  .bo-rating{font-size:12px;margin-top:5px}
+  .bo-to{font-size:14px}
+}

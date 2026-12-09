@@ -427,7 +427,8 @@ def index():
 
 @app.route("/player")
 def player_page():
-    return render_template("player.html", leagues=LEAGUES, **_season_pickers())
+    from core.advanced import extras
+    return render_template("player.html", leagues=LEAGUES, home=extras.page_info(), **_season_pickers())
 
 
 @app.route("/compare")

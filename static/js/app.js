@@ -197,8 +197,55 @@ function smoothScrollTo(targetY, duration = 900) {
 // ─────────────────────────────────────────────────────────────────────────────
 // Select primary player → fetch Advanced Metrics + Combination Play
 // ─────────────────────────────────────────────────────────────────────────────
+// ── Links that open a tab, and the players you opened recently ──────────────
+// /player?...&tab=passing opens that tab once the stats are in (the home page's example cards);
+// tab=similar scrolls down to the similar players instead.
+let _pendingTab = new URLSearchParams(location.search).get("tab");
+
+function _openTabFromLink(want) {
+  if (want === "similar") {
+    advancedSection.scrollIntoView({ behavior: "smooth", block: "end" });     // the similar players load once this is in view
+    let tries = 0;
+    const wait = setInterval(() => {
+      const sim = document.getElementById("similar-section");
+      if (sim && sim.style.display === "block") { clearInterval(wait); sim.scrollIntoView({ behavior: "smooth", block: "start" }); }
+      else if (++tries > 60) clearInterval(wait);
+    }, 250);
+    return;
+  }
+  const btn = advTabs && advTabs.querySelector(`.adv-tab-btn[data-cat="${want}"]`);
+  if (!btn) return;
+  btn.click();
+  advancedSection.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+const RECENT_KEY = "footiq.recent", RECENT_MAX = 6;
+
+function _rememberPlayer(p) {
+  // kept in this browser only (localStorage): nothing is sent anywhere
+  try {
+    const keep = { id: p.id, name: p.name, team: p.team, league: p.league, season: p.season };
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").filter(x => x.id !== keep.id);
+    localStorage.setItem(RECENT_KEY, JSON.stringify([keep, ...list].slice(0, RECENT_MAX)));
+  } catch { /* storage blocked: no recent list */ }
+}
+
+function _renderRecent() {
+  const box = document.getElementById("search-hints");
+  if (!box) return;
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return; }
+  if (!list.length) return;                 // a first visit keeps the example names
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  box.innerHTML = `<span>Recent:</span>` + list.map(p =>
+    `<a class="hint-btn hint-recent" title="${esc(p.team)} · ${esc(p.league)} ${esc(p.season)}"
+        href="/player?player_id=${encodeURIComponent(p.id)}&league=${encodeURIComponent(p.league)}&season=${encodeURIComponent(p.season)}">${esc(p.name)}</a>`
+  ).join("");
+}
+
 async function selectPrimaryPlayer(player, { scroll = true } = {}) {
   primaryPlayer = player;
+  _rememberPlayer(player);
   _syncPrimaryFilters(player);
   resetLinkupState();
   _writeShareUrl(player);
@@ -540,6 +587,7 @@ async function fetchAdvancedStats(player, holdUntil) {
     if (holdUntil) await holdUntil;        // reveal it after the overview has taken (or given up) its place above
     if (primaryPlayer !== player || mine !== _advToken) return null;  // the user already moved on
     advancedSection.style.display = "block";
+    if (_pendingTab) { const want = _pendingTab; _pendingTab = null; setTimeout(() => _openTabFromLink(want), 300); }
     return true;
   } catch {
     if (mine !== _advToken) return null;
@@ -981,7 +1029,7 @@ document.querySelector(".search-card")?.addEventListener("click", e => e.stopPro
 // ─────────────────────────────────────────────────────────────────────────────
 // Hint buttons (pre-fill search)
 // ─────────────────────────────────────────────────────────────────────────────
-document.querySelectorAll(".hint-btn").forEach(btn => {
+document.querySelectorAll(".hint-btn:not(.hint-recent)").forEach(btn => {
   btn.addEventListener("click", e => {
     e.stopPropagation();
     const searchEl = document.getElementById("main-search");
@@ -1017,6 +1065,7 @@ async function initFromQuery() {
 initMainDropdown();
 initMainSearch();
 initFromQuery();
+_renderRecent();
 
 // Theme Toggle
 const themeBtn = document.getElementById("theme-toggle");

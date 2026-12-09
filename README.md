@@ -41,11 +41,12 @@ What the data showed, and the problems found while building it:
 
 ### Player Page
 
+- Before a search, the page leads with the data: live counts (competitions, seasons, matches, players, metrics), a Breakout players row (the eight biggest rating rises from last season to this one, two per position, same league in both seasons, 900+ league minutes in each, with the rating category that rose most), the players you opened recently (kept only in your browser), competition tiles that open that competition's current table, example links into each tab, and a short note on how the numbers are built.
 - Search across 15 competitions; every metric is a percentile against same-position players in the same season, ranked on minutes-adjusted values (see Data Source). The season pickers open on the newest season that is mostly played (2025-26 at the moment), and seasons still in progress are marked as such.
 - 12 Advanced Metrics tabs: Passing, Shooting and Footedness, Carrying, Half-Spaces, Tempo Control, Decision Making, Final Third, Aerial Duels, Defending, Hold-Up Play, Post-Recovery and Link-Up. Goalkeepers get a Goalkeeping tab instead.
 - A "Profile at a glance" radar of the player's average percentile in every category, above the tabs.
 - A switch for who the percentiles are ranked against: every competition that season (the default), the Top 5 leagues together (Premier League, La Liga, Serie A, Bundesliga, Ligue 1; offered to players in those leagues), or only the player's own competition. The bars, radar, strengths, composite rating and per-tab charts all follow it.
-- A season switcher for every competition and season a player appears in, and shareable URLs (`/player?player_id=&league=&season=`).
+- A season switcher for every competition and season a player appears in, and shareable URLs (`/player?player_id=&league=&season=`, plus `&tab=` to open a tab).
 - A position-weighted Composite Rating that combines every category with a power mean, so a player's strongest categories are rewarded rather than diluted by ones that were never their job.
 - Final Third scored two ways: Completeness (a geometric-mean floor across four pillars) and Impact (per-touch value from the two strongest pillars).
 - Sample warnings: a "Missing matches" chip when more than 5% of a competition-season's matches have no event data at the source, a "Limited sample" badge under 450 minutes and a third of the team's minutes, an "Early season" chip while the competition is in progress, and a "noisy" flag on metrics that repeat only weakly from one season to the next (hover any metric for its season-to-season correlation).
@@ -146,7 +147,7 @@ The raw match-event JSON lives outside the repo (`WHOSCORED_CACHE_DIR` in `core/
 python scraping/scrape_whoscored.py            # resumable, safe to re-run or interrupt
 python scraping/build_advanced_metrics.py      # raw cache to data/advanced/*.parquet
 python scraping/build_overview_data.py         # Season Overview tables and the xG model (about 15 minutes)
-python scraping/build_extras.py                # home-page facts, metric reliability, coverage table (seconds)
+python scraping/build_extras.py                # home-page facts, Breakout players, metric reliability, coverage table (about 15 min)
 python scraping/check_data_health.py           # reports matches with no usable events
 python scraping/data_release.py publish        # uploads the dataset and rewrites data/DATA_VERSION
 ```
@@ -182,7 +183,7 @@ FootIQ/
 │       ├── overview.py, xg.py     Season Overview tables and the xG model
 │       ├── tables.py              League tables and team pages
 │       ├── store.py               Lazy-loaded parquet access and memory trimming
-│       ├── extras.py              Precomputed home-page facts, metric reliability and coverage (extras.json)
+│       ├── extras.py              Precomputed home-page facts, Breakout players, metric reliability and coverage (extras.json)
 │       └── lookup.py              Player search index
 ├── visuals/specs.py             JSON chart specs for every tab, Combination Play and Compare
 ├── scraping/                    Scraper, parquet builders, data release, weekly update, health check
@@ -251,7 +252,7 @@ pip install pytest
 python -m pytest tests/
 ```
 
-191 tests cover the metric math and the data handling around it: progressive-action geometry, position-group classification, the Composite Rating's power mean, the xG model and shot data, league tables, chart specs, the player search ranking, the link-up lookup, the season-progress gates (including the European cups and that every category module that uses them imports them), the quadrant indexes, the percentile tie rule, which way each metric ranks, the minutes adjustment and which stats can count as strengths, release times worked back to when the passer got the ball, set-piece headers being read from the delivery before them, answers staying valid JSON when a value is missing, bad requests being answered 400, the Top 5 and percentile-scope filters, Scout's season window, the default season, the team style measures and their ranks, that every page renders, partition-preserving writes and the dataset release logic. The scraper's schedule retries and the health check's treatment of unplayed fixtures are tested against simulated failures. Two tests are skipped on machines without the raw data.
+194 tests cover the metric math and the data handling around it: progressive-action geometry, position-group classification, the Composite Rating's power mean, the xG model and shot data, league tables, chart specs, the player search ranking, the link-up lookup, the season-progress gates (including the European cups and that every category module that uses them imports them), the quadrant indexes, the percentile tie rule, which way each metric ranks, the minutes adjustment and which stats can count as strengths, release times worked back to when the passer got the ball, set-piece headers being read from the delivery before them, answers staying valid JSON when a value is missing, bad requests being answered 400, the Top 5 and percentile-scope filters, Scout's season window, the default season, the team style measures and their ranks, that every page renders, partition-preserving writes and the dataset release logic. The scraper's schedule retries and the health check's treatment of unplayed fixtures are tested against simulated failures. Two tests are skipped on machines without the raw data.
 
 ### Chart check in a headless browser
 

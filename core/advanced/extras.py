@@ -141,6 +141,86 @@ def compute_coverage(df) -> list[dict]:
     return rows
 
 
+# ── breakout players ────────────────────────────────────────────────────────
+
+BREAKOUT_MIN_MINUTES = 900     # both seasons: a full-ish season each, so the change is not a small sample
+BREAKOUT_COUNT = 8
+_CONTINENTAL = {"Champions League", "Europa League"}
+
+
+def _previous_club_season(season: str) -> str | None:
+    m = re.fullmatch(r"(\d{4})-\d{2}", str(season))
+    if not m:
+        return None
+    y = int(m.group(1)) - 1
+    return f"{y}-{str(y + 1)[-2:]}"
+
+
+def compute_breakouts(df, season: str, progress=None) -> dict:
+    """The players whose rating rose most from the previous club season to `season`: the same
+    minutes-adjusted, position-weighted rating the player page shows, for players with 900+ league
+    minutes in both seasons (their main league row each season; continental cups are left out), plus
+    the stat that moved most among those that are mostly signal at their minutes."""
+    from core.advanced.composite import compute_composite
+    from core.advanced.lookup import _clean_age, _clean_position
+    from core.advanced.metrics_master import CATEGORIES
+    from core.advanced.percentiles import build_all_categories
+    from core.position import pos_group
+    prev = _previous_club_season(season)
+    if not prev:
+        return {"season": season, "previous": None, "players": []}
+
+    def main_rows(s):
+        d = df[(df["season"] == s) & ~df["league"].isin(_CONTINENTAL) & (df["total_minutes"] >= BREAKOUT_MIN_MINUTES)]
+        return d.loc[d.groupby("whoscored_player_id")["total_minutes"].idxmax()].set_index("whoscored_player_id")
+
+    now, before = main_rows(season), main_rows(prev)
+    ids = now.index.intersection(before.index)
+    # Same league both seasons: percentiles compare across competitions, so a club that drops a level
+    # (Southampton from the Premier League to the Championship) makes its players look improved.
+    ids = [i for i in ids if now.loc[i, "league"] == before.loc[i, "league"]]
+
+    def rate(row):
+        r = row.to_dict()
+        cats = build_all_categories(r, r.get("position", ""), r["season"], df)
+        comp = compute_composite(cats, r.get("position", ""))
+        return comp.get("score"), comp.get("breakdown") or {}
+
+    out = []
+    for pid in ids:
+        a, b = now.loc[pid], before.loc[pid]
+        if progress:
+            progress(len(out))
+        score_now, cats_now = rate(a)
+        score_before, cats_before = rate(b)
+        if score_now is None or score_before is None:
+            out.append(None)
+            continue
+        # the category of the rating that rose most (a category, not a single stat: one stat can move
+        # with a change of role, such as headed shots, rather than with how well a player plays)
+        moved = [(cats_now[k] - cats_before[k], k) for k in cats_now if k in cats_before]
+        top = max(moved, default=None)
+        out.append({
+            "id": int(pid), "name": a["player_name"], "team": a["team_name"], "league": a["league"], "season": season,
+            "previous_team": b["team_name"], "position": _clean_position(a.get("position")), "age": _clean_age(a.get("age")),
+            "rating": score_now, "previous_rating": score_before, "change": round(score_now - score_before, 1),
+            "stat": ({"label": CATEGORIES[top[1]]["label"], "from": round(cats_before[top[1]]),
+                      "to": round(cats_now[top[1]])} if top and top[0] > 0 else None),
+        })
+    # Two per position group: a goalkeeper's rating swings with the defence in front of them, so
+    # without a cap the list fills with keepers.
+    per_group, risers = {}, []
+    for r in sorted((r for r in out if r), key=lambda r: -r["change"]):
+        g = pos_group(now.loc[r["id"], "position"])
+        if per_group.get(g, 0) < BREAKOUT_COUNT // 4:
+            per_group[g] = per_group.get(g, 0) + 1
+            risers.append(r)
+        if len(risers) == BREAKOUT_COUNT:
+            break
+    risers.sort(key=lambda r: -r["change"])
+    return {"season": season, "previous": prev, "eligible": int(len(ids)), "players": risers}
+
+
 # ── build / load ────────────────────────────────────────────────────────────
 
 def build(df=None) -> dict:
@@ -149,7 +229,8 @@ def build(df=None) -> dict:
     facts = compute_hub_facts(df)
     out = {"rows": int(len(df)), "hub": {"facts": facts,
                                         "players": [compute_hub_player(p, df) for p in facts["featured"]]},
-           "stability": compute_stability(df), "coverage": compute_coverage(df)}
+           "stability": compute_stability(df), "coverage": compute_coverage(df),
+           "breakouts": compute_breakouts(df, facts["season"])}
     with open(EXTRAS_JSON, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
     return out
@@ -205,6 +286,36 @@ def stability() -> dict:
         from core.advanced import store
         _loaded["stability"] = compute_stability(store.get_advanced_df())
     return _loaded["stability"]
+
+
+def page_info() -> dict:
+    """What the Player home page shows, read straight from the extras file with no data load (the
+    static build renders pages without loading the dataset): the headline counts, the Breakout
+    players, and each competition's newest season so its tile can open that season's table."""
+    try:
+        mtime = os.path.getmtime(EXTRAS_JSON)
+    except OSError:
+        mtime = None
+    cached = _loaded.get("page_info")
+    if cached and cached[0] == mtime:
+        return cached[1]
+    try:
+        with open(EXTRAS_JSON, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        data = {}
+    facts = (data.get("hub") or {}).get("facts") or {}
+    rows = data.get("coverage") or []
+    club = sorted({r["season"] for r in rows if re.fullmatch(r"\d{4}-\d{2}", str(r["season"]))}, key=config.season_sort_key)
+    latest: dict = {}
+    for r in rows:
+        if r["league"] not in latest or config.season_sort_key(r["season"]) > config.season_sort_key(latest[r["league"]]):
+            latest[r["league"]] = r["season"]
+    info = {"matches": facts.get("matches"), "players": facts.get("players"), "metrics": facts.get("metrics"),
+            "club_seasons": club, "tournaments": len({r["league"] for r in rows if not re.fullmatch(r"\d{4}-\d{2}", str(r["season"]))}),
+            "latest_season": latest, "breakouts": data.get("breakouts") or {}}
+    _loaded["page_info"] = (mtime, info)
+    return info
 
 
 def season_status(seasons: list[str]) -> tuple[str, list[str]]:

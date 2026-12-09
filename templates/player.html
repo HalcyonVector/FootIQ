@@ -68,7 +68,7 @@
           <div class="search-results" id="main-results"></div>
         </div>
 
-        <div class="search-hints">
+        <div class="search-hints" id="search-hints">
           <span>Try:</span>
           <button class="hint-btn" data-name="Salah">M. Salah</button>
           <button class="hint-btn" data-name="Haaland">Haaland</button>
@@ -84,30 +84,57 @@
     ══════════════════════════════════════ -->
     <div class="stats-strip">
       <div class="stat-item">
-        <span class="stat-num">15</span>
-        <span class="stat-lbl">Leagues &amp; Competitions</span>
+        <span class="stat-num">{{ leagues|length }}</span>
+        <span class="stat-lbl">Competitions</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-item">
-        <span class="stat-num">3</span>
-        <span class="stat-lbl">Seasons</span>
+        <span class="stat-num">{{ home.club_seasons|length or 4 }}</span>
+        <span class="stat-lbl">Club seasons{% if home.tournaments %} + {{ home.tournaments }} tournaments{% endif %}</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-item">
-        <span class="stat-num">12</span>
-        <span class="stat-lbl">Metric Categories</span>
+        <span class="stat-num">{% if home.matches %}{{ "{:,}".format(home.matches) }}{% else %}14K+{% endif %}</span>
+        <span class="stat-lbl">Matches parsed</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-item">
-        <span class="stat-num">12K+</span>
-        <span class="stat-lbl">Matches Parsed</span>
+        <span class="stat-num">{% if home.players %}{{ "{:,}".format(home.players) }}{% else %}14K+{% endif %}</span>
+        <span class="stat-lbl">Players</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-item">
-        <span class="stat-num">100+</span>
-        <span class="stat-lbl">Metrics per Player</span>
+        <span class="stat-num">{{ home.metrics or 131 }}</span>
+        <span class="stat-lbl">Metrics per player</span>
       </div>
     </div>
+    </div>
+
+
+    {% set bo = home.breakouts %}
+    {% if bo and bo.players %}
+    <!-- ══════════════════════════════════════
+         BREAKOUT PLAYERS (built with the weekly data update)
+    ══════════════════════════════════════ -->
+    <section class="breakout-section">
+      <div class="section-intro">
+        <span class="section-eyebrow">Breakout players</span>
+        <h2 class="section-heading">Who improved most in {{ bo.season }}</h2>
+        <p class="section-sub">Rating change from {{ bo.previous }}, among the {{ "{:,}".format(bo.eligible) }} players with 900+ minutes in the same league in both seasons, two per position. Ratings are adjusted for minutes played and ranked against the same position.</p>
+      </div>
+      <div class="breakout-grid">
+        {% for p in bo.players %}
+        <a class="breakout-card glass-card" href="/player?player_id={{ p.id }}&league={{ p.league|urlencode }}&season={{ p.season|urlencode }}">
+          <div class="bo-name">{{ p.name }}</div>
+          <div class="bo-meta">{% if p.previous_team != p.team %}{{ p.previous_team }} &rarr; {% endif %}{{ p.team }}</div>
+          <div class="bo-meta">{{ p.position }}{% if p.age %} &middot; {{ p.age }}{% endif %} &middot; {{ p.league }}</div>
+          <div class="bo-rating"><span class="bo-from">{{ "%.1f"|format(p.previous_rating) }}</span> &rarr; <span class="bo-to">{{ "%.1f"|format(p.rating) }}</span> <span class="bo-change">+{{ "%.1f"|format(p.change) }}</span></div>
+          {% if p.stat %}<div class="bo-stat">Biggest rise: {{ p.stat.label }} {{ p.stat.from }} &rarr; {{ p.stat.to }}</div>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
 
     <!-- ══════════════════════════════════════
          SUPPORTED LEAGUES
@@ -119,11 +146,11 @@
       </div>
       <div class="leagues-grid">
         {% for lg in leagues %}
-        <div class="league-badge">
+        <a class="league-badge" href="/league?league={{ lg.id|urlencode }}{% if home.latest_season.get(lg.id) %}&season={{ home.latest_season[lg.id]|urlencode }}{% endif %}" title="Open the {{ lg.name }} table">
           <img class="lb-img" src="{{ lg.logo }}" alt="{{ lg.name }}" />
           <span class="lb-name">{{ lg.name }}</span>
           <span class="lb-country">{{ lg.country }}</span>
-        </div>
+        </a>
         {% endfor %}
       </div>
     </section>
@@ -137,42 +164,51 @@
         <h2 class="section-heading">What a player page shows</h2>
       </div>
       <div class="features-grid">
-        <div class="feature-card glass-card">
+        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=passing">
           <div class="fc-title">Passing and carrying</div>
           <div class="fc-desc">How far forward a player moves the ball by pass and by carry, measured from where the ball actually travelled, and how quickly they release it.</div>
-        </div>
-        <div class="feature-card glass-card">
+          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
+        </a>
+        <a class="feature-card glass-card" href="/player?player_id=472122&league=Premier%20League&season=2025-26&tab=aerial">
           <div class="fc-title">Aerial duels and hold-up play</div>
           <div class="fc-desc">Who wins headers, and what happens next: whether the ball stays with a teammate, goes to the opponent or goes out of play.</div>
-        </div>
-        <div class="feature-card glass-card">
+          <div class="fc-example">See it for Rayan &rarr;</div>
+        </a>
+        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=decision_making">
           <div class="fc-title">Decision making</div>
           <div class="fc-desc">Press resistance, finding space and creating shots, judged by what a pass gave the receiver and not just whether it was completed.</div>
-        </div>
-        <div class="feature-card glass-card">
+          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
+        </a>
+        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=final_third">
           <div class="fc-title">Final-third scores</div>
           <div class="fc-desc">Two scores for attacking play. Completeness is only high if a player is good at all four parts of it; Impact scores each touch on a player's two strongest parts.</div>
-        </div>
-        <div class="feature-card glass-card">
+          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
+        </a>
+        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=linkup">
           <div class="fc-title">Combination play</div>
           <div class="fc-desc">A player's most frequent passing partners, and what each partner does with the ball after receiving it.</div>
-        </div>
-        <div class="feature-card glass-card">
+          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
+        </a>
+        <a class="feature-card glass-card" href="/player?player_id=95408&league=Premier%20League&season=2025-26&tab=defending">
           <div class="fc-title">Defending by zone</div>
           <div class="fc-desc">Actions in the box, the channels and the flanks are counted separately, because a centre-back's job is not a full-back's.</div>
-        </div>
-        <div class="feature-card glass-card">
+          <div class="fc-example">See it for Virgil van Dijk &rarr;</div>
+        </a>
+        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=tempo">
           <div class="fc-title">Tempo and transitions</div>
           <div class="fc-desc">Whether a player speeds the game up or settles it, and what they do in the two actions after winning the ball.</div>
-        </div>
-        <div class="feature-card glass-card">
+          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
+        </a>
+        <a class="feature-card glass-card" href="/compare?p1_id=123761&p1_league=Premier%20League&p1_season=2025-26&p2_id=247454&p2_league=Premier%20League&p2_season=2025-26">
           <div class="fc-title">Compare players</div>
           <div class="fc-desc">Two to four players side by side, with a position-weighted rating and the full percentile breakdown.</div>
-        </div>
-        <div class="feature-card glass-card">
+          <div class="fc-example">See it for Bruno Fernandes and Martin Ødegaard &rarr;</div>
+        </a>
+        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=similar">
           <div class="fc-title">Similar players</div>
           <div class="fc-desc">The players with the closest statistical profile across all leagues and seasons, which you can filter by age and league.</div>
-        </div>
+          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
+        </a>
       </div>
     </section>
 
@@ -181,26 +217,25 @@
     ══════════════════════════════════════ -->
     <section class="how-section">
       <div class="section-intro">
-        <span class="section-eyebrow">Simple</span>
-        <h2 class="section-heading">How to read it</h2>
+        <span class="section-eyebrow">Method</span>
+        <h2 class="section-heading">How the numbers work</h2>
       </div>
-      <div class="steps-row">
-        <div class="step">
-          <div class="step-num">01</div>
-          <div class="step-title">Search a player</div>
-          <div class="step-desc">Pick a league and season, then type a name.</div>
+      <div class="features-grid how-grid">
+        <div class="feature-card glass-card">
+          <div class="fc-title">Ranked against the same position</div>
+          <div class="fc-desc">Every stat is a percentile against attackers, midfielders, defenders or goalkeepers in the same season, across all 15 competitions, the top five leagues or just the player's own league.</div>
         </div>
-        <div class="step-arrow">→</div>
-        <div class="step">
-          <div class="step-num">02</div>
-          <div class="step-title">Open a tab</div>
-          <div class="step-desc">There are 12 categories of stats. Each is ranked against players in the same position.</div>
+        <div class="feature-card glass-card">
+          <div class="fc-title">Adjusted for minutes</div>
+          <div class="fc-desc">A rate from a few cameos is mostly luck, so each value is pulled toward the middle of the group by how little evidence stands behind it. A full season barely moves; a short spell cannot top a scale.</div>
         </div>
-        <div class="step-arrow">→</div>
-        <div class="step">
-          <div class="step-num">03</div>
-          <div class="step-title">Follow the passes</div>
-          <div class="step-desc">See who they pass to most and what happens after the pass.</div>
+        <div class="feature-card glass-card">
+          <div class="fc-title">Strengths you can trust</div>
+          <div class="fc-desc">A stat is only called a strength or an area to improve once it is mostly the player rather than luck at their minutes, judged by how well it repeats from one season to the next.</div>
+        </div>
+        <div class="feature-card glass-card">
+          <div class="fc-title">Timed from the first touch</div>
+          <div class="fc-desc">Release times run from the moment a player got the ball: a teammate's pass plus the time it took to arrive, or winning it back. That times 99% of open-play passes.</div>
         </div>
       </div>
     </section>
