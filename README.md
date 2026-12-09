@@ -8,7 +8,7 @@ Built with Python, pandas, pyarrow and Flask on parsed WhoScored/Opta match-even
 
 **Live demo: [footiq-app.vercel.app](https://footiq-app.vercel.app)** (pages, player search and the home page load at once; player statistics come from a data server that sleeps when idle, so the first statistics after a quiet spell can take about 30 seconds)
 
-![Launcher: Player Stats, Compare, Tables, Scout and Explore modules](docs/screenshots/overview.png)
+![Launcher: Player Stats, Compare, Teams, Scout and Explore modules](docs/screenshots/overview.png)
 
 ![Player profile: season overview, strengths by percentile and a match-by-match form chart for Bruno Fernandes, 2025-26](docs/screenshots/player-profile.png)
 
