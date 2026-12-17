@@ -95,10 +95,11 @@ LAYOUT_JS = """([scope, minPx]) => {
   return { scrollW: document.documentElement.scrollWidth, W, wide: [...new Set(wide)].slice(0, 5), tiny };
 }"""
 
-# Cards fade in (base.html) when they scroll into view. Anything still hidden while it sits well inside
-# the screen (above the bottom 10%, which is where the fade starts) after the fade had time to run is a
-# blank patch the visitor sees. A card taller than ~10 screens once stayed hidden like that for good.
-HIDDEN_JS = """() => { const H = innerHeight; return [...document.querySelectorAll('.reveal:not(.in-view)')].filter(e => {
+# Nothing on the page may wait for scrolling to become visible: cards once faded in as they were reached,
+# and a card taller than about 10 screens stayed hidden for good. Any card that is invisible while it
+# sits on the screen is a blank patch the visitor sees.
+HIDDEN_JS = """() => { const H = innerHeight; return [...document.querySelectorAll('.glass-card, .league-badge, .section-intro, .stat-item')].filter(e => {
+  if (!e.checkVisibility() || e.checkVisibility({ opacityProperty: true })) return false;
   const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < H * 0.9; })
   .map(e => (e.id ? '#' + e.id : '.' + [...e.classList].join('.')) + ' (' + Math.round(e.getBoundingClientRect().height) + 'px tall)'); }"""
 

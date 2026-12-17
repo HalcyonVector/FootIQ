@@ -253,62 +253,26 @@
       navPageMenu.addEventListener('click', e => e.stopPropagation());
     }
 
-    // ── Particle canvas ──
+    // ── Background dots ── drawn once, and again when the window changes size; nothing in the background moves.
     (function() {
       const canvas = document.getElementById('particle-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      let W, H, particles = [];
-
       const COLORS = ['rgba(255,255,255,', 'rgba(244,114,182,', 'rgba(236,72,153,', 'rgba(255,255,255,'];
-
-      function resize() {
-        W = canvas.width  = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-      }
-
-      function mkParticle() {
-        return {
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: Math.random() * 1.5 + 0.3,
-          dx: (Math.random() - 0.5) * 0.25,
-          dy: (Math.random() - 0.5) * 0.25,
-          col: COLORS[Math.floor(Math.random() * COLORS.length)],
-          alpha: Math.random() * 0.5 + 0.1,
-          pulse: Math.random() * Math.PI * 2,
-          pulseSpeed: 0.01 + Math.random() * 0.02,
-        };
-      }
-
-      // 45 plain dots, no per-dot shadowBlur: 120 dots with a canvas shadow
-      // each cost a blur pass per frame and competed with scrolling for
-      // the main thread. Honors "reduce motion" by not animating at all.
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      function init() {
-        resize();
-        particles = Array.from({ length: 45 }, mkParticle);
-      }
-
+      const dots = Array.from({ length: 45 }, () => ({
+        x: Math.random(), y: Math.random(), r: Math.random() * 1.5 + 0.3,
+        col: COLORS[Math.floor(Math.random() * COLORS.length)] + (Math.random() * 0.4 + 0.1) + ')',
+      }));
       function draw() {
-        ctx.clearRect(0, 0, W, H);
-        particles.forEach(p => {
-          p.pulse += p.pulseSpeed;
-          const a = p.alpha * (0.6 + 0.4 * Math.sin(p.pulse));
+        const W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+        dots.forEach(d => {
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.col + a + ')';
+          ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.col;
           ctx.fill();
-          p.x += p.dx; p.y += p.dy;
-          if (p.x < 0 || p.x > W) p.dx *= -1;
-          if (p.y < 0 || p.y > H) p.dy *= -1;
         });
-        if (!reduceMotion) requestAnimationFrame(draw);
       }
-
-      window.addEventListener('resize', resize, { passive: true });
-      init();
+      window.addEventListener('resize', draw, { passive: true });
       draw();
     })();
 
@@ -327,80 +291,6 @@
         if (days > 10) el.classList.add('stale');
       } catch (e) { /* leave it empty */ }
     })();
-
-    // ── Scroll reveal ──
-    // One effect for everything below the fold (see .reveal in style.css).
-    // Stagger is per *batch*: whatever scrolls into view together is
-    // staggered 60ms apart (capped at 240ms), instead of a page-wide index
-    // that made later items wait seconds for their turn.
-    const revealObs = new IntersectionObserver((entries) => {
-      entries
-        .filter(e => e.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top ||
-                        a.boundingClientRect.left - b.boundingClientRect.left)
-        .forEach((e, i) => {
-          e.target.style.setProperty('--reveal-delay', Math.min(i * 60, 240) + 'ms');
-          e.target.classList.add('in-view');
-          revealObs.unobserve(e.target);
-        });
-    // threshold 0, not a fraction: a card more than ~10 screens tall (a team page on a phone, a long
-    // list) can never have 10% of itself on screen at once, so it stayed invisible while scrolling.
-    }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
-
-    function obs(el) {
-      if (el.dataset.scrollInit) return;
-      el.dataset.scrollInit = '1';
-      el.classList.add('reveal');
-      revealObs.observe(el);
-    }
-
-    function initScrollAnimations() {
-      document.querySelectorAll(
-        '.section-intro, .feature-card, .league-badge, .step, .stat-item'
-      ).forEach(obs);
-
-      // Any other glass cards present at load, except the search card
-      // (hero, has its own load entrance) and the post-search profile
-      // panels (they animate in when results arrive, not on scroll).
-      document.querySelectorAll('.glass-card:not(.feature-card):not(.search-card)')
-        .forEach(el => { if (!el.closest('#profile-section')) obs(el); });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initScrollAnimations);
-    } else {
-      initScrollAnimations();
-    }
-
-    // ── Animated number counters ──
-    function animateCounter(el) {
-      const target = parseFloat(el.dataset.target || el.textContent);
-      if (isNaN(target)) return;
-      const decimals = (String(target).split('.')[1] || '').length;
-      const duration = 1200;
-      const start = performance.now();
-      function step(now) {
-        const progress = Math.min((now - start) / duration, 1);
-        const ease = 1 - Math.pow(1 - progress, 3);
-        el.textContent = (target * ease).toFixed(decimals);
-        if (progress < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    const counterObs = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          animateCounter(e.target);
-          counterObs.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.5 });
-
-    document.querySelectorAll('.count-up').forEach(el => {
-      el.dataset.target = el.textContent;
-      counterObs.observe(el);
-    });
   </script>
   <script src="/static/js/custom-select.js"></script>
   <script src="/static/js/ui-state.js"></script>

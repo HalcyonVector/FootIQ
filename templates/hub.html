@@ -23,7 +23,7 @@
       </div>
 
       <h1 class="hero-title hub-title">
-        Elite Football Data Engine.
+        Stats for {% if home.players %}{{ "{:,}".format(home.players) }}{% else %}14,000+{% endif %} players
       </h1>
       <p class="hero-desc" style="margin-bottom:24px">
         Pick a module to start analyzing data across 15 leagues and competitions.
@@ -81,14 +81,9 @@
           <div class="radar-ring-1"></div>
           <div class="radar-ring-2"></div>
           <svg width="190" height="190" class="radar-poly">
-            <polygon id="hub-radar-poly" points="95,95 95,95 95,95 95,95 95,95 95,95" fill="rgba(59,130,246,0.25)" stroke="#3b82f6" stroke-width="1.5" stroke-linejoin="round" style="transition:all .6s ease"/>
+            <polygon id="hub-radar-poly" points="95,95 95,95 95,95 95,95 95,95 95,95" fill="rgba(236,72,153,.28)" stroke="#ec4899" stroke-width="1.5" stroke-linejoin="round" style="transition:all .6s ease"/>
           </svg>
-          <svg width="190" height="190" class="radar-axes">
-            <line x1="95" y1="0" x2="95" y2="190" stroke="white" stroke-width="1"/>
-            <line x1="0" y1="95" x2="190" y2="95" stroke="white" stroke-width="1"/>
-            <line x1="20" y1="20" x2="170" y2="170" stroke="white" stroke-width="1"/>
-            <line x1="170" y1="20" x2="20" y2="170" stroke="white" stroke-width="1"/>
-          </svg>
+          <svg viewBox="-34 -34 258 258" class="radar-axes" id="hub-radar-axes"></svg>
         </div>
         <div class="radar-badge" id="hub-sc-badge"></div>
         <div class="radar-label" id="hub-sc-label"></div>
@@ -166,9 +161,8 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
 .card-glow-bg-explore { background: radial-gradient(circle at 80% 50%, rgba(16,185,129,.12) 0%, transparent 60%); }
 
 .glow-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; overflow: hidden; z-index: 0; pointer-events: none; }
-.super-glow { position: absolute; top: -20%; left: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(59,130,246,.15) 0%, transparent 70%); filter: blur(80px); animation: hubFloatGlow 10s ease-in-out infinite alternate; }
-.glow-2 { top: 40%; left: 60%; background: radial-gradient(circle, rgba(244,63,94,.1) 0%, transparent 70%); animation-delay: -5s; }
-@keyframes hubFloatGlow { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(10%,10%) scale(1.1); } }
+.super-glow { position: absolute; top: -20%; left: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(59,130,246,.15) 0%, transparent 70%); filter: blur(80px); }
+.glow-2 { top: 40%; left: 60%; background: radial-gradient(circle, rgba(244,63,94,.1) 0%, transparent 70%); }
 
 .hub-theme-toggle{
   position: fixed; top: 22px; right: 32px; z-index: 20;
@@ -181,7 +175,7 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
 .hub-mobile-topbar{ display: contents; }
 .hub-mobile-logo{ display: none; }
 
-.hub-title { font-size: 48px; letter-spacing: -2px; }
+.hub-title { font-size: 48px; letter-spacing: -2px; text-wrap: balance; }
 
 @media (max-width: 960px) {
   html, body { overflow: auto !important; }
@@ -198,10 +192,9 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
     padding: 14px 20px; background: rgba(5,8,17,.55); backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
   }
+  [data-theme="light"] .hub-mobile-topbar{ background: rgba(255,255,255,.75); }
   .hub-mobile-logo{
     display: block; font-size: 18px; font-weight: 900; letter-spacing: -.5px;
-    background: linear-gradient(135deg,#3b82f6,#a855f7,#f43f5e);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
   }
   .hub-theme-toggle{ position: static; top: auto; right: auto; }
   /* Desktop's justify-content:center on .container naturally leaves room
@@ -218,7 +211,6 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
 <script>
   // Everything in the right-hand visual comes from the dataset (/api/hub and
   // /api/hub-player); if those calls fail the visual simply stays hidden.
-  const HUB_COLORS = [["#3b82f6", "#60a5fa"], ["#10b981", "#34d399"], ["#a855f7", "#c084fc"], ["#f43f5e", "#fb7185"]];
   const hubShowcase = document.getElementById("hub-showcase");
   const hubFmt = n => Number(n).toLocaleString("en-GB");
   const hubOrd = n => { const t = n % 100, u = n % 10; return n + (t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); };
@@ -227,9 +219,17 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
     const poly = document.getElementById("hub-radar-poly");
     const n = p.axes.length;
     poly.setAttribute("points", p.axes.map((a, i) => {
-      const r = 8 + 77 * Math.max(a.value, 0) / 100, ang = 2 * Math.PI * i / n;
+      const r = 6 + 65 * Math.max(a.value, 0) / 100, ang = 2 * Math.PI * i / n;
       return `${(95 + r * Math.sin(ang)).toFixed(1)},${(95 - r * Math.cos(ang)).toFixed(1)}`;
     }).join(" "));
+    // one spoke and one name per measure; the second ring is the 100th percentile
+    document.getElementById("hub-radar-axes").innerHTML = p.axes.map((a, i) => {
+      const ang = 2 * Math.PI * i / n, s = Math.sin(ang), c = Math.cos(ang);
+      const x = (95 + 101 * s).toFixed(1), y = 95 - 101 * c, words = a.label.split(" ");
+      return `<line x1="95" y1="95" x2="${(95 + 71 * s).toFixed(1)}" y2="${(95 - 71 * c).toFixed(1)}"/>` +
+        `<text x="${x}" y="${(y + (words.length > 1 ? -2 : 4)).toFixed(1)}">` +
+        words.map((w, k) => `<tspan x="${x}" dy="${k ? 10 : 0}">${w}</tspan>`).join("") + "</text>";
+    }).join("");
     const best = p.axes.reduce((m, a) => (a.value > m.value ? a : m), p.axes[0]);
     document.getElementById("hub-sc-badge").textContent = `${best.label}: ${hubOrd(best.value)} pct`;
     document.getElementById("hub-sc-label").textContent = p.name;
@@ -238,14 +238,9 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
     document.getElementById("hub-bars-who").textContent = `· ${p.team}`;
     const top = [...p.axes].sort((a, b) => b.value - a.value).slice(0, 4);
     document.querySelectorAll("#hub-showcase .bar-row").forEach((row, i) => {
-      const [c0, c1] = HUB_COLORS[i];
       row.querySelector(".bar-row-name").textContent = top[i].label;
-      const pctEl = row.querySelector(".bar-row-pct");
-      pctEl.textContent = hubOrd(top[i].value);
-      pctEl.style.color = c0;
-      const fill = row.querySelector(".bar-row-fill");
-      fill.style.width = `${top[i].value}%`;
-      fill.style.background = `linear-gradient(90deg,${c0},${c1})`;
+      row.querySelector(".bar-row-pct").textContent = hubOrd(top[i].value);
+      row.querySelector(".bar-row-fill").style.width = `${top[i].value}%`;
     });
   }
 

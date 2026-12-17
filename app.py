@@ -422,7 +422,8 @@ def _season_pickers() -> dict:
 
 @app.route("/")
 def index():
-    return render_template("hub.html")
+    from core.advanced import extras
+    return render_template("hub.html", home=extras.page_info())
 
 
 @app.route("/player")

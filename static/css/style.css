@@ -41,11 +41,10 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-
   display:flex;flex-direction:column}   /* short pages: the footer rests at the bottom of the window instead of floating mid-screen */
 
 /* ── Background ── */
-.bg-orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;animation:float 15s ease-in-out infinite;opacity:var(--blob-opa);transition:opacity 0.3s;}
-.orb-1{width:700px;height:700px;background:radial-gradient(circle,rgba(59,130,246,.18) 0%,transparent 70%);top:-250px;left:-200px;animation-delay:0s}
-.orb-2{width:600px;height:600px;background:radial-gradient(circle,rgba(244,63,94,.14) 0%,transparent 70%);top:25%;right:-200px;animation-delay:-6s}
-.orb-3{width:500px;height:500px;background:radial-gradient(circle,rgba(168,85,247,.12) 0%,transparent 70%);bottom:10%;left:20%;animation-delay:-11s}
-@keyframes float{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-32px) scale(1.04)}75%{transform:translateY(20px) scale(.97)}}
+.bg-orb{position:fixed;border-radius:50%;filter:blur(120px);pointer-events:none;z-index:0;opacity:var(--blob-opa);transition:opacity 0.3s;}
+.orb-1{width:700px;height:700px;background:radial-gradient(circle,rgba(59,130,246,.18) 0%,transparent 70%);top:-250px;left:-200px}
+.orb-2{width:600px;height:600px;background:radial-gradient(circle,rgba(244,63,94,.14) 0%,transparent 70%);top:25%;right:-200px}
+.orb-3{width:500px;height:500px;background:radial-gradient(circle,rgba(168,85,247,.12) 0%,transparent 70%);bottom:10%;left:20%}
 
 .grid-overlay{
   position:fixed;inset:0;z-index:0;pointer-events:none;
@@ -154,17 +153,11 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-
   color:var(--text);margin-bottom:12px;
   animation:fadeUp .7s ease both;
 }
-.hero-title-sub{
-  font-size:58px;font-weight:300;letter-spacing:-2px;
-  color:var(--dim);
-}
 .gradient-text{
   background:linear-gradient(135deg,#ec4899 0%,#ec4899 50%,#ec4899 100%);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
   background-size:200% 200%;
-  animation:gradShift 5s ease infinite;
 }
-@keyframes gradShift{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 
 .hero-desc{
@@ -172,21 +165,6 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-
   margin-bottom:28px;
   animation:fadeUp .7s .15s ease both;
 }
-
-/* Capability chips */
-.capability-chips{
-  display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
-  margin-bottom:36px;
-  animation:fadeUp .7s .25s ease both;
-}
-.cap-chip{
-  font-size:12px;font-weight:700;
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
-  border-radius:20px;padding:7px 16px;color:var(--dim);
-  transition:background .2s,border-color .2s,color .2s,transform .2s;
-  cursor:default;
-}
-.cap-chip:hover{background:rgba(236,72,153,.1);border-color:rgba(236,72,153,.4);color:var(--c0);transform:translateY(-2px)}
 
 /* ── Search card ── */
 .search-card{
@@ -211,7 +189,6 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-
 .pulse-dot{
   width:8px;height:8px;border-radius:50%;background:var(--c2);flex-shrink:0;
   box-shadow:0 0 0 0 rgba(16,185,129,.4);
-  animation:pulse 2s ease infinite;
 }
 @keyframes pulse{
   0%{box-shadow:0 0 0 0 rgba(16,185,129,.4)}
@@ -223,21 +200,9 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-
 .hero-split{display:flex;gap:48px;align-items:stretch;max-width:1240px;margin:0 auto;text-align:left}
 .hero-left{flex:1 1 520px;max-width:560px}
 .hero-left .hero-eyebrow{justify-content:flex-start}
-.hero-left .capability-chips{justify-content:flex-start}
 .hero-left .search-card{max-width:100%;margin:0}
 
 .hero-visual{flex:1 1 420px;max-width:460px;min-height:420px;position:relative;display:block}
-.float-item{animation:heroFloat 6s ease-in-out infinite}
-.radar-float{animation-delay:0s}
-.bars-float{animation-delay:-2s}
-.match-float{animation-delay:-4s}
-.live-float{animation-delay:-1s}
-.mini-stat-float{animation-delay:-3s}
-@keyframes heroFloat{
-  0%{transform:translateY(0)}
-  50%{transform:translateY(-15px)}
-  100%{transform:translateY(0)}
-}
 
 .radar-float{
   position:absolute;top:44px;right:0;width:255px;height:255px;
@@ -250,7 +215,9 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-
 .radar-ring-1{position:absolute;inset:24px;border-radius:50%;border:1px solid var(--float-border)}
 .radar-ring-2{position:absolute;inset:48px;border-radius:50%;border:1px solid var(--float-border)}
 .radar-poly{position:absolute;top:0;left:0;filter:drop-shadow(0 0 18px rgba(236,72,153,.9))}
-.radar-axes{position:absolute;top:0;left:0;opacity:.15}
+.radar-axes{position:absolute;top:-34px;left:-34px;width:258px;height:258px}
+.radar-axes line{stroke:var(--float-border)}
+.radar-axes text{fill:var(--dim);font:600 10.5px 'Outfit',sans-serif;text-anchor:middle}
 .radar-badge{
   position:absolute;top:-14px;right:-10px;
   background:linear-gradient(135deg,#1e293b,#0f172a);padding:5px 14px;border-radius:30px;
@@ -308,12 +275,12 @@ body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-
 .bar-row-last{margin-bottom:0}
 .bar-row-label{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px;font-weight:600;color:var(--dim)}
 .bar-row-track{height:7px;background:var(--border);border-radius:3px;overflow:hidden}
-.bar-row-fill{height:100%;border-radius:3px}
+.bar-row-fill{height:100%;border-radius:3px;background:#ec4899}
 
 @media (max-width:960px){
   .hero-split{flex-direction:column;text-align:center}
   .hero-left{max-width:100%;text-align:center}
-  .hero-left .hero-eyebrow,.hero-left .capability-chips{justify-content:center}
+  .hero-left .hero-eyebrow{justify-content:center}
   .hero-visual{display:none}
 }
 
@@ -1171,7 +1138,6 @@ footer{
 /* ══ Responsive ══ */
 @media(max-width:900px){
   .hero-title{font-size:44px;letter-spacing:-2px}
-  .hero-title-sub{font-size:36px}
   .leagues-grid{grid-template-columns:repeat(4,1fr)}
   .features-grid{grid-template-columns:repeat(2,1fr)}
   .charts-row{grid-template-columns:1fr}
@@ -1184,7 +1150,6 @@ footer{
 }
 @media(max-width:600px){
   .hero-title{font-size:34px}
-  .hero-title-sub{font-size:28px}
   .leagues-grid{grid-template-columns:repeat(3,1fr)}
   .features-grid{grid-template-columns:1fr}
   .stats-strip{gap:0;padding:16px}
@@ -1239,38 +1204,15 @@ footer{
    Smoother animations, better hover states, refined polish
    ═══════════════════════════════════════════════════════════════ */
 
-/* ── Enhanced background orbs with smoother motion ── */
-.bg-orb { will-change: transform; }
-.orb-1 { animation: floatOrb1 18s ease-in-out infinite; }
-.orb-2 { animation: floatOrb2 22s ease-in-out infinite; }
-.orb-3 { animation: floatOrb3 26s ease-in-out infinite; }
-
-@keyframes floatOrb1 {
-  0%,100% { transform: translate(0,0) scale(1); }
-  33%      { transform: translate(40px,-60px) scale(1.08); }
-  66%      { transform: translate(-30px,40px) scale(0.95); }
-}
-@keyframes floatOrb2 {
-  0%,100% { transform: translate(0,0) scale(1); }
-  40%      { transform: translate(-50px,30px) scale(1.06); }
-  70%      { transform: translate(30px,-40px) scale(0.97); }
-}
-@keyframes floatOrb3 {
-  0%,100% { transform: translate(0,0) scale(1); }
-  50%      { transform: translate(60px,-20px) scale(1.05); }
-}
-
 /* ── Hero entrance (page load only, above the fold) ──
    One short fade+rise, no blur filter (animating filter is expensive and
-   made text look smeared mid-flight). Everything below the fold uses the
-   single scroll-reveal system further down instead. */
+   made text look smeared mid-flight). Nothing below the fold has an entrance. */
 @keyframes fadeUpSmooth {
   from { opacity:0; transform:translateY(16px); }
   to   { opacity:1; transform:translateY(0); }
 }
 .hero-title    { animation: fadeUpSmooth .6s cubic-bezier(.16,1,.3,1) both; }
 .hero-desc     { animation: fadeUpSmooth .6s .08s cubic-bezier(.16,1,.3,1) both; }
-.capability-chips { animation: fadeUpSmooth .6s .16s cubic-bezier(.16,1,.3,1) both; }
 .search-card   { animation: fadeUpSmooth .6s .24s cubic-bezier(.16,1,.3,1) both; }
 
 /* ── Gradient text shimmer ── */
@@ -1278,11 +1220,6 @@ footer{
   background: linear-gradient(135deg, #ec4899 0%, #ec4899 40%, #ec4899 70%, #ec4899 100%);
   background-size: 300% 300%;
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-  animation: shimmer 6s ease infinite;
-}
-@keyframes shimmer {
-  0%,100% { background-position: 0% 50%; }
-  50%      { background-position: 100% 50%; }
 }
 
 /* ── Navbar scroll effect ── */
@@ -1306,18 +1243,6 @@ footer{
   box-shadow: 0 12px 48px rgba(0,0,0,.15), 0 0 0 1px rgba(236,72,153,.15);
 }
 
-/* ── Capability chips enhanced ── */
-.cap-chip {
-  transition: background .25s, border-color .25s, color .25s, transform .25s, box-shadow .25s;
-}
-.cap-chip:hover {
-  background: rgba(236,72,153,.12);
-  border-color: rgba(236,72,153,.5);
-  color: #f9a8d4;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(236,72,153,.2);
-}
-
 /* ── Search input focus glow ── */
 #main-search, #scout-search {
   transition: box-shadow .25s, border-color .25s;
@@ -1336,8 +1261,7 @@ footer{
   box-shadow: 0 4px 12px rgba(236,72,153,.2);
 }
 
-/* ── Feature cards / league badges: hover only (entrance is the shared
-   scroll-reveal below). One consistent lift, no scale. ── */
+/* ── Feature cards / league badges: hover only. One consistent lift, no scale. ── */
 .feature-card {
   transition: border-color .3s, box-shadow .3s, transform .3s;
 }
@@ -1567,7 +1491,6 @@ footer {
   -webkit-text-fill-color: transparent;
   background-clip: text;
   background-size: 200% 200%;
-  animation: gradShift 4s ease infinite;
   filter: drop-shadow(0 0 12px rgba(236,72,153,.3));
 }
 
@@ -1581,9 +1504,8 @@ footer {
   width: 400px; height: 400px;
   background: radial-gradient(circle, rgba(0,255,136,.1) 0%, transparent 70%);
   bottom: 30%; right: 10%;
-  animation-delay: -3s;
   position: fixed; border-radius: 50%; filter: blur(120px);
-  pointer-events: none; z-index: 0; animation: float 18s ease-in-out infinite;
+  pointer-events: none; z-index: 0;
 }
 
 /* ── Neon card variant ── */
@@ -1623,7 +1545,6 @@ footer {
   background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple), var(--neon-pink));
   -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
   background-size: 200%;
-  animation: gradShift 4s ease infinite;
   filter: drop-shadow(0 0 8px rgba(236,72,153,.4));
 }
 
@@ -1650,19 +1571,6 @@ footer {
 }
 .btn-primary:hover::after, button[type=submit]:hover::after { opacity: 1; }
 
-/* ── Animated grid overlay (subtle movement) ── */
-.grid-overlay {
-  animation: gridDrift 30s linear infinite;
-  background-size: 60px 60px;
-}
-@keyframes gridDrift {
-  0%   { background-position: 0 0; }
-  100% { background-position: 60px 60px; }
-}
-
-/* ── Number counter animation ── */
-.count-up { display: inline-block; transition: all .3s; }
-
 /* ── Futuristic scrollbar ── */
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: rgba(236,72,153,.02); }
@@ -1680,12 +1588,6 @@ footer {
   letter-spacing: 2px;
   color: var(--neon-blue);
   opacity: .7;
-}
-
-/* ── Floating particle twinkle (CSS-only fallback) ── */
-@keyframes twinkle {
-  0%, 100% { opacity: .2; transform: scale(1); }
-  50% { opacity: .8; transform: scale(1.4); }
 }
 
 /* ── Search card: fully opaque, no orb bleed ── */
@@ -1720,21 +1622,6 @@ footer {
   width: 100%;
 }
 
-/* ── Scroll reveal: the ONLY below-the-fold entrance effect ──
-   One direction (up), one distance, one duration, one easing. Done as a
-   backwards-fill *animation* rather than a transform/opacity transition:
-   once it ends, the element goes back to its normal styles, so card hover
-   lifts and border/shadow transitions keep working (the previous
-   `transform:none` + long transition rules were silently disabling them).
-   Hidden state only exists while JS has tagged the element .reveal, so
-   no-JS visitors still see everything. */
-.reveal:not(.in-view) { opacity: 0; }
-.reveal.in-view {
-  animation: revealUp .5s cubic-bezier(.16,1,.3,1) var(--reveal-delay, 0ms) backwards;
-}
-@keyframes revealUp {
-  from { opacity: 0; transform: translateY(16px); }
-}
 
 /* ══ Phone-specific polish ══ */
 
@@ -1753,7 +1640,6 @@ footer {
   .stat-item:hover,
   .step:hover,
   .league-badge:hover,
-  .cap-chip:hover,
   .hint-btn:hover,
   .adv-tab-btn:hover,
   .scout-match-card:hover,
@@ -1767,8 +1653,8 @@ footer {
   }
 }
 
-/* ── Respect "reduce motion" ── the decorative orb drift, entrance
-   fade-ups, shimmer, and counter-pop are all real animation-driven
+/* ── Respect "reduce motion" ── the entrance fade-ups and
+   chart bars are all real animation-driven
    repaints; a phone honoring the OS-level "reduce motion" setting (an
    accessibility preference, and one some people set specifically to save
    battery) should get near-instant transitions instead, not skip straight
@@ -2047,14 +1933,14 @@ footer {
 .stat-num{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--text);-webkit-text-fill-color:var(--text);
   text-shadow:none}
 
-/* Stats strip on phones: a tidy 3 + 2 grid (the vertical dividers only make sense in one row) */
+/* Stats strip on phones: three numbers in one even row. The other two (players, competitions) are in
+   the line under the headline, so they are left out here. */
 @media (max-width:640px){
-  .stats-strip{display:grid;grid-template-columns:repeat(6,1fr);row-gap:14px;padding:18px 10px;align-items:start}
-  .stats-strip .stat-divider{display:none}
-  .stats-strip .stat-item{grid-column:span 2;min-width:0;padding:4px 6px}
-  .stats-strip .stat-item:nth-child(7){grid-column:2 / span 2}
-  .stats-strip .stat-num{font-size:28px}
-  .stats-strip .stat-lbl{white-space:normal;text-align:center;line-height:1.3}
+  .stats-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 8px;align-items:start}
+  .stats-strip .stat-divider,.stats-strip .stat-in-hero,.stats-strip .stat-more{display:none}
+  .stats-strip .stat-item{min-width:0;padding:4px}
+  .stats-strip .stat-num{font-size:26px}
+  .stats-strip .stat-lbl{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;text-align:center;line-height:1.3;color:var(--dim)}
 }
 
 /* Category picker for phones (the tab row is hidden there) */
@@ -2224,3 +2110,49 @@ a.league-badge,a.feature-card{text-decoration:none;color:inherit}
 [data-theme="light"] .nav-page-menu{background:rgba(255,255,255,.98);border-color:rgba(15,23,42,.18);box-shadow:0 16px 40px rgba(15,23,42,.16)}
 [data-theme="light"] .nav-page-select-btn{background:#fff;border-color:rgba(15,23,42,.45)}
 [data-theme="light"] .slot-search,[data-theme="light"] .slot-season-sel{background-color:#fff;border-color:rgba(15,23,42,.45)}
+
+/* ══ Player page top: the headline inside a centre circle, the halfway line running out to both sides ══ */
+.player-hero .hero-title,.player-hero .hero-desc{animation:none}
+.player-hero .hero-title{font-size:64px;letter-spacing:-2.2px;margin-bottom:18px}
+.player-hero .accent{color:var(--c0)}
+.player-hero .hero-desc{max-width:34em;margin:0 auto 34px;color:var(--dim);line-height:1.55;text-wrap:balance}
+.player-hero .search-card:hover{transform:none}
+.player-hero .filter-group>label{font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--dim)}
+.centre-circle{--r:365px;--line:rgba(255,255,255,.16);position:absolute;z-index:-1;left:50%;top:-183px;width:calc(2*var(--r));height:calc(2*var(--r));
+  margin-left:calc(-1*var(--r));border:2px solid var(--line);border-radius:50%;pointer-events:none}
+.centre-circle::before,.centre-circle::after{content:"";position:absolute;top:calc(50% - 1px);height:2px;width:50vw;background:var(--line)}
+.centre-circle::before{right:100%}
+.centre-circle::after{left:100%}
+[data-theme="light"] .centre-circle{--line:rgba(15,23,42,.15)}
+body:has(.centre-circle) .grid-overlay{display:none}   /* the pitch lines take the grid's place */
+@media(max-width:640px){
+  .player-hero.hero{padding-top:44px}
+  .player-hero .hero-title{font-size:44px;letter-spacing:-1.6px;line-height:1.04;margin-bottom:14px}
+  .player-hero .accent{display:block}
+  .player-hero .hero-desc{font-size:16px;margin-bottom:24px}
+  .centre-circle{--r:190px;top:-50px}
+  /* league and season share a row, so the search box is on the first screen; the season list opens
+     wider than its button, so "2026-27 (in progress)" stays on one line */
+  .player-hero .search-card{padding:22px 16px}
+  .player-hero .filter-row{flex-direction:row;gap:8px}
+  .player-hero .filter-row .filter-group{width:auto;min-width:0;flex:1}
+  .player-hero .filter-row .filter-group-season{flex:0 0 92px}
+  .player-hero .dd-selected{padding:11px 10px;gap:4px}
+  .player-hero .dd-selected img{margin-right:4px !important}
+  .player-hero .custom-select-btn{padding:0 10px;gap:4px}
+  .player-hero .custom-select-menu{left:auto;width:190px}
+  .player-hero .custom-select-label .cs-note{display:none}
+}
+@media(max-width:359px){   /* too narrow for both: league above season */
+  .player-hero .filter-row{flex-direction:column}
+  .player-hero .filter-row .filter-group,.player-hero .filter-row .filter-group-season{flex:none;width:100%}
+  .player-hero .custom-select-menu{left:0;width:auto}
+}
+@media(min-width:641px) and (max-width:1000px){   /* five labels do not fit on one line each here */
+  .stats-strip{align-items:flex-start;padding:22px 16px}
+  .stats-strip .stat-item{min-width:0;padding:8px 10px}
+  .stats-strip .stat-lbl{white-space:normal;text-align:center;line-height:1.4}
+}
+
+/* Landing page in light mode: the pale pink labels were unreadable on white */
+[data-theme="light"] .radar-label,[data-theme="light"] .mini-stat-label{color:#be185d}

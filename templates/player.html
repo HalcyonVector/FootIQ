@@ -4,40 +4,15 @@
     <!-- ══════════════════════════════════════
          HERO
     ══════════════════════════════════════ -->
-    <section class="hero">
+    <section class="hero player-hero">
+      <div class="centre-circle" aria-hidden="true"></div>
 
-      <div class="hero-eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span>Event-Level Football Analytics</span>
-        <span class="eyebrow-dot"></span>
-      </div>
+      <h1 class="hero-title">Look up <span class="accent">any player</span></h1>
 
-      <h1 class="hero-title">
-        Every Touch.<br/>
-        <span class="gradient-text">Every Duel.</span><br/>
-        <span class="hero-title-sub">Every Player.</span>
-      </h1>
-
-      <p class="hero-desc">
-        Search any player across 15 leagues and competitions. Built directly from<br/>
-        match event data: passes, carries, duels, and pressure, not just box scores.
-      </p>
-
-      <!-- Capability chips -->
-      <div class="capability-chips">
-        <span class="cap-chip">12 Metric Categories</span>
-        <span class="cap-chip">Combination Play</span>
-        <span class="cap-chip">Half-Space Mapping</span>
-        <span class="cap-chip">Decision-Making</span>
-      </div>
+      <p class="hero-desc">{% if home.players %}{{ "{:,}".format(home.players) }}{% else %}14,000+{% endif %} players from {{ leagues|length }} competitions, compared with others in the same position.</p>
 
       <!-- ── Search Card ── -->
       <div class="search-card glass-card">
-        <div class="search-card-label">
-          <span class="pulse-dot"></span>
-          Search across 15 football leagues and competitions
-        </div>
-
         <div class="filter-row">
           <div class="filter-group">
             <label>League</label>
@@ -85,14 +60,14 @@
          STATS COUNTER STRIP
     ══════════════════════════════════════ -->
     <div class="stats-strip">
-      <div class="stat-item">
+      <div class="stat-item stat-in-hero">
         <span class="stat-num">{{ leagues|length }}</span>
         <span class="stat-lbl">Competitions</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-item">
         <span class="stat-num">{{ home.club_seasons|length or 4 }}</span>
-        <span class="stat-lbl">Club seasons{% if home.tournaments %} + {{ home.tournaments }} tournaments{% endif %}</span>
+        <span class="stat-lbl">Club seasons{% if home.tournaments %}<span class="stat-more"> + {{ home.tournaments }} tournaments</span>{% endif %}</span>
       </div>
       <div class="stat-divider"></div>
       <div class="stat-item">
@@ -100,7 +75,7 @@
         <span class="stat-lbl">Matches parsed</span>
       </div>
       <div class="stat-divider"></div>
-      <div class="stat-item">
+      <div class="stat-item stat-in-hero">
         <span class="stat-num">{% if home.players %}{{ "{:,}".format(home.players) }}{% else %}14K+{% endif %}</span>
         <span class="stat-lbl">Players</span>
       </div>

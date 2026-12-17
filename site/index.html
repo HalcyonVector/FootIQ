@@ -64,7 +64,7 @@
       </div>
 
       <h1 class="hero-title hub-title">
-        Elite Football Data Engine.
+        Stats for 14,503 players
       </h1>
       <p class="hero-desc" style="margin-bottom:24px">
         Pick a module to start analyzing data across 15 leagues and competitions.
@@ -122,14 +122,9 @@
           <div class="radar-ring-1"></div>
           <div class="radar-ring-2"></div>
           <svg width="190" height="190" class="radar-poly">
-            <polygon id="hub-radar-poly" points="95,95 95,95 95,95 95,95 95,95 95,95" fill="rgba(59,130,246,0.25)" stroke="#3b82f6" stroke-width="1.5" stroke-linejoin="round" style="transition:all .6s ease"/>
+            <polygon id="hub-radar-poly" points="95,95 95,95 95,95 95,95 95,95 95,95" fill="rgba(236,72,153,.28)" stroke="#ec4899" stroke-width="1.5" stroke-linejoin="round" style="transition:all .6s ease"/>
           </svg>
-          <svg width="190" height="190" class="radar-axes">
-            <line x1="95" y1="0" x2="95" y2="190" stroke="white" stroke-width="1"/>
-            <line x1="0" y1="95" x2="190" y2="95" stroke="white" stroke-width="1"/>
-            <line x1="20" y1="20" x2="170" y2="170" stroke="white" stroke-width="1"/>
-            <line x1="170" y1="20" x2="20" y2="170" stroke="white" stroke-width="1"/>
-          </svg>
+          <svg viewBox="-34 -34 258 258" class="radar-axes" id="hub-radar-axes"></svg>
         </div>
         <div class="radar-badge" id="hub-sc-badge"></div>
         <div class="radar-label" id="hub-sc-label"></div>
@@ -207,9 +202,8 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
 .card-glow-bg-explore { background: radial-gradient(circle at 80% 50%, rgba(16,185,129,.12) 0%, transparent 60%); }
 
 .glow-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; overflow: hidden; z-index: 0; pointer-events: none; }
-.super-glow { position: absolute; top: -20%; left: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(59,130,246,.15) 0%, transparent 70%); filter: blur(80px); animation: hubFloatGlow 10s ease-in-out infinite alternate; }
-.glow-2 { top: 40%; left: 60%; background: radial-gradient(circle, rgba(244,63,94,.1) 0%, transparent 70%); animation-delay: -5s; }
-@keyframes hubFloatGlow { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(10%,10%) scale(1.1); } }
+.super-glow { position: absolute; top: -20%; left: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(59,130,246,.15) 0%, transparent 70%); filter: blur(80px); }
+.glow-2 { top: 40%; left: 60%; background: radial-gradient(circle, rgba(244,63,94,.1) 0%, transparent 70%); }
 
 .hub-theme-toggle{
   position: fixed; top: 22px; right: 32px; z-index: 20;
@@ -222,7 +216,7 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
 .hub-mobile-topbar{ display: contents; }
 .hub-mobile-logo{ display: none; }
 
-.hub-title { font-size: 48px; letter-spacing: -2px; }
+.hub-title { font-size: 48px; letter-spacing: -2px; text-wrap: balance; }
 
 @media (max-width: 960px) {
   html, body { overflow: auto !important; }
@@ -239,10 +233,9 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
     padding: 14px 20px; background: rgba(5,8,17,.55); backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
   }
+  [data-theme="light"] .hub-mobile-topbar{ background: rgba(255,255,255,.75); }
   .hub-mobile-logo{
     display: block; font-size: 18px; font-weight: 900; letter-spacing: -.5px;
-    background: linear-gradient(135deg,#3b82f6,#a855f7,#f43f5e);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
   }
   .hub-theme-toggle{ position: static; top: auto; right: auto; }
   /* Desktop's justify-content:center on .container naturally leaves room
@@ -259,7 +252,6 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
 <script>
   // Everything in the right-hand visual comes from the dataset (/api/hub and
   // /api/hub-player); if those calls fail the visual simply stays hidden.
-  const HUB_COLORS = [["#3b82f6", "#60a5fa"], ["#10b981", "#34d399"], ["#a855f7", "#c084fc"], ["#f43f5e", "#fb7185"]];
   const hubShowcase = document.getElementById("hub-showcase");
   const hubFmt = n => Number(n).toLocaleString("en-GB");
   const hubOrd = n => { const t = n % 100, u = n % 10; return n + (t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); };
@@ -268,9 +260,17 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
     const poly = document.getElementById("hub-radar-poly");
     const n = p.axes.length;
     poly.setAttribute("points", p.axes.map((a, i) => {
-      const r = 8 + 77 * Math.max(a.value, 0) / 100, ang = 2 * Math.PI * i / n;
+      const r = 6 + 65 * Math.max(a.value, 0) / 100, ang = 2 * Math.PI * i / n;
       return `${(95 + r * Math.sin(ang)).toFixed(1)},${(95 - r * Math.cos(ang)).toFixed(1)}`;
     }).join(" "));
+    // one spoke and one name per measure; the second ring is the 100th percentile
+    document.getElementById("hub-radar-axes").innerHTML = p.axes.map((a, i) => {
+      const ang = 2 * Math.PI * i / n, s = Math.sin(ang), c = Math.cos(ang);
+      const x = (95 + 101 * s).toFixed(1), y = 95 - 101 * c, words = a.label.split(" ");
+      return `<line x1="95" y1="95" x2="${(95 + 71 * s).toFixed(1)}" y2="${(95 - 71 * c).toFixed(1)}"/>` +
+        `<text x="${x}" y="${(y + (words.length > 1 ? -2 : 4)).toFixed(1)}">` +
+        words.map((w, k) => `<tspan x="${x}" dy="${k ? 10 : 0}">${w}</tspan>`).join("") + "</text>";
+    }).join("");
     const best = p.axes.reduce((m, a) => (a.value > m.value ? a : m), p.axes[0]);
     document.getElementById("hub-sc-badge").textContent = `${best.label}: ${hubOrd(best.value)} pct`;
     document.getElementById("hub-sc-label").textContent = p.name;
@@ -279,14 +279,9 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
     document.getElementById("hub-bars-who").textContent = `· ${p.team}`;
     const top = [...p.axes].sort((a, b) => b.value - a.value).slice(0, 4);
     document.querySelectorAll("#hub-showcase .bar-row").forEach((row, i) => {
-      const [c0, c1] = HUB_COLORS[i];
       row.querySelector(".bar-row-name").textContent = top[i].label;
-      const pctEl = row.querySelector(".bar-row-pct");
-      pctEl.textContent = hubOrd(top[i].value);
-      pctEl.style.color = c0;
-      const fill = row.querySelector(".bar-row-fill");
-      fill.style.width = `${top[i].value}%`;
-      fill.style.background = `linear-gradient(90deg,${c0},${c1})`;
+      row.querySelector(".bar-row-pct").textContent = hubOrd(top[i].value);
+      row.querySelector(".bar-row-fill").style.width = `${top[i].value}%`;
     });
   }
 
@@ -383,62 +378,26 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
       navPageMenu.addEventListener('click', e => e.stopPropagation());
     }
 
-    // ── Particle canvas ──
+    // ── Background dots ── drawn once, and again when the window changes size; nothing in the background moves.
     (function() {
       const canvas = document.getElementById('particle-canvas');
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
-      let W, H, particles = [];
-
       const COLORS = ['rgba(255,255,255,', 'rgba(244,114,182,', 'rgba(236,72,153,', 'rgba(255,255,255,'];
-
-      function resize() {
-        W = canvas.width  = window.innerWidth;
-        H = canvas.height = window.innerHeight;
-      }
-
-      function mkParticle() {
-        return {
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: Math.random() * 1.5 + 0.3,
-          dx: (Math.random() - 0.5) * 0.25,
-          dy: (Math.random() - 0.5) * 0.25,
-          col: COLORS[Math.floor(Math.random() * COLORS.length)],
-          alpha: Math.random() * 0.5 + 0.1,
-          pulse: Math.random() * Math.PI * 2,
-          pulseSpeed: 0.01 + Math.random() * 0.02,
-        };
-      }
-
-      // 45 plain dots, no per-dot shadowBlur: 120 dots with a canvas shadow
-      // each cost a blur pass per frame and competed with scrolling for
-      // the main thread. Honors "reduce motion" by not animating at all.
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      function init() {
-        resize();
-        particles = Array.from({ length: 45 }, mkParticle);
-      }
-
+      const dots = Array.from({ length: 45 }, () => ({
+        x: Math.random(), y: Math.random(), r: Math.random() * 1.5 + 0.3,
+        col: COLORS[Math.floor(Math.random() * COLORS.length)] + (Math.random() * 0.4 + 0.1) + ')',
+      }));
       function draw() {
-        ctx.clearRect(0, 0, W, H);
-        particles.forEach(p => {
-          p.pulse += p.pulseSpeed;
-          const a = p.alpha * (0.6 + 0.4 * Math.sin(p.pulse));
+        const W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+        dots.forEach(d => {
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.col + a + ')';
+          ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.col;
           ctx.fill();
-          p.x += p.dx; p.y += p.dy;
-          if (p.x < 0 || p.x > W) p.dx *= -1;
-          if (p.y < 0 || p.y > H) p.dy *= -1;
         });
-        if (!reduceMotion) requestAnimationFrame(draw);
       }
-
-      window.addEventListener('resize', resize, { passive: true });
-      init();
+      window.addEventListener('resize', draw, { passive: true });
       draw();
     })();
 
@@ -457,80 +416,6 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
         if (days > 10) el.classList.add('stale');
       } catch (e) { /* leave it empty */ }
     })();
-
-    // ── Scroll reveal ──
-    // One effect for everything below the fold (see .reveal in style.css).
-    // Stagger is per *batch*: whatever scrolls into view together is
-    // staggered 60ms apart (capped at 240ms), instead of a page-wide index
-    // that made later items wait seconds for their turn.
-    const revealObs = new IntersectionObserver((entries) => {
-      entries
-        .filter(e => e.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top ||
-                        a.boundingClientRect.left - b.boundingClientRect.left)
-        .forEach((e, i) => {
-          e.target.style.setProperty('--reveal-delay', Math.min(i * 60, 240) + 'ms');
-          e.target.classList.add('in-view');
-          revealObs.unobserve(e.target);
-        });
-    // threshold 0, not a fraction: a card more than ~10 screens tall (a team page on a phone, a long
-    // list) can never have 10% of itself on screen at once, so it stayed invisible while scrolling.
-    }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
-
-    function obs(el) {
-      if (el.dataset.scrollInit) return;
-      el.dataset.scrollInit = '1';
-      el.classList.add('reveal');
-      revealObs.observe(el);
-    }
-
-    function initScrollAnimations() {
-      document.querySelectorAll(
-        '.section-intro, .feature-card, .league-badge, .step, .stat-item'
-      ).forEach(obs);
-
-      // Any other glass cards present at load, except the search card
-      // (hero, has its own load entrance) and the post-search profile
-      // panels (they animate in when results arrive, not on scroll).
-      document.querySelectorAll('.glass-card:not(.feature-card):not(.search-card)')
-        .forEach(el => { if (!el.closest('#profile-section')) obs(el); });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initScrollAnimations);
-    } else {
-      initScrollAnimations();
-    }
-
-    // ── Animated number counters ──
-    function animateCounter(el) {
-      const target = parseFloat(el.dataset.target || el.textContent);
-      if (isNaN(target)) return;
-      const decimals = (String(target).split('.')[1] || '').length;
-      const duration = 1200;
-      const start = performance.now();
-      function step(now) {
-        const progress = Math.min((now - start) / duration, 1);
-        const ease = 1 - Math.pow(1 - progress, 3);
-        el.textContent = (target * ease).toFixed(decimals);
-        if (progress < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    const counterObs = new IntersectionObserver((entries) => {
-      entries.forEach(e => {
-        if (e.isIntersecting) {
-          animateCounter(e.target);
-          counterObs.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.5 });
-
-    document.querySelectorAll('.count-up').forEach(el => {
-      el.dataset.target = el.textContent;
-      counterObs.observe(el);
-    });
   </script>
   <script src="/static/js/custom-select.js"></script>
   <script src="/static/js/ui-state.js"></script>

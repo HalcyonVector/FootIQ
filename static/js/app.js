@@ -1073,5 +1073,3 @@ initMainDropdown();
 initMainSearch();
 initFromQuery();
 _renderRecent();
-
-// Scroll-reveal is handled once, in base.html's initScrollAnimations().

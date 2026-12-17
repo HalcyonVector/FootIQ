@@ -4,7 +4,7 @@ import pytest
 import app as app_module
 
 PAGES = {
-    "/": "Elite Football Data Engine",
+    "/": "Event-Level Football Analytics",
     "/player": 'id="main-search"',
     "/compare": "Compare",
     "/league": "League",

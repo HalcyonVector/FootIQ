@@ -65,6 +65,7 @@ def main() -> None:
     out["teams"] = teams.build_all([(r["league"], r["season"]) for r in out["coverage"]])
     with open(extras.EXTRAS_JSON, "w", encoding="utf-8") as fh:
         json.dump(out, fh, separators=(",", ":"))
+    extras.reset()   # drop the half-built copy read above, so a site build in this same run sees the finished file
     f = out["hub"]["facts"]
     print(f"Wrote {extras.EXTRAS_JSON} in {time.time() - t0:.1f}s: {f['matches']} matches, {f['players']} players, "
           f"{len(out['hub']['players'])} featured, {len(out['stability'])} metric stabilities, {len(out['coverage'])} coverage rows")

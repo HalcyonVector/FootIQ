@@ -47,6 +47,14 @@ function _buildCustomSelect(selectEl) {
   function render() {
     const selOpt = selectEl.options[selectEl.selectedIndex];
     labelSpan.textContent = selOpt ? selOpt.text : "";
+    const full = labelSpan.textContent, at = full.indexOf(" (");
+    if (at > 0) {                                // a note in brackets can be hidden where the button is narrow
+      const note = document.createElement("span");
+      note.className = "cs-note";
+      note.textContent = full.slice(at);
+      labelSpan.textContent = full.slice(0, at);
+      labelSpan.appendChild(note);
+    }
     if (fieldLabel) btn.setAttribute("aria-label", `${fieldLabel}: ${labelSpan.textContent}`);
     menu.innerHTML = "";
     let lastGroup = null;
