@@ -20,8 +20,8 @@ Covers, specifically:
   - Catches up if missed: <StartWhenAvailable> -- if the PC was off/asleep
     at the scheduled time, it runs as soon as the PC is next on, rather than
     silently skipping that week.
-  - AC power only: <DisallowStartIfOnBatteries> (won't start on battery) and
-    <StopIfGoingOnBatteries> (aborts if unplugged mid-run).
+  - Runs on battery too: it starts unplugged and keeps going if the charger is pulled. Windows can
+    still put an idle laptop to sleep on battery, which pauses the run until the laptop wakes.
   - The scraper's Chrome runs on a separate invisible Windows desktop (scraping/run_hidden.py), so
     it can never show a window or a flashing taskbar button, even when the task catches up while
     someone is at the computer. Under the S4U logon below there is no screen at all, so run_hidden.py
@@ -78,8 +78,8 @@ XML_TEMPLATE = """<?xml version="1.0" encoding="UTF-16"?>
   </Principals>
   <Settings>
     <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
-    <DisallowStartIfOnBatteries>true</DisallowStartIfOnBatteries>
-    <StopIfGoingOnBatteries>true</StopIfGoingOnBatteries>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
     <AllowHardTerminate>true</AllowHardTerminate>
     <StartWhenAvailable>true</StartWhenAvailable>
     <RunOnlyIfNetworkAvailable>true</RunOnlyIfNetworkAvailable>
@@ -140,7 +140,7 @@ def main():
         print(result.stderr)
         return
 
-    print(f"Registered '{TASK_NAME}': every {DAY} at {TIME}, AC power only, "
+    print(f"Registered '{TASK_NAME}': every {DAY} at {TIME}, plugged in or on battery, "
           f"catches up if missed, no visible window.")
     print("Verify any time with: schtasks /Query /TN \"FootIQ Weekly Data Refresh\" /V /FO LIST")
     print("Trigger a manual test run with: schtasks /Run /TN \"FootIQ Weekly Data Refresh\"")
