@@ -17,6 +17,10 @@
 function _buildCustomSelect(selectEl) {
   selectEl.dataset.csUpgraded = "1";
   selectEl.classList.add("cs-native");
+  selectEl.tabIndex = -1;                        // the button below takes the focus, so Tab stops here once
+  selectEl.setAttribute("aria-hidden", "true");
+  const fieldLabel = (selectEl.closest(".filter-group")?.querySelector("label")?.textContent
+    || selectEl.getAttribute("aria-label") || "").trim();
 
   const wrap = document.createElement("div");
   wrap.className = "custom-select";
@@ -43,6 +47,7 @@ function _buildCustomSelect(selectEl) {
   function render() {
     const selOpt = selectEl.options[selectEl.selectedIndex];
     labelSpan.textContent = selOpt ? selOpt.text : "";
+    if (fieldLabel) btn.setAttribute("aria-label", `${fieldLabel}: ${labelSpan.textContent}`);
     menu.innerHTML = "";
     let lastGroup = null;
     [...selectEl.options].forEach((opt, i) => {
@@ -163,3 +168,97 @@ document.addEventListener("click", () => {
 });
 
 document.addEventListener("DOMContentLoaded", () => upgradeSelects());
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Keyboard and screen-reader support for the two hand-built lists: player search
+// results, and the league menu with its logos. Both already work by click, so the
+// keys only move a highlight and click the highlighted row.
+// ─────────────────────────────────────────────────────────────────────────────
+let _listSeq = 0;
+
+function _keyList(list, rowSelector, owner) {
+  if (!list.id) list.id = `key-list-${++_listSeq}`;
+  list.setAttribute("role", "listbox");
+  owner.setAttribute("aria-controls", list.id);
+  const rows = () => [...list.querySelectorAll(rowSelector)];
+  return {
+    rows,
+    active: () => rows().findIndex(r => r.classList.contains("kb-active")),
+    mark(i) {
+      rows().forEach((r, k) => {
+        r.setAttribute("role", "option");
+        r.id = `${list.id}-${k}`;
+        r.classList.toggle("kb-active", k === i);
+        r.setAttribute("aria-selected", k === i ? "true" : "false");
+      });
+      const row = rows()[i];
+      if (row) { owner.setAttribute("aria-activedescendant", row.id); row.scrollIntoView({ block: "nearest" }); }
+      else owner.removeAttribute("aria-activedescendant");
+    },
+  };
+}
+
+/** Arrow keys, Enter and Escape for a search box and the results drawn under it. */
+function wireSearchKeys(input, list) {
+  const keys = _keyList(list, ".result-item[data-player]", input);
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  if (!input.getAttribute("aria-label")) input.setAttribute("aria-label", "Search for a player");
+  const isOpen = () => list.classList.contains("active");
+  const sync = () => input.setAttribute("aria-expanded", String(isOpen()));
+  new MutationObserver(sync).observe(list, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => keys.mark(-1)).observe(list, { childList: true });   // new results: nothing highlighted yet
+  sync();
+
+  input.addEventListener("keydown", e => {
+    const n = keys.rows().length;
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) {
+      e.preventDefault();
+      list.classList.add("active");
+      const cur = keys.active();
+      keys.mark(e.key === "ArrowDown" ? (cur + 1) % n : (cur <= 0 ? n : cur) - 1);
+    } else if (e.key === "Enter" && isOpen() && n) {
+      e.preventDefault();
+      keys.rows()[Math.max(keys.active(), 0)].click();      // Enter alone takes the first result
+    } else if (e.key === "Escape" && isOpen()) {
+      e.preventDefault();
+      list.classList.remove("active");
+    } else if (e.key === "Tab") {
+      list.classList.remove("active");
+    }
+  });
+}
+
+/** The same keys, plus Space, Home and End, for a menu opened by a box (the league picker). */
+function wireMenuKeys(wrap, box, menu, label) {
+  const keys = _keyList(menu, ".dd-item", box);
+  box.tabIndex = 0;
+  box.setAttribute("role", "combobox");
+  box.setAttribute("aria-haspopup", "listbox");
+  box.setAttribute("aria-label", label);
+  const isOpen = () => wrap.classList.contains("open");
+  const chosen = () => Math.max(keys.rows().findIndex(r => r.classList.contains("active")), 0);
+  new MutationObserver(() => box.setAttribute("aria-expanded", String(isOpen())))
+    .observe(wrap, { attributes: true, attributeFilter: ["class"] });
+  box.setAttribute("aria-expanded", "false");
+
+  box.addEventListener("keydown", e => {
+    const n = keys.rows().length;
+    if (!n) return;
+    const moves = { ArrowDown: c => Math.min(c + 1, n - 1), ArrowUp: c => Math.max(c - 1, 0), Home: () => 0, End: () => n - 1 };
+    if (!isOpen()) {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); wrap.classList.add("open"); keys.mark(chosen()); }
+    } else if (moves[e.key]) {
+      e.preventDefault();
+      keys.mark(moves[e.key](keys.active() === -1 ? chosen() : keys.active()));
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      keys.rows()[keys.active() === -1 ? chosen() : keys.active()].click();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      wrap.classList.remove("open");
+    } else if (e.key === "Tab") {
+      wrap.classList.remove("open");
+    }
+  });
+}

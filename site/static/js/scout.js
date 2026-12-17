@@ -79,6 +79,7 @@ function initScoutDropdown() {
       lgInput.value = scoutLeague;
     });
   });
+  wireMenuKeys(dd, ddSel, ddMenu, "League");
   document.getElementById("scout-season")?.addEventListener("change", e => { scoutSeason = e.target.value; });
 }
 
@@ -123,6 +124,7 @@ function initScoutSearch() {
   }, 380);
 
   searchEl.addEventListener("input", doSearch);
+  wireSearchKeys(searchEl, resultsEl);
   resultsEl.addEventListener("click", e => {
     const item = e.target.closest(".result-item[data-player]");
     if (!item) return;
@@ -239,13 +241,3 @@ initScoutSearch();
 document.getElementById("scout-max-age")?.addEventListener("change", () => runScoutSearch());
 document.getElementById("scout-league-pool")?.addEventListener("change", () => runScoutSearch());
 document.getElementById("scout-season-pool")?.addEventListener("change", () => runScoutSearch());
-
-const scoutThemeBtn = document.getElementById("theme-toggle");
-if (scoutThemeBtn) {
-  scoutThemeBtn.addEventListener("click", () => {
-    const isLight = document.body.getAttribute("data-theme") === "light";
-    document.body.setAttribute("data-theme", isLight ? "dark" : "light");
-    scoutThemeBtn.textContent = isLight ? "🌙" : "☀️";
-    localStorage.setItem("theme", isLight ? "dark" : "light");
-  });
-}

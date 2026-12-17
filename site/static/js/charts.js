@@ -267,8 +267,11 @@ const FootIQCharts = (() => {
     const flush = () => { if (seg.length >= 2) g += `<polyline points="${seg.join(" ")}" fill="none" class="fc-trendline"/>`; seg = []; };
     vals.forEach((v, i) => { if (v === null || v === undefined) flush(); else seg.push(`${r1(x(i))},${r1(y(v))}`); });
     flush();
+    // a phone has ~45px per season: "2024-25" becomes "24-25", and a very long career labels every other one
+    const step = narrow && n > 7 ? 2 : 1;
+    const seasonLabel = s => narrow ? String(s).replace(/^20(\d\d-)/, "$1") : s;
     vals.forEach((v, i) => {
-      g += `<text x="${x(i)}" y="${H - B + 18}" class="fc-t" text-anchor="middle">${esc(spec.seasons[i])}</text>`;
+      if ((n - 1 - i) % step === 0) g += `<text x="${x(i)}" y="${H - B + 18}" class="fc-t" text-anchor="middle">${esc(seasonLabel(spec.seasons[i]))}</text>`;
       if (v === null || v === undefined) return;
       g += `<circle cx="${r1(x(i))}" cy="${r1(y(v))}" r="7.5" fill="${pctColor(v)}" stroke="var(--bg)" stroke-width="2" data-tip="${esc(`${spec.seasons[i]}\n${ord(v)} percentile`)}"/>
             <text x="${r1(x(i))}" y="${r1(y(v) - 13)}" class="fc-t fc-t-strong" text-anchor="middle">${Math.round(v)}</text>`;

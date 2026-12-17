@@ -164,7 +164,7 @@ def find_similar(df: pd.DataFrame, target_pid: int, target_league: str, target_s
     def _passes(i) -> bool:
         if max_age is not None:
             age = _clean_age(cohort.at[labels[i], "age"])
-            if age is None or age > max_age:  # unknown age treated as "doesn't qualify", not benefit-of-the-doubt
+            if age is None or age >= max_age:  # "Under 23" leaves out 23-year-olds; unknown age treated as "doesn't qualify", not benefit-of-the-doubt
                 return False
         if leagues and league_arr[i] not in leagues:
             return False

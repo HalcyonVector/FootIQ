@@ -24,7 +24,8 @@ Covers, specifically:
     <StopIfGoingOnBatteries> (aborts if unplugged mid-run).
   - The scraper's Chrome runs on a separate invisible Windows desktop (scraping/run_hidden.py), so
     it can never show a window or a flashing taskbar button, even when the task catches up while
-    someone is at the computer.
+    someone is at the computer. Under the S4U logon below there is no screen at all, so run_hidden.py
+    starts it without the extra desktop there. A failed run leaves its exit code in run_hidden.log.
   - Survives screen lock/sleep during the run (<LogonType>S4U</LogonType>) --
     S4U runs independent of the interactive session (no stored password
     needed, unlike "run whether user is logged on or not" which requires

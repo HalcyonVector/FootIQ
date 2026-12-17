@@ -238,10 +238,13 @@ function renderResults(results) {
     return;
   }
   const unit = currentMetricUnit();
-  listEl.innerHTML = results.map((r, i) => {
+  const withUnit = v => unit === "%" || unit === "m" || unit === "s" ? `${v}${unit}` : `${v}`;
+  const note = `<p class="explore-order-note">Ranked on the adjusted value, which moves each number toward what is typical for the position, and further for players with fewer minutes. The large number is what they actually did.</p>`;
+  listEl.innerHTML = note + results.map((r, i) => {
     const color = percentileColor(r.percentile);
     const ageStr = r.age ? ` <span class="scout-match-age">(Age ${r.age})</span>` : "";
-    const valStr = unit === "%" ? `${r.value}%` : unit === "m" ? `${r.value}m` : unit === "s" ? `${r.value}s` : r.value;
+    const valStr = withUnit(r.value);
+    const adjStr = r.adjusted === undefined ? "" : `<div class="explore-adjusted">${withUnit(r.adjusted)} adjusted</div>`;
     const profileUrl = `/player?player_id=${r.player_id}&league=${encodeURIComponent(r.league)}&season=${encodeURIComponent(r.season)}`;
     return `
       <div class="scout-match-card${i === 0 ? " top-match" : ""}">
@@ -254,7 +257,8 @@ function renderResults(results) {
         </div>
         <div class="scout-match-score">
           <div class="scout-match-score-val" style="color:${color}">${valStr}</div>
-          <div class="scout-match-score-lbl" title="Percentile against ${r.position_group || "same-position players"} this season. The list is ordered by the value adjusted for minutes played, so a short spell only rises if its rate is extreme">${_ordinal(r.percentile)} pct vs position</div>
+          <div class="scout-match-score-lbl" title="Percentile against ${r.position_group || "same-position players"} this season">${_ordinal(r.percentile)} pct vs position</div>
+          ${adjStr}
         </div>
         <a class="scout-match-cta" href="${profileUrl}">View Profile &rarr;</a>
       </div>
@@ -279,13 +283,3 @@ document.getElementById("explore-view").addEventListener("change", applyView);
 ["explore-metric", "explore-metric-y", "explore-quad", "explore-league", "explore-season", "explore-position", "explore-min-minutes"].forEach(id => {
   document.getElementById(id).addEventListener("change", runExplore);
 });
-
-const exploreThemeBtn = document.getElementById("theme-toggle");
-if (exploreThemeBtn) {
-  exploreThemeBtn.addEventListener("click", () => {
-    const isLight = document.body.getAttribute("data-theme") === "light";
-    document.body.setAttribute("data-theme", isLight ? "dark" : "light");
-    exploreThemeBtn.textContent = isLight ? "🌙" : "☀️";
-    localStorage.setItem("theme", isLight ? "dark" : "light");
-  });
-}

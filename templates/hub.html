@@ -216,16 +216,6 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
 }
 </style>
 <script>
-  const hubThemeBtn = document.getElementById("theme-toggle");
-  if (hubThemeBtn) {
-    hubThemeBtn.addEventListener("click", () => {
-      const isLight = document.body.getAttribute("data-theme") === "light";
-      document.body.setAttribute("data-theme", isLight ? "dark" : "light");
-      hubThemeBtn.textContent = isLight ? "🌙" : "☀️";
-      localStorage.setItem("theme", isLight ? "dark" : "light");
-    });
-  }
-
   // Everything in the right-hand visual comes from the dataset (/api/hub and
   // /api/hub-player); if those calls fail the visual simply stays hidden.
   const HUB_COLORS = [["#3b82f6", "#60a5fa"], ["#10b981", "#34d399"], ["#a855f7", "#c084fc"], ["#f43f5e", "#fb7185"]];

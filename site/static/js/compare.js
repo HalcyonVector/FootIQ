@@ -165,6 +165,7 @@ function renderSlots() {
       } catch { /* silent */ }
     }, 380);
     input.addEventListener("input", doSearch);
+    wireSearchKeys(input, resultsEl);
     resultsEl.addEventListener("click", e => {
       const item = e.target.closest(".result-item[data-player]");
       if (!item) return;

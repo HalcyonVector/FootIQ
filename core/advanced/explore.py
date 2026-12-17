@@ -129,6 +129,7 @@ def rank_players(
             "age": _clean_age(row.get("age")),
             "minutes": _clean_minutes(row.get("total_minutes")),
             "value": round(float(row[metric_col]), 2),
+            "adjusted": round(float(row["_adjusted"]), 2),      # what the list is ordered by
             "percentile": pct,
             "position_group": {"attacker": "attackers", "midfielder": "midfielders", "defender": "defenders",
                                "goalkeeper": "goalkeepers"}.get(group, "same-position players"),

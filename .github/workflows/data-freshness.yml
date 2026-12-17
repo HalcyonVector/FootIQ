@@ -15,7 +15,7 @@ on:
   workflow_dispatch: {}
 
 env:
-  MAX_AGE_DAYS: "21"
+  MAX_AGE_DAYS: "10"      # one weekly update missed, plus three days for the laptop to catch up
 
 jobs:
   freshness:

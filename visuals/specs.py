@@ -172,14 +172,32 @@ def passing_map(passes: list, mode: str = "progressive") -> dict:
 
 
 def _subset_note(n: int, of: int) -> str:
-    return f"{n} progressive and into-box passes, out of {of} passes in all"
+    return f"{n} completed progressive and into-box passes, out of {of} passes in all"
+
+
+def forward_attempts(passes: list) -> list:
+    """Every pass that was progressive or aimed into the box, missed ones included. The stored
+    `progressive` / `into_box` flags are only ever set on completed passes, so a missed pass is
+    classified here from where it started and ended. A missed cross that ends outside the box counts
+    as progressive, because the stored events do not mark crosses; that is under 1% of the missed
+    progressive passes in a league season."""
+    out = []
+    for p in passes:
+        if p["progressive"] or p["into_box"]:
+            out.append(p)
+        elif not p["completed"] and _ok(p["x"], p["y"], p["end_x"], p["end_y"]):
+            start, end = (p["x"], p["y"]), (p["end_x"], p["end_y"])
+            if g.is_progressive_action(start, end):
+                box = g.in_box(*end)
+                out.append({**p, "into_box": box, "progressive": not box})
+    return out
 
 
 def pass_outcomes(passes: list, of: int | None = None) -> dict:
     """`of` is the player's total pass count when `passes` is only the progressive / into-box
-    subset (the default view). Every pass in that subset is one or the other, so splitting it
-    into Completed / Unsuccessful 'other' passes would show two empty bars; instead each kind
-    is split by how the pass ended."""
+    attempts (the default view, see forward_attempts). Every pass in that subset is one or the
+    other, so splitting it into Completed / Unsuccessful 'other' passes would show two empty bars;
+    instead each kind is split by how the pass ended."""
     n = len(passes)
     if of is not None:
         box = [p for p in passes if p["into_box"]]
@@ -188,7 +206,7 @@ def pass_outcomes(passes: list, of: int | None = None) -> dict:
                 ("Into box, missed", sum(1 for p in box if not p["completed"]), PASS_BAD),
                 ("Progressive, completed", sum(1 for p in prog if p["completed"]), PASS_PROG),
                 ("Progressive, missed", sum(1 for p in prog if not p["completed"]), PASS_BAD)]
-        return count_bars(rows, n, sub=_subset_note(n, of))
+        return count_bars(rows, n, sub=f"{n} progressive and into-box attempts, out of {of} passes in all")
     box = sum(1 for p in passes if p["into_box"])
     prog = sum(1 for p in passes if p["progressive"] and not p["into_box"])
     ok = sum(1 for p in passes if p["completed"] and not p["progressive"] and not p["into_box"])
@@ -198,7 +216,7 @@ def pass_outcomes(passes: list, of: int | None = None) -> dict:
 
 def release_times(passes: list, of: int | None = None) -> dict:
     values = [p["release_s"] for p in passes if p.get("release_s") is not None]
-    sub = f"Sample: {len(values)} passes" if of is None else f"Sample: {len(values)} of the {len(passes)} progressive and into-box passes"
+    sub = f"Sample: {len(values)} passes" if of is None else f"Sample: {len(values)} of the {len(passes)} completed progressive and into-box passes"
     return hist(values, 14, "s", PASS_OK, sub=sub)
 
 

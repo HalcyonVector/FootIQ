@@ -136,12 +136,12 @@
             <select class="filter-select" id="scout-max-age">
               <option value="19">Under 19</option>
               <option value="21">Under 21</option>
-              <option value="23" selected>Under 23</option>
+              <option value="23">Under 23</option>
               <option value="25">Under 25</option>
               <option value="27">Under 27</option>
               <option value="30">Under 30</option>
               <option value="35">Under 35</option>
-              <option value="none">No limit</option>
+              <option value="none" selected>No limit</option>
             </select>
           </div>
           <div class="filter-group">
@@ -231,12 +231,21 @@
 
   <script>
     // ── Theme ──
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    if(savedTheme === 'light') {
-      document.body.setAttribute('data-theme', 'light');
-      const btn = document.getElementById('theme-toggle');
-      if(btn) btn.textContent = '☀️';
-    }
+    // One switch for every page, kept here so a new page cannot end up with a dead button.
+    const themeBtn = document.getElementById('theme-toggle');
+    const setTheme = theme => {
+      document.body.setAttribute('data-theme', theme);
+      if (themeBtn) {
+        themeBtn.textContent = theme === 'light' ? '☀️' : '🌙';
+        themeBtn.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+      }
+    };
+    setTheme(localStorage.getItem('theme') === 'light' ? 'light' : 'dark');
+    if (themeBtn) themeBtn.addEventListener('click', () => {
+      const next = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      setTheme(next);
+      localStorage.setItem('theme', next);
+    });
 
     // ── Navbar scroll effect ──
     const navbar = document.querySelector('.navbar');

@@ -14,6 +14,14 @@
   const ordinal = n => { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
   const signed = n => (n > 0 ? "+" : "") + n;
   const fmtStyle = (m, v) => v === null || v === undefined ? "–" : `${Number(v).toFixed(m.decimals)}${m.unit === "%" ? "%" : m.unit === "m" ? " m" : ""}`;
+  // Where a value sits on a bar that starts at zero, so half the value is half the bar. Goal and xG difference
+  // go below zero: their bars run left (minus) or right (plus) of a zero line.
+  const barScale = values => {
+    const lo = Math.min(0, ...values), span = Math.max(0, ...values) - lo || 1;
+    const pos = v => 100 * (v - lo) / span;
+    return { pos, fill: v => `<i${v < 0 ? ' class="neg"' : ""} style="left:${Math.min(pos(0), pos(v)).toFixed(1)}%;width:${Math.abs(pos(v) - pos(0)).toFixed(1)}%"></i>`,
+      zero: lo < 0 ? `<b style="left:${pos(0).toFixed(1)}%"></b>` : "" };
+  };
   const rankWord = (m, rank, n) => `${ordinal(rank)} of ${n}${rank === 1 ? (m.order === "low" ? " (lowest)" : " (highest)") : ""}`;
 
 
@@ -125,13 +133,12 @@
     const rows = styleData.teams.filter(t => t.values[m.key] !== null && t.values[m.key] !== undefined)
       .sort((a, b) => a.ranks[m.key] - b.ranks[m.key]);
     if (!rows.length) { $("lg-style").innerHTML = '<div class="ov-empty">No data for this measure.</div>'; return; }
-    const vals = rows.map(r => r.values[m.key]), lo = Math.min(...vals), hi = Math.max(...vals);
-    const width = v => hi === lo ? 100 : 8 + 92 * (m.order === "low" ? (hi - v) / (hi - lo) : (v - lo) / (hi - lo));
+    const bar = barScale(rows.map(r => r.values[m.key]));
     $("lg-style").innerHTML = `<div class="lg-style-list">${rows.map(r => `
       <div class="lg-style-row">
         <span class="lg-style-rank">${r.ranks[m.key]}</span>
         <a class="lg-style-team" href="${teamUrl(league, season, r.team)}">${esc(r.team)}</a>
-        <span class="lg-style-bar"><i style="width:${width(r.values[m.key]).toFixed(1)}%"></i></span>
+        <span class="lg-style-bar">${bar.fill(r.values[m.key])}${bar.zero}</span>
         <span class="lg-style-val">${fmtStyle(m, r.values[m.key])}</span>
       </div>`).join("")}</div>`;
   }
@@ -270,16 +277,18 @@
     const me = d && d.teams && d.teams.find(t => t.team === team);
     if (!me) return;
     const n = d.teams.length;
-    $("tm-style-sub").textContent = `ranked among the ${n} teams in this competition`;
+    $("tm-style-sub").textContent = `ranked among the ${n} teams in this competition; a full bar is the highest value, the line marks the average`;
     const shown = d.metrics.filter(m => me.values[m.key] !== null && me.values[m.key] !== undefined);
     const tile = m => {
-      const rank = me.ranks[m.key], share = n > 1 ? (n - rank) / (n - 1) : 1;
+      const rank = me.ranks[m.key];
+      const all = d.teams.map(t => t.values[m.key]).filter(v => v !== null && v !== undefined);
+      const bar = barScale(all), avg = all.reduce((a, v) => a + v, 0) / all.length;
       return `<div class="tm-style-tile" title="${esc(m.desc)}">
         <div class="tm-style-label">${esc(m.label)}</div>
         <div class="tm-style-val">${fmtStyle(m, me.values[m.key])}</div>
-        <div class="tm-style-bar"><i style="width:${(8 + 92 * share).toFixed(1)}%"></i></div>
-        <div class="tm-style-rank">${rankWord(m, rank, n)}</div>
-        <a class="tm-style-more" href="/league?${new URLSearchParams({ league, season, tab: "style" })}">compare →</a>
+        <div class="tm-style-bar" title="Average ${esc(fmtStyle(m, avg))}, highest ${esc(fmtStyle(m, Math.max(...all)))}">${bar.fill(me.values[m.key])}<b style="left:${bar.pos(avg).toFixed(1)}%"></b></div>
+        <div class="tm-style-foot"><span class="tm-style-rank">${rankWord(m, rank, n)}</span>
+          <a class="tm-style-more" href="/league?${new URLSearchParams({ league, season, tab: "style" })}" aria-label="Compare ${esc(m.label)} across teams">compare →</a></div>
       </div>`;
     };
     const groups = [...new Set(shown.map(m => m.group || "Other"))];

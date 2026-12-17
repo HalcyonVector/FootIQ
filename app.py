@@ -1019,7 +1019,7 @@ def api_category_chart():
             filtered_passes = [p for p in passes if p["progressive"] or p["into_box"]] if subset else passes
             of = len(passes) if subset else None     # tells the tiles they show a subset, and of how many
             chart("map", "Pass Map", sp.passing_map(passes, mode))
-            chart("outcome", "Outcome Breakdown", sp.pass_outcomes(filtered_passes, of))
+            chart("outcome", "Outcome Breakdown", sp.pass_outcomes(sp.forward_attempts(passes) if subset else passes, of))
             chart("release", "Release Times", sp.release_times(filtered_passes, of))
             chart("zone", "Pass Origin by Third", sp.pass_zones(filtered_passes, of))
 

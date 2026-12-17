@@ -41,3 +41,12 @@ def test_impossible_filters_loosen_age_before_seasons(setup):
                                     max_age=10, seasons=recent)
     assert widened and matches
     assert {m["season"] for m in matches} <= set(recent)                 # the age limit went, the season window stayed
+
+
+def test_under_23_leaves_out_23_year_olds(setup):
+    from core.advanced.scout import find_similar
+    df, recent, pick = setup
+    matches, widened = find_similar(df, int(pick["whoscored_player_id"]), pick["league"], pick["season"], limit=20,
+                                    max_age=23, seasons=recent)
+    assert matches and not widened
+    assert max(m["age"] for m in matches) < 23

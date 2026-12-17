@@ -244,12 +244,21 @@
 
   <script>
     // ── Theme ──
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    if(savedTheme === 'light') {
-      document.body.setAttribute('data-theme', 'light');
-      const btn = document.getElementById('theme-toggle');
-      if(btn) btn.textContent = '☀️';
-    }
+    // One switch for every page, kept here so a new page cannot end up with a dead button.
+    const themeBtn = document.getElementById('theme-toggle');
+    const setTheme = theme => {
+      document.body.setAttribute('data-theme', theme);
+      if (themeBtn) {
+        themeBtn.textContent = theme === 'light' ? '☀️' : '🌙';
+        themeBtn.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+      }
+    };
+    setTheme(localStorage.getItem('theme') === 'light' ? 'light' : 'dark');
+    if (themeBtn) themeBtn.addEventListener('click', () => {
+      const next = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      setTheme(next);
+      localStorage.setItem('theme', next);
+    });
 
     // ── Navbar scroll effect ──
     const navbar = document.querySelector('.navbar');

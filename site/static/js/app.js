@@ -87,6 +87,8 @@ function initMainDropdown() {
     });
   });
 
+  wireMenuKeys(dd, ddSel, ddMenu, "League");
+
   document.getElementById("main-season")?.addEventListener("change", e => {
     primarySeason = e.target.value;
     if (primaryPlayer) resetPrimaryPlayer();
@@ -131,6 +133,7 @@ function initMainSearch() {
   }, 380);
 
   searchEl.addEventListener("input", doSearch);
+  wireSearchKeys(searchEl, resultsEl);
 
   resultsEl.addEventListener("click", e => {
     const item = e.target.closest(".result-item[data-id]");
@@ -1050,13 +1053,17 @@ async function initFromQuery() {
   if (!pid) return;
   const league = params.get("league") || primaryLeague;
   const season = params.get("season") || primarySeason;
+  const note = document.getElementById("player-missing");
+  note.innerHTML = "";
   try {
     // /api/player falls back to the player's newest season if this exact
     // league/season has no row, so a stale link still lands somewhere real.
     const res = await fetch(`/api/player?id=${encodeURIComponent(pid)}&league=${encodeURIComponent(league)}&season=${encodeURIComponent(season)}`);
     const data = await res.json();
     if (data.player) selectPrimaryPlayer(data.player);
-  } catch { /* silent — deep link just won't pre-select */ }
+    else if (res.status === 404 || res.status === 400) FootIQUI.empty(note, "That player is not in the data", "The link may be old or mistyped. Search for the player by name above.");
+    else throw new Error(data.error || "no player");
+  } catch { FootIQUI.error(note, "Could not load that player.", initFromQuery); }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1066,16 +1073,5 @@ initMainDropdown();
 initMainSearch();
 initFromQuery();
 _renderRecent();
-
-// Theme Toggle
-const themeBtn = document.getElementById("theme-toggle");
-if (themeBtn) {
-  themeBtn.addEventListener("click", () => {
-    const isLight = document.body.getAttribute("data-theme") === "light";
-    document.body.setAttribute("data-theme", isLight ? "dark" : "light");
-    themeBtn.textContent = isLight ? "🌙" : "☀️";
-    localStorage.setItem("theme", isLight ? "dark" : "light");
-  });
-}
 
 // Scroll-reveal is handled once, in base.html's initScrollAnimations().

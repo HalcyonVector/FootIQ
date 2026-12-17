@@ -82,12 +82,22 @@ def test_pass_tiles_for_the_progressive_subset_say_so_and_have_no_empty_rows():
     Completed / Unsuccessful pair next to a total that looks like the player's whole season."""
     subset = [_pass_row(box=True), _pass_row(box=True, ok=False), _pass_row(prog=True), _pass_row(prog=True), _pass_row(prog=True, ok=False)]
     out = sp.pass_outcomes(subset, of=477)
-    assert "5 progressive and into-box passes" in out["sub"] and "477" in out["sub"]
+    assert "5 progressive and into-box attempts" in out["sub"] and "477" in out["sub"]
     counts = {i["label"]: i["text"].split()[0] for i in out["items"]}
     assert counts == {"Into box, completed": "1", "Into box, missed": "1", "Progressive, completed": "2", "Progressive, missed": "1"}
     assert "477" in sp.pass_zones(subset, of=477)["sub"]
     # the whole-season view is unchanged apart from its wording
     assert sp.pass_outcomes(subset)["sub"] == "All 5 passes"
+
+
+def test_missed_forward_passes_are_counted_even_though_the_stored_flags_only_mark_completed_ones():
+    def missed(x, end_x, end_y=50):
+        return {**_pass_row(ok=False), "x": x, "end_x": end_x, "end_y": end_y}
+    passes = [_pass_row(box=True), _pass_row(prog=True), missed(70, 92), missed(30, 75), missed(60, 61), missed(60, 40)]
+    attempts = sp.forward_attempts(passes)
+    counts = {i["label"]: i["text"].split()[0] for i in sp.pass_outcomes(attempts, of=len(passes))["items"]}
+    assert counts == {"Into box, completed": "1", "Into box, missed": "1", "Progressive, completed": "1", "Progressive, missed": "1"}
+    assert passes[2]["into_box"] is False        # the stored rows are left alone
 
 
 def _cat(key, percentiles):
