@@ -156,6 +156,8 @@ On Windows, `py -3 scraping/run_hidden.py -- py -3 scraping/auto_update.py` runs
 
 `scraping/auto_update.py` does all of this weekly, and a daily GitHub workflow checks that the published dataset is recent and still downloads.
 
+The raw match cache is about 1.3 MB of JSON per match. On Windows the weekly update also compresses the new files in place (`scraping/compress_cache.py`), which takes about a tenth of the space and changes nothing for the scripts that read them.
+
 ---
 
 ## Project Structure

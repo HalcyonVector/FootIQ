@@ -111,6 +111,15 @@ def start_taskbar_hider() -> None:
         log(f"(could not start the taskbar hider: {e})")
 
 
+def compress_match_cache() -> None:
+    """Compress this week's new match files (see compress_cache.py), so the raw cache stays small. Non-fatal."""
+    try:
+        from scraping.compress_cache import compress
+        compress(log=log)
+    except Exception as e:
+        log(f"!!! could not compress the match cache (non-fatal, it only takes more space): {e}")
+
+
 def run(push: bool = True) -> None:
     log("=== auto_update starting ===")
     start_taskbar_hider()
@@ -269,4 +278,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--no-push", action="store_true", help="Scrape + rebuild only, skip git commit/push")
     args = parser.parse_args()
-    run(push=not args.no_push)
+    try:
+        run(push=not args.no_push)
+    finally:
+        compress_match_cache()      # last, and after a failed run too: whatever was scraped stays on disk
