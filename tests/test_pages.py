@@ -65,3 +65,16 @@ def test_every_colour_variable_in_use_is_defined():
     used = set(re.findall(r"var\((--[\w-]+)\s*\)", text))
     defined = set(re.findall(r"(--[\w-]+)\s*:", text)) | set(re.findall(r"setProperty\([\"'](--[\w-]+)", text))
     assert not used - defined
+
+
+def test_the_logo_is_drawn_twice_and_the_icons_are_there():
+    """The header and the footer carry the drawn Q, and every icon a page or the manifest names exists."""
+    import json, pathlib, re
+    import app as flask_app
+    client = flask_app.app.test_client()
+    html = client.get("/compare").get_data(as_text=True)
+    assert html.count('class="logo-q"') == 2 and html.count('aria-label="FootIQ home"') == 2
+    icons = re.findall(r'(?:href|content)="(?:https://[^"/]+)?(/static/[^"]+\.(?:svg|png|ico|webmanifest)[^"]*)"', html)
+    manifest = json.loads((pathlib.Path(flask_app.app.static_folder) / "manifest.webmanifest").read_text(encoding="utf-8"))
+    icons += [i["src"] for i in manifest["icons"]]
+    assert len(icons) >= 9 and all(client.get(u).status_code == 200 for u in icons)

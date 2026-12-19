@@ -19,6 +19,7 @@
   --border:rgba(226,244,234,.17);
   --border-strong:rgba(226,244,234,.38);
   --c0:#f0a3b0; --c1:#5f98d9; --c1-text:#a4c6ec; --c2:#dcae45; --c3:#6accb4;   /* c0 is the accent; c1..c3 only tell Compare's other players apart */
+  --logo-ball:var(--gold);
   --on-accent:#17060f;
   --tint:rgba(240,163,176,.1);     /* hover wash on rows and fields */
   --plate:#eef4f0;                 /* light plate under competition logos */
@@ -31,7 +32,7 @@
 
 [data-theme="light"] {
   color-scheme:light;
-  --c0:#a0395a; --c1:#2f6aa8; --c1-text:#2f6aa8; --c2:#85600f; --c3:#1f7561; --on-accent:#fff; --tint:rgba(160,57,90,.07);
+  --c0:#a0395a; --c1:#2f6aa8; --c1-text:#2f6aa8; --c2:#85600f; --c3:#1f7561; --on-accent:#fff; --logo-ball:#a0700f; --tint:rgba(160,57,90,.07);
   --bg:#f1f5f2;
   --surface:#fbfdfb;
   --surface-2:#fff;
@@ -1475,9 +1476,9 @@ footer {
 /* Explore scatter on a phone: larger text on the narrower canvas */
 .fc-xy-narrow .fc-t{font-size:13px}.fc-xy-narrow .fc-t-strong{font-size:13px}
 
-/* The logo: the name in the text colour with a pink "IQ" */
-.logo-text{font-size:21px;font-weight:800;font-stretch:88%;letter-spacing:-.02em;color:var(--text);text-decoration:none}
-.logo-text b{color:var(--c0);font-weight:inherit}
+/* The logo: the name in the text colour, its Q drawn as a kick-off (templates/_logo.html) with a gold ball */
+.logo-text{font-size:25px;line-height:1.2;font-weight:800;font-stretch:88%;letter-spacing:-.02em;white-space:nowrap;color:var(--text);text-decoration:none}
+.logo-q{width:.87em;height:.87em;margin:0 -.04em 0 -.015em;vertical-align:-.115em}
 .hero-kicker{font-size:15px;font-weight:600;color:var(--dim);margin-bottom:10px}
 
 /* Category picker for phones (the tab row is hidden there) */
@@ -1610,8 +1611,8 @@ footer {
 [data-theme="light"] .tm-style-bar,[data-theme="light"] .lg-style-bar{background:rgba(15,23,42,.08)}
 [data-theme="light"] .search-card,[data-theme="light"] .search-card:hover,
 [data-theme="light"] .search-card.glass-card,[data-theme="light"] .search-card.glass-card:hover{box-shadow:0 12px 36px rgba(15,23,42,.1) !important}
-[data-theme="light"] .nav-page-menu{background:rgba(255,255,255,.98);border-color:rgba(15,23,42,.18);box-shadow:0 16px 40px rgba(15,23,42,.16)}
-[data-theme="light"] .nav-page-select-btn{background:#fff;border-color:rgba(15,23,42,.45)}
+[data-theme="light"]:not(:has(.land)) .nav-page-menu{background:rgba(255,255,255,.98);border-color:rgba(15,23,42,.18);box-shadow:0 16px 40px rgba(15,23,42,.16)}
+[data-theme="light"]:not(:has(.land)) .nav-page-select-btn{background:#fff;border-color:rgba(15,23,42,.45)}
 [data-theme="light"] .slot-search,[data-theme="light"] .slot-season-sel{background-color:#fff;border-color:rgba(15,23,42,.45)}
 
 

@@ -15,7 +15,8 @@
 .container:has(.land){max-width:none;padding:0}
 body:has(.land){background:var(--stage)}
 body:has(.land) .navbar{background:var(--stage);border-color:transparent}
-[data-theme="light"]:has(.land) .navbar{--text:var(--chalk-white);--dim:var(--chalk-dim);--muted:var(--chalk-dim);--c0:var(--rose)}
+[data-theme="light"]:has(.land) .navbar{--text:var(--chalk-white);--dim:var(--chalk-dim);--muted:var(--chalk-dim);--c0:var(--rose);--logo-ball:var(--gold);
+  --surface-2:#254b40;--border:rgba(226,244,234,.17);--border-strong:rgba(226,244,234,.38)}   /* the header is dark here in both themes, so its menu is too */
 .land{--bar:65px;--run:1;--tall:calc(100svh - var(--bar));position:relative;height:calc(var(--tall)*var(--run))}
 .land-stage{--edge:max(56px,calc((100vw - 1600px)/2),env(safe-area-inset-left));position:sticky;top:var(--bar);height:var(--tall);overflow:clip;background:var(--stage);color:var(--chalk-white)}
 #land-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity 1.1s var(--ease)}
