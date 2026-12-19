@@ -243,7 +243,7 @@ document.getElementById("scout-max-age")?.addEventListener("change", () => runSc
 document.getElementById("scout-league-pool")?.addEventListener("change", () => runScoutSearch());
 document.getElementById("scout-season-pool")?.addEventListener("change", () => runScoutSearch());
 
-// Until someone picks a player the page shows a real answer: last season's top scorer in the Premier League.
+// Until someone picks a player the page shows a real answer: the Premier League's top scorer on the landing page.
 (async () => {
   try {
     const { profile, league, season } = await (await fetch("/api/season-goals?league=Premier%20League")).json();

@@ -32,12 +32,26 @@ _loaded: dict = {}          # {"file": dict | None}
 
 # ── home page ───────────────────────────────────────────────────────────────
 
+def _finished(progress) -> bool:
+    """Is a season over, given how far each of its competitions has got? The typical one (the median) decides."""
+    vals = sorted(progress)
+    return bool(vals) and vals[len(vals) // 2] >= config.FINISHED_FROM
+
+
+def finished_seasons(df) -> list[str]:
+    """The club seasons that are over, oldest first. Matches played decide, not how many players have a
+    row: by December a new season already has 85% as many rows as a full one."""
+    d = df[df["season"].astype(str).str.fullmatch(r"\d{4}-\d{2}")]
+    share = d["season_progress"].fillna(1.0) if "season_progress" in d else d["total_minutes"] * 0 + 1.0
+    by = share.groupby([d["season"], d["league"]]).first()
+    return [s for s in sorted(by.index.unique("season")) if _finished(by[s])]
+
+
 def compute_hub_facts(df) -> dict:
     from core.advanced import store
     from core.advanced.lookup import search_players_global
     from core.advanced.metrics_master import CATEGORIES
-    counts = df["season"].value_counts()
-    full_season = max((s for s, c in counts.items() if c >= 0.9 * counts.max()), key=config.season_sort_key)
+    full_season = finished_seasons(df)[-1]
     matches = 0
     try:
         ds = store._overview_dataset("matches", config.PLAYER_MATCHES_DIR)
@@ -84,9 +98,7 @@ def compute_stability(df) -> dict:
     something stable about the player; low r means the number is mostly noise at that sample."""
     import pandas as pd
     from core.advanced.metrics_master import CATEGORIES
-    seasons = sorted({s for s in df["season"].unique() if re.fullmatch(r"\d{4}-\d{2}", str(s))})
-    counts = df[df["season"].isin(seasons)]["season"].value_counts()
-    full = [s for s in seasons if counts[s] >= 0.9 * counts.max()]          # finished seasons only
+    full = finished_seasons(df)
     # one row per player per season: the one with most minutes (their league, not a cup run)
     d = df[df["season"].isin(full) & (df["total_minutes"] >= STABILITY_MIN_MINUTES)]
     d = d.loc[d.groupby(["whoscored_player_id", "season"])["total_minutes"].idxmax()]
@@ -333,7 +345,7 @@ def page_info() -> dict:
             latest[r["league"]] = r["season"]
     played: dict = {}
     for r in rows:
-        played.setdefault(r["league"], {})[r["season"]] = {"matches": r.get("matches", 0), "done": r.get("progress", 1.0) >= 0.9}
+        played.setdefault(r["league"], {})[r["season"]] = {"matches": r.get("matches", 0), "done": r.get("progress", 1.0) >= config.FINISHED_FROM}
     info = {"matches": facts.get("matches"), "players": facts.get("players"), "metrics": facts.get("metrics"),
             "club_seasons": club, "tournaments": len({r["league"] for r in rows if not re.fullmatch(r"\d{4}-\d{2}", str(r["season"]))}),
             "latest_season": latest, "breakouts": data.get("breakouts") or {}, "season": facts.get("season"),
@@ -357,11 +369,8 @@ def season_status(seasons: list[str]) -> tuple[str, list[str]]:
     by_season: dict[str, list[float]] = {}
     for r in rows:
         by_season.setdefault(r["season"], []).append(r.get("progress", 1.0))
-    def complete(s):
-        vals = sorted(by_season.get(s, []))
-        return bool(vals) and vals[len(vals) // 2] >= 0.9
     for i, s in enumerate(seasons):
-        if complete(s):
+        if _finished(by_season.get(s, [])):
             return s, [x for x in seasons[:i] if x in by_season]
     return seasons[0], []
 

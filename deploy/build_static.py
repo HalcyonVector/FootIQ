@@ -80,10 +80,11 @@ def build_data() -> None:
     dump("leagues", flask_app.LEAGUES)
     (data / "goals").mkdir(exist_ok=True)
     for lg in flask_app.LEAGUES:
-        if lg["country"] != "International":            # the landing pitch: every goal of the featured season
-            dump(f"goals/{home_visuals.slug(lg['id'])}", home_visuals.season_goals(lg["id"], facts["season"], df))
+        if lg["country"] != "International":            # the landing pitch: every goal of the season it shows
+            dump(f"goals/{home_visuals.slug(lg['id'])}", home_visuals.season_goals(lg["id"], home_visuals.landing_season(lg["id"], df), df))
     dump("example-chances", home_visuals.example_chances())
-    dump("openings", openings(flask_app, home_visuals.season_goals("Premier League", facts["season"], df)))
+    first = json.loads((data / "goals" / "premier-league.json").read_text(encoding="utf-8"))      # the one Scout opens on
+    dump("openings", openings(flask_app, first))
 
 
 def openings(flask_app, goals: dict) -> list:

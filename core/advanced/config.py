@@ -110,6 +110,10 @@ ADV_MIN_MINUTES = 450
 # A season still being played: the floor shrinks with how much of it has gone (the
 # `season_progress` column), but never below ~3 full matches.
 PARTIAL_SEASON_MIN_MINUTES = 270
+# How much of a season has to be played before it counts as finished (the default in every season picker,
+# the reliability figures, the Breakout players), and before the landing page shows it as "so far".
+FINISHED_FROM = 0.9
+SHOWN_FROM = 1 / 3
 
 
 # The five biggest domestic leagues: the "Top 5 leagues only" option on Explore, the quadrant plots and the

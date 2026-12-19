@@ -45,7 +45,7 @@ def test_players_under_the_minutes_floor_and_unfinished_seasons_are_ignored():
     df["total_minutes"] = 500.0                              # nobody clears 900 minutes
     assert "pass_accuracy_pct" not in extras.compute_stability(df)
     df = _frame(seasons + ["2026-27"], noise=0.5)
-    df = df[~((df["season"] == "2026-27") & (df["whoscored_player_id"] > 50))]   # in progress: few rows
+    df["season_progress"] = np.where(df["season"] == "2026-27", 0.45, 1.0)       # in progress, though everyone has a row
     assert extras.compute_stability(df)["pass_accuracy_pct"]["n"] == 800
 
 

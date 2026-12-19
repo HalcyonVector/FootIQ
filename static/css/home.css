@@ -74,6 +74,7 @@ body:has(.land) .navbar{background:var(--stage);border-color:transparent}
 .i-pause,.on .i-play{display:none}
 .on .i-pause{display:block}
 .icon-btn .i-play{fill:currentColor}
+.bar-season{grid-column:1/-1;margin:0;min-height:1.4em;line-height:1.4}
 .bar-range{--done:0%;grid-column:1/-1;appearance:none;width:100%;height:20px;margin:0;background:none;cursor:pointer}
 .bar-range::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--gold) var(--done),var(--chalk-faint) var(--done))}
 .bar-range::-moz-range-track{height:2px;background:linear-gradient(to right,var(--gold) var(--done),var(--chalk-faint) var(--done))}

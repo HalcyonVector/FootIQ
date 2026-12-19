@@ -614,13 +614,13 @@ def api_hub_player():
 @app.route("/api/season-goals")
 @cached_json
 def api_season_goals():
-    """Every goal of one competition in the newest full season: the landing page's pitch."""
+    """Every goal of one competition, this season's once a third of it is played: the landing page's pitch."""
     league = request.args.get("league", "Premier League")
     if league not in _LEAGUE_IDS:
         return jsonify({"error": "unknown league"}), 400
     try:
-        from core.advanced import extras, home_visuals
-        return jsonify(home_visuals.season_goals(league, extras.hub_facts()["season"]))
+        from core.advanced import home_visuals
+        return jsonify(home_visuals.season_goals(league, home_visuals.landing_season(league)))
     except Exception as e:
         return _fail(e)
 

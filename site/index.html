@@ -68,13 +68,12 @@
 
   <main class="container" id="main" tabindex="-1">
     
-
 <!-- One shot: the page scrolls, the stage stays, the camera moves and the season's goals rearrange themselves
      (static/js/landing.js, drawn by landing-gl.js). Without WebGL the captions are ordinary sections. -->
 <div class="land flow" id="land">
   <div class="land-stage" id="land-stage">
     <canvas id="land-canvas" tabindex="0" role="application"
-            aria-label="Every goal of the 2025-26 season, each ball lying where it was struck. Arrow keys move from goal to goal, Enter opens the scorer."></canvas>
+            aria-label="Every goal of the season, each ball lying where it was struck. Arrow keys move from goal to goal, Enter opens the scorer."></canvas>
     <div class="land-labels" id="land-labels" aria-hidden="true"></div>
 
     <section class="shot shot-open">
@@ -161,6 +160,7 @@
         <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
       </button>
       <input class="bar-range" id="land-range" type="range" min="0" max="95" step="0.1" value="0" aria-label="Match minute" disabled />
+      <p class="bar-season" id="land-season"></p>
     </div>
     <p class="land-status" id="land-status" role="status"></p>
     <div class="land-tip" id="land-tip" hidden></div>

@@ -28,12 +28,24 @@ def outside_box(x: float, y: float) -> bool:
     return x < 83 or y < 21.1 or y > 78.9
 
 
+def landing_season(league: str, df=None) -> str:
+    """The season the landing page shows for a competition: the newest one that is at least a third played.
+    Before that its top scorers have a handful of goals each, so the finished season stays up."""
+    from core.advanced import config, store
+    df = store.get_advanced_df() if df is None else df
+    part = df[(df["league"] == league) & df["season"].astype(str).str.fullmatch(r"\d{4}-\d{2}")]
+    progress = part["season_progress"].fillna(1.0).groupby(part["season"]).first()
+    shown = [s for s, p in progress.items() if p >= config.SHOWN_FROM]
+    return max(shown or progress.index, key=config.season_sort_key)
+
+
 def season_goals(league: str, season: str, df=None) -> dict:
     """{"goals": [[x, y, goal_mouth_y, minute, scorer, assister, xg, kind, goal_mouth_z], ...],
     "players": [[id, name, team], ...], "crowd": players per position, and one entry per later scene}.
+    "through" is the date of the last match counted while the season is being played, None once it is over.
     Goals are in match-minute order; scorer and assister are positions in `players` (-1: none).
     Coordinates are Opta's: the mouth's z runs to 38 at the crossbar. Own goals are not in the shot table."""
-    from core.advanced import store
+    from core.advanced import config, store
     df = store.get_advanced_df() if df is None else df
     rows = store.get_season_goals(league, season)
     part = df[(df["league"] == league) & (df["season"] == season)]
@@ -68,7 +80,10 @@ def season_goals(league: str, season: str, df=None) -> dict:
     top = [players[i][0] for i in sorted(tally, key=lambda i: (-tally[i], pens[i], players[i][1]))[:2]]
     team = teams.most_common(1)[0][0] if teams else None
     group = df.drop_duplicates("whoscored_player_id")["position"].map(_group).value_counts()
+    progress = part["season_progress"].dropna()
+    playing = len(progress) and progress.iloc[0] < config.FINISHED_FROM
     return {"league": league, "season": season, "goals": goals, "players": players,
+            "through": str(store.get_season_matches(league, season)["date"].max())[:10] if playing else None,
             "crowd": [int(group.get(g, 0)) for g in GROUPS],
             "profile": _profile(df, part, top[0], season) if top else None,
             "duel": _duel(df, part, top, season) if len(top) == 2 else None,

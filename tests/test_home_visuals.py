@@ -39,6 +39,16 @@ def test_each_scene_matches_the_goals_it_sits_beside(goals):
     assert all(a >= 0 and b >= 0 and a + b > 0 for _, a, b in goals["duel"]["rows"])
 
 
+def test_a_season_still_being_played_says_how_far_it_goes(goals):
+    from core.advanced import config
+    assert goals["through"] is None                                                            # 2025-26 is over
+    df = store.get_advanced_df()
+    now = df[(df["league"] == "Premier League") & (df["season_progress"] < config.FINISHED_FROM)]
+    if len(now):
+        through = hv.season_goals("Premier League", now["season"].iloc[0], df)["through"]
+        assert len(through) == 10 and through[:4] >= now["season"].iloc[0][:4]
+
+
 def test_crowd_network_and_lookalikes(goals):
     assert sum(goals["crowd"]) == store.get_advanced_df()["whoscored_player_id"].nunique()     # one seat per player
     net = goals["network"]
@@ -53,7 +63,8 @@ def test_endpoints():
     assert client.get("/api/season-goals?league=Nowhere").status_code in (400, 404)
     if store.get_advanced_df() is None:
         pytest.skip("no data on this machine")
-    assert client.get("/api/season-goals?league=La%20Liga").get_json()["league"] == "La Liga"
+    liga = client.get("/api/season-goals?league=La%20Liga").get_json()
+    assert liga["league"] == "La Liga" and liga["season"] == hv.landing_season("La Liga")
     d = client.get("/api/example-chances").get_json()
     assert d["name"] == "Bruno Fernandes" and len(d["passes"]) > 50
 

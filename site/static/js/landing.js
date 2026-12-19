@@ -102,14 +102,17 @@
     const say = (k, html) => { const el = document.querySelector(`[data-say="${k}"]`); if (el) el.innerHTML = html.replace(/(?<![\w=-])(\d{4}-\d{2})(?![\w-])/g, '<span class="nb">$1</span>'); };
     const link = p => `<a href="${esc(playerUrl(p.id, data.league, data.season))}">${esc(p.name)}</a>`;
     const stats = data.profile.groups.flatMap(g => g[1]), tops = stats.filter(s => s[1] >= 90).length;
-    say("player", `The gold balls are the ${a.mine.length} goals ${link(a)} scored in ${data.season}. Among ${data.profile.group}s, that season ranks in the top tenth for ${tops} of ${stats.length} stats.`);
-    say("compare", `${link(a)} and ${link(b)}, the two top scorers of ${data.season}, per 90 minutes:`);
+    // a season still being played is always called "so far", with the date of its last match
+    const going = !!data.through, so = `${data.season}${going ? " so far" : ""}`, has = going ? "has " : "";
+    $("land-season").textContent = going ? `${so}, up to ${new Date(data.through + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : `The ${data.season} season`;
+    say("player", `The gold balls are the ${a.mine.length} goals ${link(a)} ${has}scored in ${so}. Among ${data.profile.group}s, that season ranks in the top tenth for ${tops} of ${stats.length} stats.`);
+    say("compare", `${link(a)} and ${link(b)}, the two top scorers of ${so}, per 90 minutes:`);
     const same = data.duel.players[0][0] === a.id;
     say("duel", data.duel.rows.slice(1, 6).map(([l, x, y]) => `<div><dt>${esc(l)}</dt><dd>${(same ? x : y).toFixed(2)}</dd><dd>${(same ? y : x).toFixed(2)}</dd></div>`).join(""));
     const lead = ranked[0][1].length - ranked[1][1].length;
-    say("team", `One column a club, one ball a goal. ${esc(ranked[0][0])} scored ${ranked[0][1].length} in ${data.season}, ${lead ? `${lead} more than` : "level with"} ${esc(ranked[1][0])}.`);
+    say("team", `One column a club, one ball a goal. ${esc(ranked[0][0])} ${going ? "have " : ""}scored ${ranked[0][1].length} in ${so}, ${lead ? `${lead} more than` : "level with"} ${esc(ranked[1][0])}.`);
     say("scout", `${esc(a.name)} is the gold ball. The nearer another player lies, the more alike their numbers. Closest is ${esc(list[0][0])} of ${esc(list[0][1])}, ${Math.round(best)}% alike.`);
-    say("rank", `Goals in ${data.season}, one ball each. ${esc(a.name)} finished on ${a.mine.length}, ${a.mine.length > b.mine.length ? `${a.mine.length - b.mine.length} ahead of` : "level with"} ${esc(b.name)}.`);
+    say("rank", `Goals in ${so}, one ball each. ${esc(a.name)} ${going ? "is" : "finished"} on ${a.mine.length}, ${a.mine.length > b.mine.length ? `${a.mine.length - b.mine.length} ahead of` : "level with"} ${esc(b.name)}.`);
     makeLabels();
   }
 

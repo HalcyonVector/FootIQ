@@ -8,7 +8,7 @@ Built with Python, pandas, pyarrow and Flask on parsed WhoScored/Opta match-even
 
 **Live demo: [footiq-app.vercel.app](https://footiq-app.vercel.app)** (pages, player search and the home page load at once; player statistics come from a data server that sleeps when idle, so the first statistics after a quiet spell can take about 30 seconds)
 
-![Launcher: Player Stats, Compare, Teams, Scout and Explore modules](docs/screenshots/overview.png)
+![Landing page: every goal of the 2026-27 Premier League season so far as a ball on the pitch, lying where it was struck](docs/screenshots/overview.png)
 
 ![Player profile: season overview, strengths by percentile and a match-by-match form chart for Bruno Fernandes, 2025-26](docs/screenshots/player-profile.png)
 
@@ -42,7 +42,7 @@ What the data showed, and the problems found while building it:
 ### Player Page
 
 - Before a search, the page leads with the data: live counts (competitions, seasons, matches, players, metrics), a Breakout players row (the eight biggest rating rises from last season to this one, two per position, same league in both seasons, 900+ league minutes in each, with the rating category that rose most), the players you opened recently (kept only in your browser), competition tiles that open that competition's current table, example links into each tab, and a short note on how the numbers are built.
-- Search across 15 competitions; every metric is a percentile against same-position players in the same season, ranked on minutes-adjusted values (see Data Source). The season pickers open on the newest season that is mostly played (2025-26 at the moment), and seasons still in progress are marked as such.
+- Search across 15 competitions; every metric is a percentile against same-position players in the same season, ranked on minutes-adjusted values (see Data Source). The season pickers open on the newest season that is mostly played (2025-26 at the moment), and seasons still in progress are marked as such. The landing page moves on sooner: once a third of a competition's season is played it shows that season's goals, top scorers and clubs, labelled "so far" with the date of the last match counted.
 - 12 Advanced Metrics tabs: Passing, Shooting and Footedness, Carrying, Half-Spaces, Tempo Control, Decision Making, Final Third, Aerial Duels, Defending, Hold-Up Play, Post-Recovery and Link-Up. Goalkeepers get a Goalkeeping tab instead.
 - A "Profile at a glance" radar of the player's average percentile in every category, above the tabs.
 - A switch for who the percentiles are ranked against: every competition that season (the default), the Top 5 leagues together (Premier League, La Liga, Serie A, Bundesliga, Ligue 1; offered to players in those leagues), or only the player's own competition. The bars, radar, strengths, composite rating and per-tab charts all follow it.
@@ -254,7 +254,7 @@ pip install pytest
 python -m pytest tests/
 ```
 
-194 tests cover the metric math and the data handling around it: progressive-action geometry, position-group classification, the Composite Rating's power mean, the xG model and shot data, league tables, chart specs, the player search ranking, the link-up lookup, the season-progress gates (including the European cups and that every category module that uses them imports them), the quadrant indexes, the percentile tie rule, which way each metric ranks, the minutes adjustment and which stats can count as strengths, release times worked back to when the passer got the ball, set-piece headers being read from the delivery before them, answers staying valid JSON when a value is missing, bad requests being answered 400, the Top 5 and percentile-scope filters, Scout's season window, the default season, the team style measures and their ranks, that every page renders, partition-preserving writes and the dataset release logic. The scraper's schedule retries and the health check's treatment of unplayed fixtures are tested against simulated failures. Two tests are skipped on machines without the raw data.
+214 tests cover the metric math and the data handling around it: progressive-action geometry, position-group classification, the Composite Rating's power mean, the xG model and shot data, league tables, chart specs, the player search ranking, the link-up lookup, the season-progress gates (including the European cups and that every category module that uses them imports them), the quadrant indexes, the percentile tie rule, which way each metric ranks, the minutes adjustment and which stats can count as strengths, release times worked back to when the passer got the ball, set-piece headers being read from the delivery before them, answers staying valid JSON when a value is missing, bad requests being answered 400, the Top 5 and percentile-scope filters, Scout's season window, the default season, the team style measures and their ranks, that every page renders, partition-preserving writes and the dataset release logic. The scraper's schedule retries and the health check's treatment of unplayed fixtures are tested against simulated failures. Two tests are skipped on machines without the raw data.
 
 ### Chart check in a headless browser
 
