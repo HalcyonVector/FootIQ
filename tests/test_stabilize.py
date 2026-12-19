@@ -43,3 +43,15 @@ def test_explore_is_ordered_by_adjusted_value_so_a_cameo_does_not_lead():
     out = rank_players(pd.DataFrame(rows), "shots", "2025-26", "all", "all", min_minutes=90, limit=11)
     assert out[0]["name"] == "P9" and out[0]["value"] == 2.9
     assert [r["name"] for r in out].index("Cameo") > 0
+
+
+def test_explore_lists_each_player_once_with_the_other_competitions_named():
+    from core.advanced.explore import rank_players
+    base = {"player_name": "P", "team_name": "T", "season": "2025-26", "position": "FW", "_pos_group": "attacker", "age": 25, "total_minutes": 2500.0}
+    rows = [{**base, "whoscored_player_id": i, "league": "La Liga", "shots": 2.0 + i / 10} for i in range(6)]
+    rows.append({**base, "whoscored_player_id": 5, "league": "Champions League", "shots": 3.1})
+    out = rank_players(pd.DataFrame(rows), "shots", "2025-26", "all", "all", min_minutes=90, limit=25)
+    assert [r["player_id"] for r in out] == [5, 4, 3, 2, 1, 0] and [r["rank"] for r in out] == [1, 2, 3, 4, 5, 6]
+    assert out[0]["league"] == "Champions League" and out[0]["also"] == [{"league": "La Liga", "value": 2.5}] and out[1]["also"] == []
+    only = rank_players(pd.DataFrame(rows), "shots", "2025-26", "La Liga", "all", min_minutes=90, limit=25)
+    assert only[0]["league"] == "La Liga" and only[0]["also"] == []

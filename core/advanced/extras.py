@@ -288,6 +288,26 @@ def stability() -> dict:
     return _loaded["stability"]
 
 
+# The two stats the "How the Numbers Work" chart compares: one that repeats from season to season and one that barely does.
+TRUST_EXAMPLES = [("shoot_shots_count_p90", "Shots per 90"), ("def_tackle_success_pct", "Tackle success")]
+TRUST_MINUTES = 3000
+
+
+def _trust_lines(stability_rows: dict) -> list[dict]:
+    """How much of a player's own number counts after m minutes, m / (m + K), for the two example
+    stats (the weight core/advanced/stabilize.py applies before anyone is ranked)."""
+    from core.advanced import stabilize
+    out = []
+    for col, label in TRUST_EXAMPLES:
+        r = (stability_rows.get(col) or {}).get("r")
+        if r is None:
+            continue
+        r = min(max(r, stabilize.R_FLOOR), stabilize.R_CEIL)
+        k = stabilize.TYPICAL_MINUTES * (1 - r) / r
+        out.append({"label": label, "points": [[m, round(100 * stabilize.weight(m, k), 1)] for m in range(0, TRUST_MINUTES + 1, 100)]})
+    return out
+
+
 def page_info() -> dict:
     """What the Player home page shows, read straight from the extras file with no data load (the
     static build renders pages without loading the dataset): the headline counts, the Breakout
@@ -311,9 +331,13 @@ def page_info() -> dict:
     for r in rows:
         if r["league"] not in latest or config.season_sort_key(r["season"]) > config.season_sort_key(latest[r["league"]]):
             latest[r["league"]] = r["season"]
+    played: dict = {}
+    for r in rows:
+        played.setdefault(r["league"], {})[r["season"]] = {"matches": r.get("matches", 0), "done": r.get("progress", 1.0) >= 0.9}
     info = {"matches": facts.get("matches"), "players": facts.get("players"), "metrics": facts.get("metrics"),
             "club_seasons": club, "tournaments": len({r["league"] for r in rows if not re.fullmatch(r"\d{4}-\d{2}", str(r["season"]))}),
-            "latest_season": latest, "breakouts": data.get("breakouts") or {}}
+            "latest_season": latest, "breakouts": data.get("breakouts") or {}, "season": facts.get("season"),
+            "played": played, "trust": _trust_lines(data.get("stability") or {})}
     _loaded["page_info"] = (mtime, info)
     return info
 

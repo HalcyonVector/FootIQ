@@ -38,7 +38,7 @@ function debounce(fn, ms) {
 }
 
 function percentileColor(pct) {
-  const stops = [[0,[239,68,68]],[25,[249,115,22]],[50,[234,179,8]],[75,[34,197,94]],[100,[59,130,246]]];
+  const stops = [[0,[216,99,92]],[25,[217,138,84]],[50,[217,174,76]],[75,[79,178,134]],[100,[95,152,217]]];
   pct = Math.max(0, Math.min(100, pct));
   for (let i = 0; i < stops.length - 1; i++) {
     const [t0,c0] = stops[i], [t1,c1] = stops[i+1];
@@ -50,7 +50,7 @@ function percentileColor(pct) {
       return `rgb(${r},${g},${b})`;
     }
   }
-  return "#3b82f6";
+  return "#5f98d9";
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -124,7 +124,7 @@ function initMainSearch() {
           <div class="result-item-icon">${p.name.charAt(0).toUpperCase()}</div>
           <div>
             <div class="result-name">${p.name}</div>
-            <div class="result-meta">${p.league ? p.league + ' · ' : ''}${p.team} · ${p.position}</div>
+            <div class="result-meta">${[p.team, p.league, p.position].filter(Boolean).join(', ')}</div>
           </div>
         </div>
       `).join("");
@@ -254,6 +254,7 @@ async function selectPrimaryPlayer(player, { scroll = true } = {}) {
   _writeShareUrl(player);
 
   profileSection.style.display = "block";
+  showFinderHome(false);
   renderProfileHeader(player);
   loadSeasonSwitcher(player);
 
@@ -376,11 +377,12 @@ function resetPrimaryPlayer() {
   FootIQOverview.reset();
   FootIQSimilar.reset();
   profileSection.style.display = "none";
+  showFinderHome(true);
 }
 
 function _initialsAvatar(name, size=80) {
   const initials = name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
-  const colors = ["#ec4899","#f472b6","#db2777","#ec4899","#f472b6","#db2777"];
+  const colors = ["#d0718a","#e59bac","#a8405a","#d0718a","#e59bac","#a8405a"];
   const color = colors[name.charCodeAt(0) % colors.length];
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${size/2}' cy='${size/2}' r='${size/2}' fill='${color}22'/><circle cx='${size/2}' cy='${size/2}' r='${size/2-1}' fill='none' stroke='${color}' stroke-width='1.5'/><text x='${size/2}' y='${size/2+size*0.15}' text-anchor='middle' font-family='system-ui,sans-serif' font-size='${size*0.3}' font-weight='700' fill='${color}'>${initials}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -500,7 +502,7 @@ function renderStatCard(cat, containerId) {
           <div class="stat-card-row">
             <span class="scr-label"${relTip ? ` title="${relTip}"` : ""}>${s.label}${rel && rel.tier === "low" ? '<span class="scr-rel">noisy</span>' : ""}</span>
             <div class="scr-right">
-              <span class="scr-val" style="color:${noData ? 'var(--muted)' : color}">${noData ? '-' : s.value + (s.unit || '')}</span>
+              <span class="scr-val" style="--pc:${noData ? 'var(--muted)' : color}">${noData ? '-' : s.value + (s.unit || '')}</span>
               <div class="scr-bar-bg"><div class="scr-bar-fill" style="width:${noData ? 0 : Math.min(s.percentile, 100)}%; background:${color}; box-shadow: 0 0 10px ${color}44;"></div></div>
             </div>
           </div>`;
@@ -1061,7 +1063,7 @@ async function initFromQuery() {
     const res = await fetch(`/api/player?id=${encodeURIComponent(pid)}&league=${encodeURIComponent(league)}&season=${encodeURIComponent(season)}`);
     const data = await res.json();
     if (data.player) selectPrimaryPlayer(data.player);
-    else if (res.status === 404 || res.status === 400) FootIQUI.empty(note, "That player is not in the data", "The link may be old or mistyped. Search for the player by name above.");
+    else if (res.status === 404 || res.status === 400) showFinderHome(true), FootIQUI.empty(note, "That player is not in the data", "The link may be old or mistyped. Search for the player by name above.");
     else throw new Error(data.error || "no player");
   } catch { FootIQUI.error(note, "Could not load that player.", initFromQuery); }
 }

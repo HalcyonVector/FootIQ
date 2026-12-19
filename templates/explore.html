@@ -1,24 +1,15 @@
 {% extends "base.html" %}
+{% block title %}Explore the Data | FootIQ{% endblock %}
 {% block content %}
 
-    <section class="hero" style="padding-bottom:12px">
-      <div class="hero-eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span>Ranked Stat Browsing</span>
-        <span class="eyebrow-dot"></span>
-      </div>
-      <h1 class="hero-title" style="font-size:44px">
-        Explore <span class="gradient-text">the data</span>
-      </h1>
+    <section class="hero kit kit-paper">
+      <h1 class="hero-title">Explore the Data</h1>
       <p class="hero-desc">
-        Pick a stat and see who leads it, with no player in mind. Filter by league, season, position and age, or plot two stats
-        against each other.
+        Pick a stat and see who leads it, with no player in mind. Filter by league, season, position and minutes, or plot two
+        stats against each other.
       </p>
 
-      <div class="search-card glass-card" style="max-width:760px;margin:24px auto 0">
-        <div class="search-card-label">
-          Choose a metric
-        </div>
+      <div class="search-card glass-card">
         <div class="scout-filter-row" id="explore-metric-row" style="margin-top:0">
           <div class="filter-group">
             <label>Category</label>
@@ -101,9 +92,8 @@
       </div>
     </section>
 
-    <section id="explore-results-section" style="margin-top:24px;display:none">
+    <section id="explore-results-section" style="display:none">
       <div class="section-intro">
-        <span class="section-eyebrow">Results</span>
         <h2 class="section-heading" id="explore-results-heading">Top Players</h2>
       </div>
       <div id="explore-scatter" class="glass-card" style="display:none;padding:18px 20px"></div>

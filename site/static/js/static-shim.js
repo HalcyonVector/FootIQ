@@ -2,7 +2,7 @@
 
    The Flask app behind it sleeps when idle and takes 20+ seconds to wake, so everything that
    can be answered without the data engine is answered here, from small JSON files served by
-   the CDN: player search, the home-page cards, the coverage table and the competition list.
+   the CDN: player search, the goals on the landing page, the coverage table and the competition list.
    Every other /api/ call falls through to the real server (a Vercel rewrite forwards it), and
    one background call to /api/health is sent at once so a sleeping server starts waking while
    the visitor is still reading the page and typing a name.
@@ -88,6 +88,13 @@
   window.fetch = async function (input, init) {
     const url = typeof input === "string" ? input : (input && input.url) || "";
     const method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
+    if (method === "POST" && url.startsWith("/api/") && init && typeof init.body === "string") {
+      try {   // the answers Explore and Scout open with are built in advance, so those pages never open empty
+        const sorted = s => JSON.stringify(Object.entries(JSON.parse(s)).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => [k, String(v)]));
+        const hit = (await load("openings")).find(o => o.path === url && sorted(o.body) === sorted(init.body));
+        if (hit) return reply(hit.reply);
+      } catch (e) { /* ask the real server */ }
+    }
     if (method === "GET" && url.startsWith("/api/")) {
       const u = new URL(url, location.origin);
       try {
@@ -98,6 +105,11 @@
           const i = parseInt(u.searchParams.get("i") || "0", 10);
           return players[i] ? reply(players[i]) : reply({ error: "no such player" }, 404);
         }
+        if (u.pathname === "/api/season-goals") {
+          const slug = fold(u.searchParams.get("league"), {}).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          return reply(await load(`goals/${slug}`));
+        }
+        if (u.pathname === "/api/example-chances") return reply(await load("example-chances"));
         if (u.pathname === "/api/coverage") return reply(await load("coverage"));
         if (u.pathname === "/api/leagues") return reply(await load("leagues"));
       } catch (e) {

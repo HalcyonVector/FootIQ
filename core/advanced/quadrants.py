@@ -424,7 +424,7 @@ def quadrant_points(df: pd.DataFrame, preset_id: str, season: str, league: str |
     subset = subset[subset[cols].notna().all(axis=1)]
     if subset.empty:
         return {"preset": preset, "points": []}
-    subset = subset.sort_values("total_minutes", ascending=False).head(limit).copy()
+    subset = subset.sort_values("total_minutes", ascending=False, kind="stable").drop_duplicates("whoscored_player_id").head(limit).copy()   # one dot per player: the competition they played most in
     subset["_x"] = _index(subset, preset["x"])
     subset["_y"] = _index(subset, preset["y"])
     # Column arrays zipped row by row: iterrows() built a pandas Series per player and was most of the time.

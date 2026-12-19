@@ -6,7 +6,7 @@
 
 function _initialsAvatar(name, size = 64) {
   const initials = (name || "?").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
-  const colors = ["#ec4899","#f472b6","#db2777","#ec4899","#f472b6","#db2777"];
+  const colors = ["#d0718a","#e59bac","#a8405a","#d0718a","#e59bac","#a8405a"];
   const color = colors[(name || "?").charCodeAt(0) % colors.length];
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${size/2}' cy='${size/2}' r='${size/2}' fill='${color}22'/><circle cx='${size/2}' cy='${size/2}' r='${size/2-1}' fill='none' stroke='${color}' stroke-width='1.5'/><text x='${size/2}' y='${size/2+size*0.15}' text-anchor='middle' font-family='system-ui,sans-serif' font-size='${size*0.3}' font-weight='700' fill='${color}'>${initials}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -35,7 +35,7 @@ async function applyWikiImage(name, team, imgEl) {
 }
 
 function percentileColor(pct) {
-  const stops = [[0,[239,68,68]],[25,[249,115,22]],[50,[234,179,8]],[75,[34,197,94]],[100,[59,130,246]]];
+  const stops = [[0,[216,99,92]],[25,[217,138,84]],[50,[217,174,76]],[75,[79,178,134]],[100,[95,152,217]]];
   pct = Math.max(0, Math.min(100, pct));
   for (let i = 0; i < stops.length - 1; i++) {
     const [t0,c0] = stops[i], [t1,c1] = stops[i+1];
@@ -44,7 +44,7 @@ function percentileColor(pct) {
       return `rgb(${Math.round(c0[0]+a*(c1[0]-c0[0]))},${Math.round(c0[1]+a*(c1[1]-c0[1]))},${Math.round(c0[2]+a*(c1[2]-c0[2]))})`;
     }
   }
-  return "#3b82f6";
+  return "#5f98d9";
 }
 
 const CATEGORIES = window.EXPLORE_CATEGORIES || [];
@@ -191,7 +191,7 @@ async function runExplore() {
   document.getElementById("explore-list").style.display = "";
   document.getElementById("explore-scatter").style.display = "none";
   const metricSel = document.getElementById("explore-metric");
-  if (!metricSel.value) return;  // nothing chosen yet — stay on the empty state, like Scout before a target is picked
+  if (!metricSel.value) return;
 
   document.getElementById("explore-results-section").style.display = "block";
 
@@ -238,8 +238,9 @@ function renderResults(results) {
     return;
   }
   const unit = currentMetricUnit();
-  const withUnit = v => unit === "%" || unit === "m" || unit === "s" ? `${v}${unit}` : `${v}`;
-  const note = `<p class="explore-order-note">Ranked on the adjusted value, which moves each number toward what is typical for the position, and further for players with fewer minutes. The large number is what they actually did.</p>`;
+  const places = Math.min(2, Math.max(...results.flatMap(r => [r.value, r.adjusted, ...(r.also || []).map(a => a.value)]).map(v => (String(v ?? "").split(".")[1] || "").length)));
+  const withUnit = v => `${Number(v).toFixed(places)}${unit === "%" || unit === "m" || unit === "s" ? unit : ""}`;   // one number of decimals down the list
+  const note = `<p class="explore-order-note">Ranked on the adjusted value, which moves each number toward what is typical for the position, and further for players with fewer minutes. The large number is what they actually did. Each player is listed once, in the competition they rank best in.</p>`;
   listEl.innerHTML = note + results.map((r, i) => {
     const color = percentileColor(r.percentile);
     const ageStr = r.age ? ` <span class="scout-match-age">(Age ${r.age})</span>` : "";
@@ -247,16 +248,17 @@ function renderResults(results) {
     const adjStr = r.adjusted === undefined ? "" : `<div class="explore-adjusted">${withUnit(r.adjusted)} adjusted</div>`;
     const profileUrl = `/player?player_id=${r.player_id}&league=${encodeURIComponent(r.league)}&season=${encodeURIComponent(r.season)}`;
     return `
-      <div class="scout-match-card${i === 0 ? " top-match" : ""}">
+      <div class="scout-match-card${i === 0 ? " top-match" : ""}" style="--i:${i}">
         <div class="scout-match-rank">#${r.rank}</div>
         <img class="scout-match-photo" data-name="${r.name}" data-team="${r.team}" src="${_initialsAvatar(r.name, 52)}"
              onerror="this.src='${_initialsAvatar(r.name, 52)}'" alt="${r.name}" />
         <div class="scout-match-info">
           <div class="scout-match-name">${r.name}${ageStr}</div>
-          <div class="scout-match-meta">${r.team} &middot; ${r.league} &middot; ${r.season} &middot; ${r.position} &middot; ${r.minutes} min</div>
+          <div class="scout-match-meta">${r.team} &middot; ${r.league} &middot; ${r.position} &middot; ${r.minutes} min</div>
+          ${(r.also || []).length ? `<div class="scout-match-also">Also ${r.also.map(a => `${a.league} ${withUnit(a.value)}`).join(", ")}</div>` : ""}
         </div>
         <div class="scout-match-score">
-          <div class="scout-match-score-val" style="color:${color}">${valStr}</div>
+          <div class="scout-match-score-val" style="--pc:${color}">${valStr}</div>
           <div class="scout-match-score-lbl" title="Percentile against ${r.position_group || "same-position players"} this season">${_ordinal(r.percentile)} pct vs position</div>
           ${adjStr}
         </div>
@@ -274,6 +276,13 @@ function renderResults(results) {
 // Init
 // ─────────────────────────────────────────────────────────────────────────────
 populateCategorySelect();
+// open on a ranking rather than an empty page
+const OPENING = "shoot_goals_count_p90", openingCategory = CATEGORIES.find(c => c.metrics.some(m => m.col === OPENING));
+if (openingCategory) {
+  document.getElementById("explore-category").value = openingCategory.category;
+  populateMetricSelect();
+  document.getElementById("explore-metric").value = OPENING;
+}
 populateYSelects();
 populateQuadrantSelect();
 if (typeof upgradeSelects === "function") upgradeSelects();
@@ -283,3 +292,4 @@ document.getElementById("explore-view").addEventListener("change", applyView);
 ["explore-metric", "explore-metric-y", "explore-quad", "explore-league", "explore-season", "explore-position", "explore-min-minutes"].forEach(id => {
   document.getElementById(id).addEventListener("change", runExplore);
 });
+runExplore();

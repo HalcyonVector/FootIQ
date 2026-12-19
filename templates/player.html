@@ -1,214 +1,55 @@
 {% extends "base.html" %}
+{% block title %}Player Stats | FootIQ{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/home.css" />{% endblock %}
 {% block content %}
 
-    <!-- ══════════════════════════════════════
-         HERO
-    ══════════════════════════════════════ -->
-    <section class="hero player-hero">
-      <div class="centre-circle" aria-hidden="true"></div>
+    <!-- ══ SEARCH ══ -->
+    <section class="hero kit kit-grass finder-top">
+      <h1 class="hero-title">Look Up Any Player</h1>
+      <p class="hero-desc">{% if home.players %}{{ "{:,}".format(home.players) }}{% else %}14,000+{% endif %} players from {{ leagues|length }} competitions, each compared with others in the same position.</p>
 
-      <h1 class="hero-title">Look up <span class="accent">any player</span></h1>
-
-      <p class="hero-desc">{% if home.players %}{{ "{:,}".format(home.players) }}{% else %}14,000+{% endif %} players from {{ leagues|length }} competitions, compared with others in the same position.</p>
-
-      <!-- ── Search Card ── -->
-      <div class="search-card glass-card">
-        <div class="filter-row">
-          <div class="filter-group">
-            <label>League</label>
-            <div class="custom-dd" id="dd-main">
-              <div class="dd-selected" id="dd-sel-main">
-                <img src="https://media.api-sports.io/football/leagues/39.png" alt="" style="width:20px;height:20px;object-fit:contain;margin-right:8px;" />
-                <span class="dd-name">Premier League</span>
-                <span class="dd-arrow">▾</span>
-              </div>
-              <div class="dd-menu" id="dd-menu-main"></div>
-            </div>
-            <input type="hidden" id="main-league" value="Premier League" />
-          </div>
-          <div class="filter-group filter-group-season">
-            <label>Season</label>
-            <select class="filter-select" id="main-season">
-              {% for s in seasons %}
-              <option value="{{ s }}" {% if s == default_season %}selected{% endif %}>{{ s }}{% if s in in_progress %} (in progress){% endif %}</option>
-              {% endfor %}
-            </select>
-          </div>
-        </div>
-
+      <div class="search-card finder" role="search">
         <div class="main-search-box">
-          <input type="text" id="main-search"
-                 placeholder="Search for any player…"
-                 autocomplete="off" />
+          <label for="main-search">Player</label>
+          <input type="search" id="main-search" name="player"
+                 placeholder="Start typing a name…"
+                 autocomplete="off" spellcheck="false" enterkeyhint="search" />
           <div class="search-results" id="main-results"></div>
         </div>
-
-        <div id="player-missing" role="status"></div>
-
-        <div class="search-hints" id="search-hints">
-          <span>Try:</span>
-          <button class="hint-btn" data-name="Salah">M. Salah</button>
-          <button class="hint-btn" data-name="Haaland">Haaland</button>
-          <button class="hint-btn" data-name="Bruno Fernandes">Bruno Fernandes</button>
-          <button class="hint-btn" data-name="Bellingham">Bellingham</button>
-          <button class="hint-btn" data-name="Van Dijk">Van Dijk</button>
+        <div class="filter-group">
+          <label id="lbl-league">League</label>
+          <div class="custom-dd" id="dd-main">
+            <div class="dd-selected" id="dd-sel-main">
+              <img src="https://media.api-sports.io/football/leagues/39.png" alt="" width="20" height="20" />
+              <span class="dd-name">Premier League</span>
+              <span class="dd-arrow" aria-hidden="true">▾</span>
+            </div>
+            <div class="dd-menu" id="dd-menu-main"></div>
+          </div>
+          <input type="hidden" id="main-league" value="Premier League" />
+        </div>
+        <div class="filter-group filter-group-season">
+          <label for="main-season">Season</label>
+          <select class="filter-select" id="main-season" name="season">
+            {% for s in seasons %}
+            <option value="{{ s }}" {% if s == default_season %}selected{% endif %}>{{ s }}{% if s in in_progress %} (in progress){% endif %}</option>
+            {% endfor %}
+          </select>
         </div>
       </div>
+
+      <div class="search-hints" id="search-hints">
+        <span>Try:</span>
+        <button type="button" class="hint-btn" data-name="Salah">Mohamed Salah</button>
+        <button type="button" class="hint-btn" data-name="Haaland">Erling Haaland</button>
+        <button type="button" class="hint-btn" data-name="Bruno Fernandes">Bruno Fernandes</button>
+        <button type="button" class="hint-btn" data-name="Bellingham">Jude Bellingham</button>
+        <button type="button" class="hint-btn" data-name="Van Dijk">Virgil van Dijk</button>
+      </div>
+      <div id="player-missing" role="status"></div>
     </section>
 
-    <!-- ══════════════════════════════════════
-         STATS COUNTER STRIP
-    ══════════════════════════════════════ -->
-    <!-- competitions and players are in the line under the headline, so they are not repeated here -->
-    <div class="stats-strip">
-      <div class="stat-item">
-        <span class="stat-num">{{ home.club_seasons|length or 4 }}</span>
-        <span class="stat-lbl">Club seasons{% if home.tournaments %}<span class="stat-more">, plus {{ home.tournaments }} tournaments</span>{% endif %}</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-num">{% if home.matches %}{{ "{:,}".format(home.matches) }}{% else %}14K+{% endif %}</span>
-        <span class="stat-lbl">Matches parsed</span>
-      </div>
-      <div class="stat-item">
-        <span class="stat-num">{{ home.metrics or 131 }}</span>
-        <span class="stat-lbl">Stats per player</span>
-      </div>
-    </div>
-    </div>
-
-
-    {% set bo = home.breakouts %}
-    {% if bo and bo.players %}
-    <!-- ══════════════════════════════════════
-         BREAKOUT PLAYERS (built with the weekly data update)
-    ══════════════════════════════════════ -->
-    <section class="breakout-section">
-      <div class="section-intro">
-        <span class="section-eyebrow">Breakout players</span>
-        <h2 class="section-heading">Who improved most in {{ bo.season }}</h2>
-        <p class="section-sub">Rating change from {{ bo.previous }}, among the {{ "{:,}".format(bo.eligible) }} players with 900+ minutes in the same league in both seasons, two per position. Ratings are adjusted for minutes played and ranked against the same position.</p>
-      </div>
-      <div class="breakout-grid">
-        {% for p in bo.players %}
-        <a class="breakout-card glass-card" href="/player?player_id={{ p.id }}&league={{ p.league|urlencode }}&season={{ p.season|urlencode }}">
-          <div class="bo-name">{{ p.name }}</div>
-          <div class="bo-meta">{% if p.previous_team != p.team %}{{ p.previous_team }} &rarr; {% endif %}{{ p.team }}</div>
-          <div class="bo-meta">{{ p.position }}{% if p.age %} &middot; {{ p.age }}{% endif %} &middot; {{ p.league }}</div>
-          <div class="bo-rating"><span class="bo-from">{{ "%.1f"|format(p.previous_rating) }}</span> &rarr; <span class="bo-to">{{ "%.1f"|format(p.rating) }}</span> <span class="bo-change">+{{ "%.1f"|format(p.change) }}</span></div>
-          {% if p.stat %}<div class="bo-stat">Biggest rise: {{ p.stat.label }} {{ p.stat.from }} &rarr; {{ p.stat.to }}</div>{% endif %}
-        </a>
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-
-    <!-- ══════════════════════════════════════
-         SUPPORTED LEAGUES
-    ══════════════════════════════════════ -->
-    <section class="leagues-section">
-      <div class="section-intro">
-        <span class="section-eyebrow">Coverage</span>
-        <h2 class="section-heading">Competitions covered</h2>
-      </div>
-      <div class="leagues-grid">
-        {% for lg in leagues %}
-        <a class="league-badge" href="/league?league={{ lg.id|urlencode }}{% if home.latest_season.get(lg.id) %}&season={{ home.latest_season[lg.id]|urlencode }}{% endif %}" title="Open the {{ lg.name }} table">
-          <img class="lb-img" src="{{ lg.logo }}" alt="{{ lg.name }}" />
-          <span class="lb-name">{{ lg.name }}</span>
-          <span class="lb-country">{{ lg.country }}</span>
-        </a>
-        {% endfor %}
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         FEATURES
-    ══════════════════════════════════════ -->
-    <section class="features-section">
-      <div class="section-intro">
-        <span class="section-eyebrow">What you get</span>
-        <h2 class="section-heading">What a player page shows</h2>
-      </div>
-      <div class="features-grid">
-        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=passing">
-          <div class="fc-title">Passing and carrying</div>
-          <div class="fc-desc">How far forward a player moves the ball by pass and by carry, measured from where the ball actually travelled, and how quickly they release it.</div>
-          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
-        </a>
-        <a class="feature-card glass-card" href="/player?player_id=472122&league=Premier%20League&season=2025-26&tab=aerial">
-          <div class="fc-title">Aerial duels and hold-up play</div>
-          <div class="fc-desc">Who wins headers, and what happens next: whether the ball stays with a teammate, goes to the opponent or goes out of play.</div>
-          <div class="fc-example">See it for Rayan &rarr;</div>
-        </a>
-        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=decision_making">
-          <div class="fc-title">Decision making</div>
-          <div class="fc-desc">Press resistance, finding space and creating shots, judged by what a pass gave the receiver and not just whether it was completed.</div>
-          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
-        </a>
-        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=final_third">
-          <div class="fc-title">Final-third scores</div>
-          <div class="fc-desc">Two scores for attacking play. Completeness is only high if a player is good at all four parts of it; Impact scores each touch on a player's two strongest parts.</div>
-          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
-        </a>
-        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=linkup">
-          <div class="fc-title">Combination play</div>
-          <div class="fc-desc">A player's most frequent passing partners, and what each partner does with the ball after receiving it.</div>
-          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
-        </a>
-        <a class="feature-card glass-card" href="/player?player_id=95408&league=Premier%20League&season=2025-26&tab=defending">
-          <div class="fc-title">Defending by zone</div>
-          <div class="fc-desc">Actions in the box, the channels and the flanks are counted separately, because a centre-back's job is not a full-back's.</div>
-          <div class="fc-example">See it for Virgil van Dijk &rarr;</div>
-        </a>
-        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=tempo">
-          <div class="fc-title">Tempo and transitions</div>
-          <div class="fc-desc">Whether a player speeds the game up or settles it, and what they do in the two actions after winning the ball.</div>
-          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
-        </a>
-        <a class="feature-card glass-card" href="/compare?p1_id=123761&p1_league=Premier%20League&p1_season=2025-26&p2_id=247454&p2_league=Premier%20League&p2_season=2025-26">
-          <div class="fc-title">Compare players</div>
-          <div class="fc-desc">Two to four players side by side, with a position-weighted rating and the full percentile breakdown.</div>
-          <div class="fc-example">See it for Bruno Fernandes and Martin Ødegaard &rarr;</div>
-        </a>
-        <a class="feature-card glass-card" href="/player?player_id=123761&league=Premier%20League&season=2025-26&tab=similar">
-          <div class="fc-title">Similar players</div>
-          <div class="fc-desc">The players with the closest statistical profile across all leagues and seasons, which you can filter by age and league.</div>
-          <div class="fc-example">See it for Bruno Fernandes &rarr;</div>
-        </a>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         HOW IT WORKS
-    ══════════════════════════════════════ -->
-    <section class="how-section">
-      <div class="section-intro">
-        <span class="section-eyebrow">Method</span>
-        <h2 class="section-heading">How the numbers work</h2>
-      </div>
-      <div class="features-grid how-grid">
-        <div class="feature-card glass-card">
-          <div class="fc-title">Ranked against the same position</div>
-          <div class="fc-desc">Every stat is a percentile against attackers, midfielders, defenders or goalkeepers in the same season, across all 15 competitions, the top five leagues or just the player's own league.</div>
-        </div>
-        <div class="feature-card glass-card">
-          <div class="fc-title">Adjusted for minutes</div>
-          <div class="fc-desc">A rate from a few cameos is mostly luck, so each value is pulled toward the middle of the group by how little evidence stands behind it. A full season barely moves; a short spell cannot top a scale.</div>
-        </div>
-        <div class="feature-card glass-card">
-          <div class="fc-title">Strengths you can trust</div>
-          <div class="fc-desc">A stat is only called a strength or an area to improve once it is mostly the player rather than luck at their minutes, judged by how well it repeats from one season to the next.</div>
-        </div>
-        <div class="feature-card glass-card">
-          <div class="fc-title">Timed from the first touch</div>
-          <div class="fc-desc">Release times run from the moment a player got the ball: a teammate's pass plus the time it took to arrive, or winning it back. That times 99% of open-play passes.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ══════════════════════════════════════
-         PLAYER PROFILE (auto-shows after search)
-    ══════════════════════════════════════ -->
+    <!-- ══ PLAYER PROFILE (shows after a player is picked) ══ -->
     <section id="profile-section" style="display:none">
 
       <div class="profile-header glass-card" id="profile-header"></div>
@@ -239,9 +80,9 @@
             <div id="ov-shots"></div>
             <div class="ov-shot-sum" id="ov-shot-sum"></div>
             <div class="ov-legend">
-              <span><i class="ov-sw" style="background:#22c55e"></i>Goal</span><span><i class="ov-sw" style="background:#3b82f6"></i>Saved</span>
-              <span><i class="ov-sw" style="background:#94a3b8"></i>Blocked</span><span><i class="ov-sw" style="background:#f59e0b"></i>Post</span>
-              <span><i class="ov-sw" style="background:#ef4444"></i>Off target</span>
+              <span><i class="ov-sw" style="background:#4fb286"></i>Goal</span><span><i class="ov-sw" style="background:#5f98d9"></i>Saved</span>
+              <span><i class="ov-sw" style="background:#94a3b8"></i>Blocked</span><span><i class="ov-sw" style="background:#d9ae4c"></i>Post</span>
+              <span><i class="ov-sw" style="background:#d8635c"></i>Off target</span>
             </div>
             <div id="ov-goal"></div>
           </div>
@@ -262,8 +103,8 @@
               <div id="ov-pass"></div>
               <div class="ov-shot-sum" id="ov-pass-sum"></div>
               <div class="ov-legend">
-                <span><i class="ov-sw" style="background:#22c55e"></i>Led to a goal</span><span><i class="ov-sw" style="background:#fbbf24"></i>Led to a shot</span>
-                <span><i class="ov-sw" style="background:#38bdf8"></i>Completed</span><span><i class="ov-sw" style="background:#f87171"></i>Incomplete</span>
+                <span><i class="ov-sw" style="background:#4fb286"></i>Led to a goal</span><span><i class="ov-sw" style="background:#e6c673"></i>Led to a shot</span>
+                <span><i class="ov-sw" style="background:#7fb6d9"></i>Completed</span><span><i class="ov-sw" style="background:#de8c84"></i>Incomplete</span>
               </div>
             </div>
           </div>
@@ -311,6 +152,113 @@
 
     </section>
 
+    <!-- ══ BEFORE A PLAYER IS PICKED (hidden while a profile is open) ══ -->
+    <div class="finder-home" id="finder-home">
+
+    {% set bo = home.breakouts %}
+    {% if bo and bo.players %}
+    <!-- Rating last season and this season on one axis, 20 to 80 (built with the weekly data update) -->
+    <section class="rise band band-sand" aria-labelledby="rise-h">
+      <div class="rise-head">
+        <h2 id="rise-h">Who Improved Most in {{ bo.season }}</h2>
+        <p>Rating out of 100 in {{ bo.previous }} and {{ bo.season }}, two per position, from the {{ "{:,}".format(bo.eligible) }} players with 900+ minutes in the same league both seasons.</p>
+        <p class="rise-key"><span class="key-row"><i class="key-dot key-old"></i>{{ bo.previous }}</span><span class="key-row"><i class="key-dot key-out"></i>{{ bo.season }}</span></p>
+      </div>
+      <div class="rise-axis" aria-hidden="true"><span style="--at:0">20</span><span style="--at:33.333">40</span><span style="--at:66.667">60</span><span style="--at:100">80</span></div>
+      <ul class="rise-list" data-draw>
+        {% for p in bo.players %}
+        {% set a = ([[p.previous_rating, 20]|max, 80]|min - 20) / 0.6 %}{% set b = ([[p.rating, 20]|max, 80]|min - 20) / 0.6 %}
+        <li>
+          <a href="/player?player_id={{ p.id }}&amp;league={{ p.league|urlencode }}&amp;season={{ p.season|urlencode }}" style="--a:{{ '%.2f'|format(a) }};--b:{{ '%.2f'|format(b) }};--i:{{ loop.index0 }}">
+            <span class="rise-who"><b>{{ p.name }}</b><span>{% if p.previous_team != p.team %}{{ p.previous_team }} to {% endif %}{{ p.team }}</span></span>
+            <span class="rise-track">
+              <i class="rise-line"></i>
+              <i class="rise-dot rise-was"></i>
+              <i class="rise-dot rise-now"></i>
+              <span class="rise-num rise-num-was">{{ (p.previous_rating + 0.5)|int }}</span>
+              <span class="rise-num rise-num-now">{{ (p.rating + 0.5)|int }}</span>
+            </span>
+            <span class="rise-why">{% if p.stat %}{{ p.stat.label }}<span>{{ p.stat.from }} to {{ p.stat.to }}</span>{% endif %}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="rise-note">The last column is the group of stats that rose most. Ratings are adjusted for minutes played.</p>
+    </section>
+    {% endif %}
+
+    <!-- ══ WHAT A PLAYER PAGE SHOWS ══ -->
+    <section class="shows band band-teal" aria-labelledby="shows-h">
+      <figure class="shows-fig">
+        <div class="shows-pitch" id="shows-pitch" data-draw></div>
+        <figcaption id="shows-cap">Passes by Bruno Fernandes that led straight to a shot in 2025-26.</figcaption>
+      </figure>
+      <div class="shows-text">
+        <h2 id="shows-h">What a Player Page Shows</h2>
+        <ul class="shows-list">
+          {% set bruno = "/player?player_id=123761&amp;league=Premier%20League&amp;season=2025-26&amp;tab="|safe %}
+          <li><a href="{{ bruno }}passing">Passing and Carrying</a><p>How far forward a player moves the ball, and how quickly they release it.</p></li>
+          <li><a href="{{ bruno }}decision_making">Decision Making</a><p>Press resistance, finding space and creating shots, judged by what a pass gave the receiver.</p></li>
+          <li><a href="{{ bruno }}linkup">Combination Play</a><p>Their most frequent passing partners, and what each one does next.</p></li>
+          <li><a href="{{ bruno }}final_third">Final-Third Scores</a><p>Completeness is only high for a player good at all four parts of attacking play. Impact scores each touch on their two best.</p></li>
+          <li><a href="{{ bruno }}tempo">Tempo and Transitions</a><p>Whether they speed the game up or settle it, and the two actions after winning the ball.</p></li>
+          <li><a href="/player?player_id=472122&amp;league=Premier%20League&amp;season=2025-26&amp;tab=aerial">Aerial Duels and Hold-Up Play</a><p>Who wins headers, and whether the ball then stays with a teammate. Opens Rayan.</p></li>
+          <li><a href="/player?player_id=95408&amp;league=Premier%20League&amp;season=2025-26&amp;tab=defending">Defending by Zone</a><p>The box, the channels and the flanks are counted separately. Opens Virgil van Dijk.</p></li>
+          <li><a href="{{ bruno }}similar">Similar Players</a><p>The closest statistical profiles across every league and season.</p></li>
+          <li><a href="/compare?p1_id=123761&amp;p1_league=Premier%20League&amp;p1_season=2025-26&amp;p2_id=247454&amp;p2_league=Premier%20League&amp;p2_season=2025-26">Compare Players</a><p>Put 2 to 4 side by side. Opens Bruno Fernandes and Martin Ødegaard.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══ HOW THE NUMBERS WORK ══ -->
+    <section class="method band band-sage" aria-labelledby="method-h">
+      <h2 id="method-h">How the Numbers Work</h2>
+      <div class="method-chart">
+        <h3>A Short Spell Counts for Less</h3>
+        <p>How much of a ranking comes from the player’s own number. The rest is pulled to the average for the position. The dots mark 900 minutes, ten full matches.</p>
+        <div id="trust-chart" data-draw></div>
+      </div>
+      <dl class="method-list">
+        <dt>Ranked Against the Same Position</dt>
+        <dd>Every stat is a percentile among attackers, midfielders, defenders or goalkeepers in the same season: across all {{ leagues|length }} competitions, the top five leagues, or one league.</dd>
+        <dt>Strengths Have to Repeat</dt>
+        <dd>A stat is called a strength only when it is mostly the player and not luck at their minutes, judged by how well it repeats from one season to the next.</dd>
+        <dt>Timed from the First Touch</dt>
+        <dd>Release times start when the player gets the ball, from a teammate’s pass or by winning it. That covers 99% of open-play passes.</dd>
+      </dl>
+    </section>
+
+    <!-- ══ COVERAGE: matches per competition and season, each linked to its table ══ -->
+    <section class="cover" aria-labelledby="cover-h">
+      <div class="cover-head">
+        <h2 id="cover-h">Competitions Covered</h2>
+        <p>{% if home.matches %}{{ "{:,}".format(home.matches) }}{% else %}14,000+{% endif %} matches. Pick a number to open that season’s table.</p>
+      </div>
+      <div class="cover-wrap">
+      <table class="cover-table">
+        <thead><tr><th scope="col">Matches</th>{% for s in home.club_seasons %}<th scope="col">{{ s }}{% if s in in_progress %}<span> so far</span>{% endif %}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for lg in leagues if lg.country != "International" %}
+          <tr>
+            <th scope="row"><span class="cover-logo"><img src="{{ lg.logo }}" alt="" width="20" height="20" loading="lazy" /></span><span>{{ lg.name }}</span></th>
+            {% for s in home.club_seasons %}{% set c = home.played.get(lg.id, {}).get(s) %}
+            <td>{% if c %}<a href="/league?league={{ lg.id|urlencode }}&amp;season={{ s|urlencode }}" aria-label="{{ lg.name }} {{ s }}: {{ c.matches }} matches"><span class="cover-bar" style="--m:{{ '%.3f'|format([c.matches / 560, 1]|min) }}"></span>{{ c.matches }}</a>{% endif %}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+      <p class="cover-cups">Also covered:
+        {% for lg in leagues if lg.country == "International" %}{% set s = home.latest_season.get(lg.id) %}{% if not loop.first %} and {% endif %}<a href="/league?league={{ lg.id|urlencode }}{% if s %}&amp;season={{ s|urlencode }}{% endif %}">{{ lg.name }}{% if s %} {{ s }}{% endif %}</a>{% endfor %}.
+      </p>
+    </section>
+    </div>
+    <script>
+      // A link to one player opens on that player, not on the home sections above.
+      if (new URLSearchParams(location.search).has("player_id")) document.getElementById("finder-home").hidden = true;
+    </script>
+
 {% endblock %}
 {% block extra_js %}
   <div class="loading-overlay" id="loading-overlay" style="display:none">
@@ -324,10 +272,13 @@
     window.SEASONS = {{ seasons | tojson }};
     window.DEFAULT_SEASON = {{ default_season | tojson }};
     window.IN_PROGRESS = {{ in_progress | tojson }};
-    window.TOP5_LEAGUES = {{ top5 | tojson }};    document.getElementById("nav-player").classList.add("active");
+    window.TOP5_LEAGUES = {{ top5 | tojson }};
+    window.TRUST = {{ (home.trust or []) | tojson }};
+    document.getElementById("nav-player").classList.add("active");
   </script>
   <script src="/static/js/charts.js"></script>
   <script src="/static/js/overview.js"></script>
   <script src="/static/js/similar.js"></script>
+  <script src="/static/js/player-home.js"></script>
   <script src="/static/js/app.js"></script>
 {% endblock %}

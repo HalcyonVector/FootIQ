@@ -15,7 +15,7 @@ function debounce(fn, ms) {
 
 function _initialsAvatar(name, size = 64) {
   const initials = (name || "?").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
-  const colors = ["#ec4899","#f472b6","#db2777","#ec4899","#f472b6","#db2777"];
+  const colors = ["#d0718a","#e59bac","#a8405a","#d0718a","#e59bac","#a8405a"];
   const color = colors[(name || "?").charCodeAt(0) % colors.length];
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${size/2}' cy='${size/2}' r='${size/2}' fill='${color}22'/><circle cx='${size/2}' cy='${size/2}' r='${size/2-1}' fill='none' stroke='${color}' stroke-width='1.5'/><text x='${size/2}' y='${size/2+size*0.15}' text-anchor='middle' font-family='system-ui,sans-serif' font-size='${size*0.3}' font-weight='700' fill='${color}'>${initials}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
@@ -39,7 +39,7 @@ async function fetchWikiImage(name, team = "") {
 }
 
 function percentileColor(pct) {
-  const stops = [[0,[239,68,68]],[25,[249,115,22]],[50,[234,179,8]],[75,[34,197,94]],[100,[59,130,246]]];
+  const stops = [[0,[216,99,92]],[25,[217,138,84]],[50,[217,174,76]],[75,[79,178,134]],[100,[95,152,217]]];
   pct = Math.max(0, Math.min(100, pct));
   for (let i = 0; i < stops.length - 1; i++) {
     const [t0,c0] = stops[i], [t1,c1] = stops[i+1];
@@ -48,7 +48,7 @@ function percentileColor(pct) {
       return `rgb(${Math.round(c0[0]+a*(c1[0]-c0[0]))},${Math.round(c0[1]+a*(c1[1]-c0[1]))},${Math.round(c0[2]+a*(c1[2]-c0[2]))})`;
     }
   }
-  return "#3b82f6";
+  return "#5f98d9";
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -137,7 +137,8 @@ function initScoutSearch() {
 // ─────────────────────────────────────────────────────────────────────────────
 // Select target -> fetch similar players
 // ─────────────────────────────────────────────────────────────────────────────
-async function selectTarget(player) {
+async function selectTarget(player, example = false) {
+  if (!example) document.getElementById("scout-example").hidden = true;
   scoutTarget = { id: player.id, league: player.league || scoutLeague, season: player.season || scoutSeason };
 
   const header = document.getElementById("scout-target-header");
@@ -211,7 +212,7 @@ function renderMatches(matches) {
     const compareUrl = `/compare?p1_id=${scoutTarget.id}&p1_league=${encodeURIComponent(scoutTarget.league)}&p1_season=${encodeURIComponent(scoutTarget.season)}`
       + `&p2_id=${m.player_id}&p2_league=${encodeURIComponent(m.league)}&p2_season=${encodeURIComponent(m.season)}`;
     return `
-      <div class="scout-match-card${i === 0 ? " top-match" : ""}">
+      <div class="scout-match-card${i === 0 ? " top-match" : ""}" style="--i:${i}">
         <div class="scout-match-rank">#${i + 1}</div>
         <img class="scout-match-photo" data-name="${m.name}" data-team="${m.team}" src="${_initialsAvatar(m.name, 52)}"
              onerror="this.src='${_initialsAvatar(m.name, 52)}'" alt="${m.name}" />
@@ -220,7 +221,7 @@ function renderMatches(matches) {
           <div class="scout-match-meta">${m.team} &middot; ${m.league} &middot; ${m.season} &middot; ${m.position} &middot; ${m.minutes} min</div>
         </div>
         <div class="scout-match-score">
-          <div class="scout-match-score-val" style="color:${color}">${m.similarity}%</div>
+          <div class="scout-match-score-val" style="--pc:${color}">${m.similarity}%</div>
           <div class="scout-match-score-lbl">Similarity</div>
         </div>
         <a class="scout-match-cta" href="${compareUrl}">Compare →</a>
@@ -241,3 +242,15 @@ initScoutSearch();
 document.getElementById("scout-max-age")?.addEventListener("change", () => runScoutSearch());
 document.getElementById("scout-league-pool")?.addEventListener("change", () => runScoutSearch());
 document.getElementById("scout-season-pool")?.addEventListener("change", () => runScoutSearch());
+
+// Until someone picks a player the page shows a real answer: last season's top scorer in the Premier League.
+(async () => {
+  try {
+    const { profile, league, season } = await (await fetch("/api/season-goals?league=Premier%20League")).json();
+    const found = await (await fetch(`/api/search?${new URLSearchParams({ name: profile.name, league, season })}`)).json();
+    const player = found.find(p => String(p.id) === String(profile.id));
+    if (!player || scoutTarget || document.getElementById("scout-search").value) return;
+    document.getElementById("scout-example").hidden = false;
+    selectTarget(player, true);
+  } catch { /* the search still works without an example */ }
+})();

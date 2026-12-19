@@ -39,7 +39,8 @@ def explorable_metrics() -> list[dict]:
 
 def scatter_points(df: pd.DataFrame, x_col: str, y_col: str, season: str, league: str | None = None,
                    position_group: str | None = None, min_minutes: int | None = None, limit: int = 2500) -> list[dict]:
-    """Every player-season with both metrics present, under the same filters as rank_players.
+    """Every player with both metrics present, under the same filters as rank_players: one dot each, for the
+    competition they played most in.
     Capped at `limit`, keeping the players with the most minutes, so the payload stays small."""
     subset = df[df["season"] == season]
     subset = subset[config.league_mask(subset, league)]
@@ -50,7 +51,7 @@ def scatter_points(df: pd.DataFrame, x_col: str, y_col: str, season: str, league
     if x_col not in subset.columns or y_col not in subset.columns:
         return []
     subset = subset[subset[x_col].notna() & subset[y_col].notna()]
-    subset = subset.sort_values("total_minutes", ascending=False).head(limit)
+    subset = subset.sort_values("total_minutes", ascending=False, kind="stable").drop_duplicates("whoscored_player_id").head(limit)
     return [{"x": float(x), "y": float(y), "name": name, "team": team, "league": lg, "season": season, "group": grp,
              "id": int(pid), "minutes": _clean_minutes(mins)}
             for x, y, name, team, lg, grp, pid, mins in zip(
@@ -68,8 +69,9 @@ def rank_players(
     min_minutes: int | None = None,
     limit: int = 25,
 ) -> list[dict]:
-    """Rank every player-season row for `metric_col` within the requested
-    filters. Direction (higher-is-better vs lower-is-better) follows the same
+    """Rank players on `metric_col` within the requested filters, each player once:
+    the row is the competition they rank best in, and their other competitions that
+    season are listed under `also`. Direction (higher-is-better vs lower-is-better) follows the same
     INVERTED_METRICS list every percentile/chart already respects, so e.g.
     'Median release time' correctly ranks fastest-first. `min_minutes` lets
     the caller move the app's own noise floor in either direction — up for
@@ -109,10 +111,15 @@ def rank_players(
     centres = subset["_pos_group"].map(lambda g: cohorts.get(g, (None, float("nan")))[1])
     centres = centres.fillna(subset[metric_col].median())
     subset = subset.assign(_adjusted=stabilize.adjusted(subset[metric_col], subset["total_minutes"], centres, k))
-    subset = subset.sort_values("_adjusted", ascending=ascending)
+    subset = subset.sort_values("_adjusted", ascending=ascending, kind="stable")
+    best = subset.drop_duplicates("whoscored_player_id").head(limit)
+    rest = subset[subset["whoscored_player_id"].isin(best["whoscored_player_id"]) & ~subset.index.isin(best.index)]
+    also: dict[int, list] = {}
+    for pid, lg, value in zip(rest["whoscored_player_id"], rest["league"], rest[metric_col]):
+        also.setdefault(int(pid), []).append({"league": lg, "value": round(float(value), 2)})
 
     out = []
-    for rank, (_, row) in enumerate(subset.head(limit).iterrows(), start=1):
+    for rank, (_, row) in enumerate(best.iterrows(), start=1):
         # the stored group, not one re-derived from `position`, which is missing for some players
         group = row.get("_pos_group") or pos_group(row.get("position"))
         ranked = cohorts.get(group, (None, None))[0]
@@ -131,6 +138,7 @@ def rank_players(
             "value": round(float(row[metric_col]), 2),
             "adjusted": round(float(row["_adjusted"]), 2),      # what the list is ordered by
             "percentile": pct,
+            "also": also.get(int(row.get("whoscored_player_id")), []),
             "position_group": {"attacker": "attackers", "midfielder": "midfielders", "defender": "defenders",
                                "goalkeeper": "goalkeepers"}.get(group, "same-position players"),
         })

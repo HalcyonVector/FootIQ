@@ -18,16 +18,16 @@ const FootIQOverview = (() => {
 
   // ── Rating colours (same bands the big stat sites use) ──
   function ratingColor(r) {
-    if (r === null || r === undefined) return "#475569";
-    if (r >= 8.0) return "#22d3ee";
-    if (r >= 7.0) return "#22c55e";
-    if (r >= 6.0) return "#f59e0b";
-    return "#ef4444";
+    if (r === null || r === undefined) return "#7f918a";
+    if (r >= 8.0) return "#7cc3cc";
+    if (r >= 7.0) return "#4fb286";
+    if (r >= 6.0) return "#d9ae4c";
+    return "#d8635c";
   }
 
   // ── Stat tiles ────────────────────────────────────────────────────────────
   function tile(label, value, sub, accent) {
-    return `<div class="ov-tile"><div class="ov-tile-val"${accent ? ` style="color:${accent}"` : ""}>${value}</div>
+    return `<div class="ov-tile"><div class="ov-tile-val"${accent ? ` style="--pc:${accent}"` : ""}>${value}</div>
       <div class="ov-tile-lbl">${label}</div>${sub ? `<div class="ov-tile-sub">${sub}</div>` : ""}</div>`;
   }
 
@@ -93,12 +93,15 @@ const FootIQOverview = (() => {
     const el = $("ov-form");
     // On a phone the box is ~270px: a 760-wide canvas would shrink the labels to 4px, so draw half as wide
     const narrow = (el.clientWidth || window.innerWidth) < 480;
-    const W = narrow ? 380 : 760, H = narrow ? 210 : 190, padL = narrow ? 30 : 28, padB = 30, padT = narrow ? 20 : 14;
+    const W = narrow ? 380 : Math.max(760, Math.round(el.clientWidth / 1.25)), padL = narrow ? 30 : 28, padR = narrow ? 38 : 30, padB = 30, top = narrow ? 20 : 14, plotH = narrow ? 160 : 146;
+    // Goal and assist marks stack above the bar: a busy game near 10 needs extra room, or its marks are cut off
+    const marks = m => m.rating === null ? 0 : 8 * (Math.min(m.goals, 3) + Math.min(m.assists, 3)) + 4 - plotH * (10 - Math.min(m.rating, 10)) / 5;
+    const padT = Math.max(top, ...form.map(marks)), H = padT + plotH + padB;
     const n = form.length;
     if (!n) { el.innerHTML = '<div class="ov-empty">No matches.</div>'; return; }
-    const slot = (W - padL) / n;
-    const bw = Math.min(slot * 0.68, 22);
-    const lo = 5, hi = 10, plotH = H - padT - padB;
+    const slot = (W - padL - padR) / n;
+    const bw = Math.min(slot * 0.68, 26);
+    const lo = 5, hi = 10;
     const yOf = r => padT + plotH * (1 - (Math.min(Math.max(r, lo), hi) - lo) / (hi - lo));
     const rated = form.filter(m => m.rating !== null);
     const avg = rated.length ? rated.reduce((a, m) => a + m.rating, 0) / rated.length : null;
@@ -124,19 +127,20 @@ const FootIQOverview = (() => {
         for (let k = 0; k < Math.min(m.goals, 3); k++, dotY -= 8) g += `<circle cx="${cx}" cy="${dotY}" r="3.2" class="ov-dot-goal"/>`;
         for (let k = 0; k < Math.min(m.assists, 3); k++, dotY -= 8) g += `<circle cx="${cx}" cy="${dotY}" r="3" class="ov-dot-assist"/>`;
       } else {
-        g += `<rect x="${cx - bw / 2}" y="${padT + plotH - 3}" width="${bw}" height="3" rx="1.5" fill="#475569"><title>${esc(tip)}</title></rect>`;
+        g += `<rect x="${cx - bw / 2}" y="${padT + plotH - 3}" width="${bw}" height="3" rx="1.5" fill="#7f918a"><title>${esc(tip)}</title></rect>`;
       }
-      const rc = { W: "#22c55e", D: "#94a3b8", L: "#ef4444" }[m.result] || "transparent";
+      const rc = { W: "#4fb286", D: "#94a3b8", L: "#d8635c" }[m.result] || "transparent";
       g += `<circle cx="${cx}" cy="${H - 12}" r="${Math.min(bw / 2, 5)}" fill="${rc}"><title>${esc(tip)}</title></circle>`;
     });
     if (avg !== null) {
       g += `<line x1="${padL}" x2="${W}" y1="${yOf(avg)}" y2="${yOf(avg)}" class="ov-avg"/>
-            <text x="${W}" y="${yOf(avg) - 4}" class="ov-avg-lbl" text-anchor="end">avg ${avg.toFixed(2)}</text>`;
+            <text x="${W}" y="${yOf(avg) - 5}" class="ov-avg-lbl" text-anchor="end">avg</text>
+            <text x="${W}" y="${yOf(avg) + (narrow ? 16 : 13)}" class="ov-avg-lbl" text-anchor="end">${avg.toFixed(2)}</text>`;
     }
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="ov-svg${narrow ? " ov-narrow" : ""}" role="img" aria-label="Match rating by game">${g}</svg>
       <div class="ov-legend">
-        <span><i class="ov-sw" style="background:#22d3ee"></i>8+</span><span><i class="ov-sw" style="background:#22c55e"></i>7–8</span>
-        <span><i class="ov-sw" style="background:#f59e0b"></i>6–7</span><span><i class="ov-sw" style="background:#ef4444"></i>&lt;6</span>
+        <span><i class="ov-sw" style="background:#7cc3cc"></i>8+</span><span><i class="ov-sw" style="background:#4fb286"></i>7–8</span>
+        <span><i class="ov-sw" style="background:#d9ae4c"></i>6–7</span><span><i class="ov-sw" style="background:#d8635c"></i>&lt;6</span>
         <span><i class="ov-dot-goal-sw"></i>Goal</span><span><i class="ov-dot-assist-sw"></i>Assist</span>
         <span class="ov-legend-note">Bottom dots: W / D / L · oldest → newest</span>
       </div>`;
@@ -163,7 +167,7 @@ const FootIQOverview = (() => {
       ${inner}</svg>`;
   }
 
-  const SHOT_COL = { goal: "#22c55e", saved: "#3b82f6", blocked: "#94a3b8", post: "#f59e0b", off_target: "#ef4444" };
+  const SHOT_COL = { goal: "#4fb286", saved: "#5f98d9", blocked: "#94a3b8", post: "#d9ae4c", off_target: "#d8635c" };
   const SHOT_LBL = { goal: "Goal", saved: "Saved", blocked: "Blocked", post: "Hit post", off_target: "Off target" };
   const SIT_LBL = { open_play: "Open play", penalty: "Penalty", free_kick: "Free kick", corner: "Corner", set_piece: "Set piece" };
   const BODY_LBL = { foot: "Foot", head: "Header", other: "Other" };
@@ -181,7 +185,7 @@ const FootIQOverview = (() => {
     // biggest chances last so small circles stay clickable on top
     [...shots].sort((a, b) => b.xg - a.xg).forEach(s => {
       const r = (5 + Math.sqrt(s.xg) * 24) * scale;
-      const tip = `${s.minute}' · ${SHOT_LBL[s.outcome]} · ${s.xg.toFixed(2)} xG\n${SIT_LBL[s.situation]} · ${BODY_LBL[s.body]}${s.big_chance ? " · big chance" : ""}`;
+      const tip = `${s.minute + 1}' · ${SHOT_LBL[s.outcome]} · ${s.xg.toFixed(2)} xG\n${SIT_LBL[s.situation]} · ${BODY_LBL[s.body]}${s.big_chance ? " · big chance" : ""}`;
       const col = SHOT_COL[s.outcome];
       marks += `<circle cx="${sx(s.y).toFixed(1)}" cy="${Math.min(sy(s.x), HP.H - 8).toFixed(1)}" r="${r.toFixed(1)}" fill="${col}"
                  fill-opacity="${s.outcome === "goal" ? 0.85 : 0.45}" stroke="${col}" stroke-width="${s.outcome === "goal" ? 2.5 : 1.5}" class="ov-shot"><title>${esc(tip)}</title></circle>`;
@@ -213,7 +217,7 @@ const FootIQOverview = (() => {
       const cx = ((y1 - Math.min(Math.max(s.gm_y, y0 - 1.5), y1 + 1.5)) / (y1 - y0)) * (GW - 40) + 20;
       const cy = (GH - 12) - (Math.min(s.gm_z, zMax + 4) / zMax) * (GH - 40);
       pm += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(5 + Math.sqrt(s.xg) * 10).toFixed(1)}" fill="${SHOT_COL[s.outcome]}"
-              fill-opacity="${s.outcome === "goal" ? 0.85 : 0.4}" stroke="${SHOT_COL[s.outcome]}"><title>${esc(`${s.minute}' · ${SHOT_LBL[s.outcome]} · ${s.xg.toFixed(2)} xG`)}</title></circle>`;
+              fill-opacity="${s.outcome === "goal" ? 0.85 : 0.4}" stroke="${SHOT_COL[s.outcome]}"><title>${esc(`${s.minute + 1}' · ${SHOT_LBL[s.outcome]} · ${s.xg.toFixed(2)} xG`)}</title></circle>`;
     });
     $("ov-goal").innerHTML = placed.length ? `
       <div class="ov-sub-title">Shot placement <span>(on target, keeper's view)</span></div>
@@ -269,7 +273,7 @@ const FootIQOverview = (() => {
     box: { pick: f => f & 4 },
     failed: { pick: f => !(f & 1) },
   };
-  const PASS_COL = { ok: "#38bdf8", fail: "#f87171", goal: "#22c55e", chance: "#fbbf24" };
+  const PASS_COL = { ok: "#7fb6d9", fail: "#de8c84", goal: "#4fb286", chance: "#e6c673" };
 
   function arrow(x1, y1, x2, y2, col, w, op, tip) {
     return `<line x1="${fx(x1).toFixed(1)}" y1="${fy(y1).toFixed(1)}" x2="${fx(x2).toFixed(1)}" y2="${fy(y2).toFixed(1)}"
@@ -282,7 +286,7 @@ const FootIQOverview = (() => {
       [...pm.chances].sort((a, b) => a.xg - b.xg).forEach(c => {
         const col = c.outcome === "goal" ? PASS_COL.goal : PASS_COL.chance;
         g += arrow(c.ax, c.ay, c.aex, c.aey, col, c.outcome === "goal" ? 4 : 2.6, 0.9,
-          `${c.minute}' · led to a ${c.outcome.replace("_", " ")} · ${c.xg.toFixed(2)} xG`);
+          `${c.minute + 1}' · led to a ${c.outcome.replace("_", " ")} · ${c.xg.toFixed(2)} xG`);
         g += `<circle cx="${fx(c.aex).toFixed(1)}" cy="${fy(c.aey).toFixed(1)}" r="${(3 + Math.sqrt(c.xg) * 9).toFixed(1)}" fill="${col}" fill-opacity=".35" stroke="${col}"/>`;
       });
     } else {
@@ -322,7 +326,7 @@ const FootIQOverview = (() => {
     const cells = heatMode === "touches" ? data.heat.touches : data.heat.defs;
     const total = cells.reduce((a, b) => a + b, 0);
     if (!total) { host.innerHTML = '<div class="ov-empty">No actions recorded.</div>'; return; }
-    host.innerHTML = heatSVG(cells, data.grid.x, data.grid.y, heatMode === "touches" ? "#3b82f6" : "#f43f5e", "ov-heat")
+    host.innerHTML = heatSVG(cells, data.grid.x, data.grid.y, heatMode === "touches" ? "#5f98d9" : "#cc6072", "ov-heat")
       + `<div class="ov-legend"><span>${total.toLocaleString()} ${heatMode === "touches" ? "touches" : "defensive actions (tackles, interceptions, clearances, recoveries, blocks)"}</span>
          <span class="ov-legend-note">Attacking direction →</span></div>`;
   }
@@ -333,7 +337,7 @@ const FootIQOverview = (() => {
       <td>${esc(c.season)}</td><td>${esc(c.league)}</td><td>${esc(c.team)}</td>
       <td>${c.apps}</td><td>${c.minutes.toLocaleString()}</td><td>${c.goals}</td><td>${c.assists}</td>
       <td>${fmt(c.xg, 1)}</td><td>${fmt(c.xa, 1)}</td>
-      <td style="color:${ratingColor(c.avg_rating)}">${fmt(c.avg_rating, 2)}</td><td>${c.yellow}/${c.red}</td></tr>`).join("");
+      <td style="--pc:${ratingColor(c.avg_rating)}">${fmt(c.avg_rating, 2)}</td><td>${c.yellow}/${c.red}</td></tr>`).join("");
     $("ov-career").innerHTML = `<table class="ov-table"><thead><tr><th>Season</th><th>Competition</th><th>Team</th>
       <th>Apps</th><th>Mins</th><th>G</th><th>A</th><th>xG</th><th>xA</th><th>Rating</th><th>Y/R</th></tr></thead><tbody>${rows}</tbody></table>`;
   }

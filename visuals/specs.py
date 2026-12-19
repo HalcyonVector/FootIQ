@@ -32,11 +32,11 @@ from core.advanced.geometry import BOX_X_MIN, BOX_Y_MIN, BOX_Y_MAX, HALF_SPACE_Y
 # Shared palette (the JS renderer only ever sees these hex strings)
 # ─────────────────────────────────────────────────────────────────────────────
 BLUE, GREEN, RED, AMBER, PURPLE, PINK, SLATE, GREY = (
-    "#3b82f6", "#22c55e", "#ef4444", "#eab308", "#a855f7", "#ec4899", "#64748b", "#6b7280")
+    "#5f98d9", "#4fb286", "#d8635c", "#d9c25f", "#a98ccb", "#d0718a", "#64748b", "#6b7280")
 
 # Same red -> orange -> yellow -> green -> blue gradient as app.js's percentileColor(),
 # so a stat's bar colour and its chart colour always match.
-_PCT_STOPS = [(0, (239, 68, 68)), (25, (249, 115, 22)), (50, (234, 179, 8)), (75, (34, 197, 94)), (100, (59, 130, 246))]
+_PCT_STOPS = [(0, (216, 99, 92)), (25, (217, 138, 84)), (50, (217, 174, 76)), (75, (79, 178, 134)), (100, (95, 152, 217))]
 
 
 
@@ -138,7 +138,7 @@ def trend(seasons: list, values: list, sub: str = None) -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 # Passing
 # ─────────────────────────────────────────────────────────────────────────────
-PASS_BOX, PASS_PROG, PASS_OK, PASS_BAD = BLUE, GREEN, SLATE, "#374151"
+PASS_BOX, PASS_PROG, PASS_OK, PASS_BAD = BLUE, GREEN, SLATE, "#c4786f"
 THIRD_COLORS = {"def": BLUE, "mid": AMBER, "att": GREEN}
 THIRD_LABELS = {"def": "Defensive Third", "mid": "Middle Third", "att": "Attacking Third"}
 
@@ -411,14 +411,14 @@ def holdup_zones(all_episodes: list) -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 HS_OFF = {"prog_pass": (GREEN, "Prog. Passes", False), "pass": (BLUE, "Passes", False),
           "unsuccessful": (GREY, "Unsuccessful", False), "prog_carry": (RED, "Prog. Carries", True),
-          "carry": ("#f97316", "Carries", True)}
+          "carry": ("#d98a54", "Carries", True)}
 HS_DEF = {"tackle": (GREEN, "Tackles"), "interception": (AMBER, "Interceptions"), "recovery": (BLUE, "Recoveries"),
           "block": (PURPLE, "Blocks"), "aerial": (PINK, "Aerials won")}
-HS_LEFT, HS_RIGHT = "#8b5cf6", PINK
+HS_LEFT, HS_RIGHT = "#9a88cc", PINK
 
 
 def half_space_map(offense: list, defense: list, mode: str = "offensive") -> dict:
-    guides = [{"kind": "rect", "x0": 50, "x1": 100, "y0": y0, "y1": y1, "fill": "#8b5cf6", "opacity": 0.14}
+    guides = [{"kind": "rect", "x0": 50, "x1": 100, "y0": y0, "y1": y1, "fill": "#9a88cc", "opacity": 0.14}
               for y0, y1 in (HALF_SPACE_Y_LEFT, HALF_SPACE_Y_RIGHT)]
     layers, off_n = [], {}
     if mode in ("offensive", "both"):
@@ -497,8 +497,8 @@ def _def_key(a: dict) -> str:
 
 
 def defending_map(actions: list) -> dict:
-    guides = [{"kind": "rect", "x0": 0, "x1": 100 - BOX_X_MIN, "y0": BOX_Y_MIN, "y1": BOX_Y_MAX, "stroke": "#8b5cf6", "opacity": 0.6},
-              {"kind": "vline", "x": 35, "stroke": "#8b5cf6", "dash": True, "opacity": 0.55}]
+    guides = [{"kind": "rect", "x0": 0, "x1": 100 - BOX_X_MIN, "y0": BOX_Y_MIN, "y1": BOX_Y_MAX, "stroke": "#9a88cc", "opacity": 0.6},
+              {"kind": "vline", "x": 35, "stroke": "#9a88cc", "dash": True, "opacity": 0.55}]
     by = {k: [] for k in DEF_STYLE}
     for a in actions:
         if _ok(a["x"], a["y"]):
@@ -597,7 +597,7 @@ def decision_bars(stats: list) -> dict:
     return bars([(s["label"], s["percentile"], percentile_color(s["percentile"]), ordinal(s['percentile']) + " pct") for s in ordered])
 
 
-TARGET_C = "#8b5cf6"
+TARGET_C = "#9a88cc"
 PILLARS = {"shooting": ("Shooting", AMBER), "linkup": ("Link-Up", BLUE), "carrying": ("Carrying", RED), "ballwinning": ("Ball Winning", GREEN)}
 
 
@@ -658,7 +658,7 @@ def linkup_map(passer_name: str, receptions: list) -> dict:
 from core.advanced.composite import category_percentile        # noqa: E402  (kept next to its only users)
 from core.advanced.metrics_master import CATEGORY_ORDER        # noqa: E402
 
-PLAYER_COLORS = ["#ec4899", "#10b981", "#f59e0b", "#94a3b8"]
+PLAYER_COLORS = ["#dd8299", "#5f98d9", "#dcae45", "#6accb4"]
 CATEGORY_LABELS_SHORT = {
     "passing": "Passing", "shooting": "Shooting", "carrying": "Carrying", "half_spaces": "Half-Spaces", "tempo": "Tempo",
     "decision_making": "Decisions", "final_third": "Final Third", "aerial": "Aerial", "defending": "Defending",
@@ -704,7 +704,7 @@ def profile_radar(cats: list, name: str, vs: str = "players in the same position
             "axes": axes, "series": [{"name": name, "color": PLAYER_COLORS[0], "values": values}]}
 
 
-GROUP_COLORS = {"attacker": "#f43f5e", "midfielder": "#10b981", "defender": "#3b82f6", "goalkeeper": "#f59e0b"}
+GROUP_COLORS = {"attacker": "#dd7489", "midfielder": "#6accb4", "defender": "#5f98d9", "goalkeeper": "#dcae45"}
 
 
 def metric_scatter(points: list, x_label: str, y_label: str, x_unit: str = "", y_unit: str = "",

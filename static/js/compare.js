@@ -14,7 +14,7 @@ const CATEGORY_LABELS = {
   final_third: "Final Third", aerial: "Aerial Duels", defending: "Defending Profile",
   holdup: "Hold-Up Play", post_recovery: "Post-Recovery", goalkeeping: "Goalkeeping",
 };
-const SLOT_COLORS = ["#ec4899", "#10b981", "#f59e0b", "#94a3b8"];
+const SLOT_COLORS = ["#dd8299", "#5f98d9", "#dcae45", "#6accb4"];
 
 let slots = [
   { league: "Premier League", season: window.DEFAULT_SEASON || (window.SEASONS && window.SEASONS[0]) || "2024-25", player: null },
@@ -23,7 +23,7 @@ let slots = [
 let lastResult = null;
 
 function percentileColor(pct) {
-  const stops = [[0,[239,68,68]],[25,[249,115,22]],[50,[234,179,8]],[75,[34,197,94]],[100,[59,130,246]]];
+  const stops = [[0,[216,99,92]],[25,[217,138,84]],[50,[217,174,76]],[75,[79,178,134]],[100,[95,152,217]]];
   pct = Math.max(0, Math.min(100, pct));
   for (let i = 0; i < stops.length - 1; i++) {
     const [t0,c0] = stops[i], [t1,c1] = stops[i+1];
@@ -32,7 +32,7 @@ function percentileColor(pct) {
       return `rgb(${Math.round(c0[0]+a*(c1[0]-c0[0]))},${Math.round(c0[1]+a*(c1[1]-c0[1]))},${Math.round(c0[2]+a*(c1[2]-c0[2]))})`;
     }
   }
-  return "#3b82f6";
+  return "#5f98d9";
 }
 
 function debounce(fn, ms) {
@@ -42,7 +42,7 @@ function debounce(fn, ms) {
 
 function _initialsAvatar(name, size = 38) {
   const initials = (name || "?").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${size/2}' cy='${size/2}' r='${size/2}' fill='#ec489922'/><text x='${size/2}' y='${size/2+size*0.15}' text-anchor='middle' font-family='system-ui,sans-serif' font-size='${size*0.34}' font-weight='700' fill='#ec4899'>${initials}</text></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${size/2}' cy='${size/2}' r='${size/2}' fill='#ec489922'/><text x='${size/2}' y='${size/2+size*0.15}' text-anchor='middle' font-family='system-ui,sans-serif' font-size='${size*0.34}' font-weight='700' fill='#d0718a'>${initials}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
@@ -108,8 +108,8 @@ function renderSlots() {
           </select>
         </div>
         <div class="slot-search-wrap">
-          <span class="slot-search-icon">🔍</span>
-          <input class="slot-search" data-search-idx="${idx}" placeholder="Search player…" autocomplete="off" />
+          <span class="slot-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
+          <input class="slot-search" data-search-idx="${idx}" aria-label="Player ${idx + 1} name" placeholder="Search player…" autocomplete="off" />
           <div class="search-results" data-results-idx="${idx}"></div>
         </div>
         <div class="slot-player-card"><span class="slot-placeholder">No player selected</span></div>
@@ -389,7 +389,7 @@ function renderOverview(players) {
       const h = p.overview && p.overview.heat;
       const cells = h ? (mode === "touches" ? h.touches : h.defs) : null;
       const inner = cells && cells.some(v => v) ? FootIQOverview.draw.heat(cells, p.overview.grid.x, p.overview.grid.y,
-        mode === "touches" ? "#3b82f6" : "#f43f5e", `cmp-heat-${i}`) : '<div class="ov-empty">No data.</div>';
+        mode === "touches" ? "#5f98d9" : "#cc6072", `cmp-heat-${i}`) : '<div class="ov-empty">No data.</div>';
       return `<div class="cmp-col"><div class="cmp-col-title" data-idx="${i % 4}">${p.name}</div>${inner}</div>`;
     }).join("");
   };

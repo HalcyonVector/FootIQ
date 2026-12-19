@@ -69,7 +69,7 @@ def test_half_space_map_modes():
 
 
 def test_percentile_color_matches_endpoints():
-    assert sp.percentile_color(0) == "#ef4444" and sp.percentile_color(100) == "#3b82f6"
+    assert sp.percentile_color(0) == "#d8635c" and sp.percentile_color(100) == "#5f98d9"
 
 
 def _pass_row(box=False, prog=False, ok=True):

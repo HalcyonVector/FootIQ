@@ -5,7 +5,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const RES_COL = { W: "#22c55e", D: "#94a3b8", L: "#ef4444" };
+  const RES_COL = { W: "#4fb286", D: "#94a3b8", L: "#d8635c" };
   const q = new URLSearchParams(location.search);
 
   const teamUrl = (league, season, team) => `/team?${new URLSearchParams({ league, season, team })}`;
@@ -93,7 +93,7 @@
     FootIQCharts.render($("lg-map-chart"), {
       type: "xy", team: true, sub: `${pts.length} teams. Dashed lines are the medians. Click a team for its page.`,
       xlabel: mx.label, ylabel: my.label, xunit: mx.unit, yunit: my.unit, xinvert: mx.order === "low", yinvert: my.order === "low",
-      colors: { team: "#ec4899" }, corners: plot.c, points: pts,
+      colors: { team: "#d0718a" }, corners: plot.c, points: pts,
       note: `${mx.label}: ${mx.desc} ${my.label}: ${my.desc}`,
     });
   }
@@ -134,8 +134,8 @@
       .sort((a, b) => a.ranks[m.key] - b.ranks[m.key]);
     if (!rows.length) { $("lg-style").innerHTML = '<div class="ov-empty">No data for this measure.</div>'; return; }
     const bar = barScale(rows.map(r => r.values[m.key]));
-    $("lg-style").innerHTML = `<div class="lg-style-list">${rows.map(r => `
-      <div class="lg-style-row">
+    $("lg-style").innerHTML = `<div class="lg-style-list">${rows.map((r, i) => `
+      <div class="lg-style-row" style="--i:${i}">
         <span class="lg-style-rank">${r.ranks[m.key]}</span>
         <a class="lg-style-team" href="${teamUrl(league, season, r.team)}">${esc(r.team)}</a>
         <span class="lg-style-bar">${bar.fill(r.values[m.key])}${bar.zero}</span>
@@ -173,7 +173,7 @@
     if (mine !== tableToken) return;
     section.style.display = "block";
     const name = (window.LEAGUES.find(l => l.id === league) || {}).name || league;
-    $("lg-title").textContent = `${name} · ${season}`;
+    $("lg-title").textContent = `${name}, ${season}`;
     if (!data.table || !data.table.length) {
       $("lg-table").innerHTML = '<div class="ov-empty">No matches for this competition and season yet.</div>';
       $("lg-note").textContent = "";
@@ -213,9 +213,10 @@
   }
 
   function renderForm(results) {
-    const narrow = ($("tm-form").clientWidth || window.innerWidth) < 480;     // phone: half-width canvas, readable text
-    const W = narrow ? 380 : 760, H = narrow ? 170 : 150, padB = 24, mid = (H - padB) / 2, slot = W / results.length;
-    const letters = slot >= 16;                  // H/A under each bar only when there is room (the tooltip has it too)
+    const page = Math.min(window.innerWidth, 1440), room = $("tm-form").clientWidth || (window.innerWidth > 900 ? page / 2 - 90 : page - 70),   // drawn while the page is still hidden
+       narrow = room < 480;     // phone: half-width canvas, readable text
+    const W = narrow ? 380 : Math.round(room / 1.15), H = narrow ? 170 : 190, padB = 24, mid = (H - padB) / 2, slot = W / results.length;
+    const letters = slot >= 12;                  // H/A under each bar only when there is room (the tooltip has it too)
     const bw = Math.min(slot * 0.68, 22);
     const maxGd = Math.max(3, ...results.map(r => Math.abs(r.gf - r.ga)));
     let g = `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" class="ov-grid"/>`;
@@ -248,7 +249,7 @@
         <td><a href="${playerUrl(p.player_id, league, season)}">${esc(p.name)}</a></td><td>${esc(p.position || "–")}</td>
         <td>${p.apps}</td><td>${p.starts}</td><td>${p.minutes.toLocaleString()}</td><td>${p.goals}</td><td>${p.assists}</td>
         <td>${p.xg.toFixed(1)}</td><td>${p.xa.toFixed(1)}</td>
-        <td style="color:${FootIQOverview.draw.ratingColor(p.rating)}">${p.rating === null ? "–" : p.rating.toFixed(2)}</td>
+        <td style="--pc:${FootIQOverview.draw.ratingColor(p.rating)}">${p.rating === null ? "–" : p.rating.toFixed(2)}</td>
         <td>${p.yellow}/${p.red}</td></tr>`).join("");
       $("tm-squad").innerHTML = `<table class="ov-table squad-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
       $("tm-squad").querySelectorAll("th[data-k]").forEach(th => th.onclick = () => {
@@ -265,7 +266,7 @@
     const rows = [...results].reverse().map(r => `<tr>
       <td>${esc(r.date)}</td><td>${r.home ? "H" : "A"}</td>
       <td><a href="${teamUrl(league, season, r.opp)}">${esc(r.opp)}</a></td>
-      <td><b style="color:${RES_COL[r.result]}">${r.result}</b></td><td>${r.gf}–${r.ga}</td>
+      <td><b style="--pc:${RES_COL[r.result]}">${r.result}</b></td><td>${r.gf}–${r.ga}</td>
       <td>${r.xgf.toFixed(2)}</td><td>${r.xga === null ? "–" : r.xga.toFixed(2)}</td></tr>`).join("");
     $("tm-results").innerHTML = `<table class="ov-table lg-results"><thead><tr><th>Date</th><th>Venue</th><th>Opponent</th><th>Res</th><th>Score</th><th>xG</th><th>xGA</th></tr></thead>
       <tbody>${rows}</tbody></table>`;
@@ -292,8 +293,11 @@
       </div>`;
     };
     const groups = [...new Set(shown.map(m => m.group || "Other"))];
-    $("tm-style").innerHTML = groups.map(g => `<div class="tm-style-group"><div class="tm-style-group-title">${esc(g)}</div>
-      <div class="tm-style-grid">${shown.filter(m => (m.group || "Other") === g).map(tile).join("")}</div></div>`).join("");
+    $("tm-style").innerHTML = groups.map(g => {
+      const own = shown.filter(m => (m.group || "Other") === g), cols = own.length > 7 ? Math.ceil(own.length / 2) : own.length;   // one full row, or two
+      return `<div class="tm-style-group" style="--n:${cols};--c:${cols}"><div class="tm-style-group-title">${esc(g)}</div>
+      <div class="tm-style-grid">${own.map(tile).join("")}</div></div>`;
+    }).join("");
     $("tm-style-card").style.display = "block";
     renderAttack(me, d.teams);
   }
@@ -318,7 +322,7 @@
     const lane = (y0, y1, share, label, key) => {
       const op = 0.12 + 0.6 * (share / 100);
       const diff = avg(key) == null ? "" : ` (league ${avg(key).toFixed(0)}%)`;
-      return `<rect x="${px(66.7)}" y="${py(y1)}" width="${px(100) - px(66.7)}" height="${py(y0) - py(y1)}" fill="#ec4899" fill-opacity="${op.toFixed(2)}"/>
+      return `<rect x="${px(66.7)}" y="${py(y1)}" width="${px(100) - px(66.7)}" height="${py(y0) - py(y1)}" fill="#d0718a" fill-opacity="${op.toFixed(2)}"/>
         <text x="${px(83.3)}" y="${(py(y0) + py(y1)) / 2 + 4}" class="tm-lane-t" text-anchor="middle">${share.toFixed(0)}%</text>
         <text x="${px(83.3)}" y="${(py(y0) + py(y1)) / 2 + 40}" class="tm-lane-s" text-anchor="middle">${esc(label + diff)}</text>`;
     };
@@ -368,7 +372,7 @@
     const edges = d.edges.filter(e => e.n >= maxN * 0.18).slice(0, 30).map(e => {
       const a = byId[e.a], b = byId[e.b], f = e.n / maxN;
       return `<line x1="${px(a.x).toFixed(1)}" y1="${py(a.y).toFixed(1)}" x2="${px(b.x).toFixed(1)}" y2="${py(b.y).toFixed(1)}"
-        stroke="#ec4899" stroke-opacity="${(0.2 + 0.65 * f).toFixed(2)}" stroke-width="${(1.5 + 11 * f).toFixed(1)}" stroke-linecap="round">
+        stroke="#d0718a" stroke-opacity="${(0.2 + 0.65 * f).toFixed(2)}" stroke-width="${(1.5 + 11 * f).toFixed(1)}" stroke-linecap="round">
         <title>${esc(`${a.name} and ${b.name}: ${e.n} passes`)}</title></line>`;
     }).join("");
     const nodes = d.nodes.map(n => {
@@ -403,12 +407,12 @@
     if (!res.ok || data.error) return fail(data.error === "team not found" ? `No matches found for ${team} in ${season}.` : "Could not load this team.");
 
     const name = (window.LEAGUES.find(l => l.id === league) || {}).name || league;
-    document.title = `${team} · ${season} · FootIQ`;
+    document.title = `${team} ${season} | FootIQ`;
     $("tm-title").textContent = team;
     $("tm-eyebrow").textContent = `${name} · ${season}`;
     const r = data.record;
-    $("tm-sub").innerHTML = `${data.cup ? "" : `${ordinal(data.pos)} of ${data.teams} · `}${r.points} pts from ${r.played} matches · `
-      + `<a href="/league?${new URLSearchParams({ league, season })}">full table →</a>`;
+    $("tm-sub").innerHTML = `${data.cup ? "" : `${ordinal(data.pos)} of ${data.teams}, `}${r.points} pts from ${r.played} matches, `
+      + `<a href="/league?${new URLSearchParams({ league, season })}">Full Table</a>`;
     $("tm-tiles").innerHTML = [
       tile("Record", `${r.won}-${r.drawn}-${r.lost}`, "W-D-L"),
       tile("Goals", `${r.gf}:${r.ga}`, `${signed(r.gd)} difference`),

@@ -1,25 +1,15 @@
 {% extends "base.html" %}
+{% block title %}Find Similar Players | FootIQ{% endblock %}
 {% block content %}
 
-    <section class="hero" style="padding-bottom:12px">
-      <div class="hero-eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span>Statistical Similarity Search</span>
-        <span class="eyebrow-dot"></span>
-      </div>
-      <h1 class="hero-title" style="font-size:44px">
-        Find <span class="gradient-text">similar players</span>
-      </h1>
+    <section class="hero kit kit-moss">
+      <h1 class="hero-title">Find Similar Players</h1>
       <p class="hero-desc">
         Pick a player and Scout compares them with every player-season in the same position group, across all leagues
         and seasons, then lists the ones with the closest percentile profile.
       </p>
 
-      <div class="search-card glass-card" style="max-width:640px;margin:24px auto 0">
-        <div class="search-card-label">
-          <span class="pulse-dot"></span>
-          Pick the player to match
-        </div>
+      <div class="search-card glass-card">
         <div class="filter-row">
           <div class="filter-group">
             <label>League</label>
@@ -43,7 +33,7 @@
           </div>
         </div>
         <div class="main-search-box">
-          <input type="text" id="scout-search" placeholder="Search for the target player…" autocomplete="off" />
+          <input type="text" id="scout-search" aria-label="Target player" placeholder="Search for the target player…" autocomplete="off" />
           <div class="search-results" id="scout-results"></div>
         </div>
 
@@ -88,10 +78,10 @@
       <div class="profile-header glass-card" id="scout-target-header"></div>
     </section>
 
-    <section id="scout-results-section" style="display:none;margin-top:24px">
+    <section id="scout-results-section" style="display:none;margin-top:18px">
       <div class="section-intro">
-        <span class="section-eyebrow">Results</span>
-        <h2 class="section-heading">Closest matches</h2>
+        <h2 class="section-heading">Closest Matches</h2>
+        <p id="scout-example" hidden>An example to start with. Search above for any other player.</p>
       </div>
       <div id="scout-widened-notice" style="display:none;text-align:center;color:var(--muted);font-size:13px;padding:8px 0 16px">Not enough matches with those filters, so they were loosened.</div>
       <div id="scout-matches-list" class="scout-matches-list"></div>

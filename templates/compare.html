@@ -1,15 +1,9 @@
 {% extends "base.html" %}
+{% block title %}Compare Players | FootIQ{% endblock %}
 {% block content %}
 
-    <section class="hero" style="padding-bottom:12px">
-      <div class="hero-eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span>Side-By-Side Analysis</span>
-        <span class="eyebrow-dot"></span>
-      </div>
-      <h1 class="hero-title" style="font-size:44px">
-        Compare <span class="gradient-text">players</span>
-      </h1>
+    <section class="hero kit kit-sand">
+      <h1 class="hero-title">Compare Players</h1>
       <p class="hero-desc">
         Pick two to four players from any league and season. Every stat category is shown side by side,
         each player ranked against others in their own position.
@@ -21,8 +15,6 @@
       <div class="add-more-row">
         <button class="add-more-btn" id="add-slot-btn" type="button">+ Add player</button>
         <span class="add-more-hint" id="add-slot-hint">Up to 4 players</span>
-      </div>
-      <div class="compare-action-row">
         <button class="compare-go-btn" id="compare-go-btn" type="button" disabled>Compare</button>
       </div>
     </section>
@@ -42,9 +34,9 @@
           <div class="ov-card-title">Shot maps <span>circle size = xG</span></div>
           <div class="cmp-grid" id="cmp-shots"></div>
           <div class="ov-legend">
-            <span><i class="ov-sw" style="background:#22c55e"></i>Goal</span><span><i class="ov-sw" style="background:#3b82f6"></i>Saved</span>
-            <span><i class="ov-sw" style="background:#94a3b8"></i>Blocked</span><span><i class="ov-sw" style="background:#f59e0b"></i>Post</span>
-            <span><i class="ov-sw" style="background:#ef4444"></i>Off target</span>
+            <span><i class="ov-sw" style="background:#4fb286"></i>Goal</span><span><i class="ov-sw" style="background:#5f98d9"></i>Saved</span>
+            <span><i class="ov-sw" style="background:#94a3b8"></i>Blocked</span><span><i class="ov-sw" style="background:#d9ae4c"></i>Post</span>
+            <span><i class="ov-sw" style="background:#d8635c"></i>Off target</span>
           </div>
         </div>
         <div class="ov-card">

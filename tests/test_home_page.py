@@ -26,11 +26,11 @@ def test_page_info_reads_the_file_without_loading_data(tmp_path, monkeypatch):
     extras._loaded.pop("page_info", None)
 
 
-def test_the_home_page_renders_with_counts_and_linked_tiles():
+def test_the_home_page_renders_with_counts_and_linked_seasons():
     import app as flask_app
     html = flask_app.app.test_client().get("/player").get_data(as_text=True)
-    assert 'class="league-badge" href="/league?league=' in html
-    assert "How the numbers work" in html and "See it for" in html and "Built by <strong>Sagnik</strong>" in html
+    assert 'href="/league?league=Premier%20League&amp;season=2025-26"' in html
+    assert "How the Numbers Work" in html and "What a Player Page Shows" in html and "Built by <strong>Sagnik</strong>" in html
 
 
 def test_headlines_show_the_real_player_count(monkeypatch):
@@ -38,7 +38,7 @@ def test_headlines_show_the_real_player_count(monkeypatch):
     client = flask_app.app.test_client()
     real = extras.page_info()
     monkeypatch.setattr(extras, "page_info", lambda: {**real, "players": 14503})
-    assert "Stats for 14,503 players" in client.get("/").get_data(as_text=True)
+    assert "<span>Stats for</span> <span>14,503 players</span>" in client.get("/").get_data(as_text=True)
     assert "14,503 players from 15 competitions" in client.get("/player").get_data(as_text=True)
     monkeypatch.setattr(extras, "page_info", lambda: {**real, "players": None})      # no data file yet
-    assert "Stats for 14,000+ players" in client.get("/").get_data(as_text=True)
+    assert "<span>Stats for</span> <span>14,000+ players</span>" in client.get("/").get_data(as_text=True)

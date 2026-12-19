@@ -1,13 +1,10 @@
 {% extends "base.html" %}
+{% block title %}Team | FootIQ{% endblock %}
 {% block content %}
 
-    <section class="hero" style="padding-bottom:8px">
-      <div class="hero-eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span id="tm-eyebrow">Team</span>
-        <span class="eyebrow-dot"></span>
-      </div>
-      <h1 class="hero-title" style="font-size:44px" id="tm-title">Team</h1>
+    <section class="hero kit kit-paper">
+      <p class="hero-kicker" id="tm-eyebrow">Team</p>
+      <h1 class="hero-title" id="tm-title">Team</h1>
       <p class="hero-desc" id="tm-sub"></p>
     </section>
 
@@ -29,36 +26,42 @@
             <div id="tm-attack"></div>
             <div class="lg-note" id="tm-attack-note"></div>
           </div>
-          <div class="ov-card" id="tm-ha-card" style="display:none">
-            <div class="ov-card-title">Home and away</div>
-            <div id="tm-ha"></div>
+          <div class="ov-card" id="tm-net-card" style="display:none">
+            <div class="ov-card-title">Pass network <span>the 11 most-used players at the average spot of their touches; thicker line = more passes between them</span></div>
+            <div id="tm-net"></div>
           </div>
         </div>
-        <div class="ov-card" id="tm-net-card" style="display:none">
-          <div class="ov-card-title">Pass network <span>the 11 most-used players at the average spot of their touches; thicker line = more passes between them</span></div>
-          <div id="tm-net"></div>
-        </div>
-        <div class="ov-card" id="tm-shots-card" style="display:none">
-          <div class="ov-card-title">Shots <span>every shot the team took, circle size = xG</span></div>
-          <div id="tm-shots"></div>
-          <div class="ov-shot-sum" id="tm-shot-sum"></div>
-          <div class="ov-legend">
-            <span><i class="ov-sw" style="background:#22c55e"></i>Goal</span><span><i class="ov-sw" style="background:#3b82f6"></i>Saved</span>
-            <span><i class="ov-sw" style="background:#94a3b8"></i>Blocked</span><span><i class="ov-sw" style="background:#f59e0b"></i>Post</span>
-            <span><i class="ov-sw" style="background:#ef4444"></i>Off target</span>
+        <div class="ov-two">
+          <div class="ov-card" id="tm-shots-card" style="display:none">
+            <div class="ov-card-title">Shots <span>every shot the team took, circle size = xG</span></div>
+            <div id="tm-shots"></div>
+            <div class="ov-shot-sum" id="tm-shot-sum"></div>
+            <div class="ov-legend">
+              <span><i class="ov-sw" style="background:#4fb286"></i>Goal</span><span><i class="ov-sw" style="background:#5f98d9"></i>Saved</span>
+              <span><i class="ov-sw" style="background:#94a3b8"></i>Blocked</span><span><i class="ov-sw" style="background:#d9ae4c"></i>Post</span>
+              <span><i class="ov-sw" style="background:#d8635c"></i>Off target</span>
+            </div>
+          </div>
+          <div class="ov-col">
+            <div class="ov-card">
+              <div class="ov-card-title">Form <span>every match, oldest → newest (taller bar = bigger goal difference)</span></div>
+              <div id="tm-form"></div>
+            </div>
+            <div class="ov-card" id="tm-ha-card" style="display:none">
+              <div class="ov-card-title">Home and away</div>
+              <div id="tm-ha"></div>
+            </div>
           </div>
         </div>
-        <div class="ov-card">
-          <div class="ov-card-title">Form <span>every match, oldest → newest (taller bar = bigger goal difference)</span></div>
-          <div id="tm-form"></div>
-        </div>
-        <div class="ov-card">
-          <div class="ov-card-title">Squad <span>click a header to sort, click a name to open the profile</span></div>
-          <div class="ov-table-wrap" id="tm-squad"></div>
-        </div>
-        <div class="ov-card">
-          <div class="ov-card-title">Results</div>
-          <div class="ov-table-wrap" id="tm-results"></div>
+        <div class="tm-tables">
+          <div class="ov-card">
+            <div class="ov-card-title">Squad <span>click a header to sort, click a name to open the profile</span></div>
+            <div class="ov-table-wrap" id="tm-squad"></div>
+          </div>
+          <div class="ov-card">
+            <div class="ov-card-title">Results</div>
+            <div class="ov-table-wrap" id="tm-results"></div>
+          </div>
         </div>
       </div>
     </section>

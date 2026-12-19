@@ -18,8 +18,8 @@
     note = document.createElement("div");
     note.setAttribute("role", "status");
     note.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;" +
-      "max-width:min(92vw,460px);padding:10px 16px;border-radius:12px;font:500 13px/1.4 'Outfit',sans-serif;" +
-      "color:#e5e7eb;background:rgba(17,24,39,.94);border:1px solid rgba(99,102,241,.45);" +
+      "width:max-content;max-width:min(92vw,460px);padding:10px 16px;border-radius:12px;font:500 14px/1.4 var(--font);" +
+      "color:var(--text);background:var(--surface-2);border:1px solid var(--border-strong);" +
       "box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center";
     note.textContent = "Starting up and loading the player data. The first visit after a quiet spell takes a little while.";
     document.body.appendChild(note);

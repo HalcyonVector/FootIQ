@@ -4,7 +4,7 @@ import pytest
 import app as app_module
 
 PAGES = {
-    "/": "Event-Level Football Analytics",
+    "/": 'id="land-canvas"',
     "/player": 'id="main-search"',
     "/compare": "Compare",
     "/league": "League",
@@ -42,3 +42,26 @@ def test_season_pickers_default_to_a_listed_season(client):
     html = client.get("/player").get_data(as_text=True)
     default = app_module._season_pickers()["default_season"]
     assert f'<option value="{default}" selected>' in html
+
+
+def test_colours_made_from_other_colours_are_set_again_for_the_light_theme():
+    """`--glass: var(--surface)` on :root keeps the dark value unless the light block repeats it: dark cards, dark text."""
+    import re
+    from pathlib import Path
+    css = (Path(__file__).parent.parent / "static/css/style.css").read_text(encoding="utf-8")
+    dark, light = (dict(re.findall(r"(--[\w-]+):([^;]+);", re.search(p, css, re.S).group(1)))
+                   for p in (r":root\{(.*?)\n\}", r'\[data-theme="light"\] \{(.*?)\n\}'))
+    stale = [n for n, v in dark.items() if n not in light and any(u in light for u in re.findall(r"var\((--[\w-]+)\)", v))]
+    assert not stale, stale
+
+
+def test_every_colour_variable_in_use_is_defined():
+    """An undefined variable paints nothing: the charts' hover box lost its background that way."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    text = "\n".join(f.read_text(encoding="utf-8") for folder, ext in (("static/css", "*.css"), ("static/js", "*.js"), ("templates", "*.html"))
+                     for f in (root / folder).glob(ext))
+    used = set(re.findall(r"var\((--[\w-]+)\s*\)", text))
+    defined = set(re.findall(r"(--[\w-]+)\s*:", text)) | set(re.findall(r"setProperty\([\"'](--[\w-]+)", text))
+    assert not used - defined

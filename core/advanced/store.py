@@ -306,6 +306,17 @@ def get_player_shots(player_id: int, league: str, season: str) -> list[dict]:
     ).to_pylist()
 
 
+def get_season_goals(league: str, season: str) -> list[dict]:
+    """Every goal of one competition-season (own goals are not in the shot table)."""
+    ds = _overview_dataset("shots", config.SHOTS_DIR)
+    if ds is None or "assist_pid" not in ds.schema.names:
+        return []
+    return ds.to_table(
+        columns=["whoscored_player_id", "assist_pid", "minute", "x", "y", "situation", "body", "gm_y", "gm_z", "xg"],
+        filter=(_f("league") == league) & (_f("season") == season) & (_f("outcome") == "goal"),
+    ).to_pylist()
+
+
 def get_chances_created(player_id: int, league: str, season: str) -> list[dict]:
     """Shots this player set up with a pass, with the pass's start/end
     coordinates and the chance's xG / outcome (the "key pass" map)."""

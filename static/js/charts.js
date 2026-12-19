@@ -19,7 +19,7 @@ const FootIQCharts = (() => {
   let seq = 0;
 
   // Same red → orange → yellow → green → blue ramp as app.js's percentileColor().
-  const PCT = [[0, [239, 68, 68]], [25, [249, 115, 22]], [50, [234, 179, 8]], [75, [34, 197, 94]], [100, [59, 130, 246]]];
+  const PCT = [[0, [216, 99, 92]], [25, [217, 138, 84]], [50, [217, 174, 76]], [75, [79, 178, 134]], [100, [95, 152, 217]]];
   function pctColor(p) {
     p = Math.max(0, Math.min(100, p));
     for (let i = 0; i < PCT.length - 1; i++) {
@@ -29,7 +29,7 @@ const FootIQCharts = (() => {
         return "#" + [0, 1, 2].map(k => Math.round(c0[k] + a * (c1[k] - c0[k])).toString(16).padStart(2, "0")).join("");
       }
     }
-    return "#3b82f6";
+    return "#5f98d9";
   }
 
   // ── Tooltip (one shared element, driven by data-tip attributes) ───────────
@@ -290,9 +290,9 @@ const FootIQCharts = (() => {
     g += `<line x1="${c - R}" x2="${c + R}" y1="${c}" y2="${c}" class="fc-grid"/><line x1="${c}" x2="${c}" y1="${c - R}" y2="${c + R}" class="fc-grid"/>`;
     if (spec.angle !== null && spec.angle !== undefined) {
       const a0 = spec.angle - spec.spread, a1 = spec.angle + spec.spread, p0 = P(R, a0), p1 = P(R, a1), tip = P(R * 0.96, spec.angle);
-      g += `<defs><marker id="rose-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#22c55e"/></marker></defs>
-        <path d="M${c} ${c}L${p0[0]} ${p0[1]}A${R} ${R} 0 0 0 ${p1[0]} ${p1[1]}Z" fill="#22c55e" fill-opacity=".28" stroke="#22c55e" stroke-opacity=".6" stroke-width="1.5" data-tip="Typical carry direction (±1 SD)"/>
-        <line x1="${c}" y1="${c}" x2="${tip[0]}" y2="${tip[1]}" stroke="#22c55e" stroke-width="4" stroke-linecap="round" marker-end="url(#rose-arrow)"/>`;
+      g += `<defs><marker id="rose-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4fb286"/></marker></defs>
+        <path d="M${c} ${c}L${p0[0]} ${p0[1]}A${R} ${R} 0 0 0 ${p1[0]} ${p1[1]}Z" fill="#4fb286" fill-opacity=".28" stroke="#4fb286" stroke-opacity=".6" stroke-width="1.5" data-tip="Typical carry direction (±1 SD)"/>
+        <line x1="${c}" y1="${c}" x2="${tip[0]}" y2="${tip[1]}" stroke="#4fb286" stroke-width="4" stroke-linecap="round" marker-end="url(#rose-arrow)"/>`;
     }
     g += `<text x="${c + R + 12}" y="${c + 5}" class="fc-t fc-t-lg">Forward</text>
       <text x="${c}" y="${c - R - 12}" class="fc-t fc-t-lg" text-anchor="middle">Infield</text>
@@ -353,11 +353,11 @@ const FootIQCharts = (() => {
       g += `<text x="${L + 8}" y="${T + 16}" class="fc-t fc-t-cap">${esc(q[0])}</text><text x="${W - R - 8}" y="${T + 16}" class="fc-t fc-t-cap" text-anchor="end">${esc(q[1])}</text>
             <text x="${L + 8}" y="${H - B - 8}" class="fc-t fc-t-cap">${esc(q[2])}</text><text x="${W - R - 8}" y="${H - B - 8}" class="fc-t fc-t-cap" text-anchor="end">${esc(q[3])}</text>`;
     }
-    g += `<g fill="#64748b" fill-opacity=".55">${(spec.points || []).map(p => `<circle cx="${r1(x(p[0]))}" cy="${r1(y(p[1]))}" r="3.4"/>`).join("")}</g>`;
+    g += `<g fill="#7f918a" fill-opacity=".55">${(spec.points || []).map(p => `<circle cx="${r1(x(p[0]))}" cy="${r1(y(p[1]))}" r="3.4"/>`).join("")}</g>`;
     const t = spec.target;
     if (t) {
       const right = x(t.x) > W - 150;
-      g += `<circle cx="${r1(x(t.x))}" cy="${r1(y(t.y))}" r="9" fill="#8b5cf6" stroke="#fff" stroke-width="2.4" data-tip="${esc(`${t.label}\nCompleteness ${t.x} · Impact ${t.y}`)}"/>
+      g += `<circle cx="${r1(x(t.x))}" cy="${r1(y(t.y))}" r="9" fill="#9a88cc" stroke="#fff" stroke-width="2.4" data-tip="${esc(`${t.label}\nCompleteness ${t.x} · Impact ${t.y}`)}"/>
             <text x="${r1(x(t.x) + (right ? -14 : 14))}" y="${r1(y(t.y) - 12)}" class="fc-t fc-t-strong fc-halo" text-anchor="${right ? "end" : "start"}">${esc(t.label)}</text>`;
     }
     g += `<text x="${(L + W - R) / 2}" y="${H - 6}" class="fc-t" text-anchor="middle">${esc(spec.xlabel || "")}</text>
@@ -390,7 +390,7 @@ const FootIQCharts = (() => {
     const radius = p => (teamMode ? 6.5 : ui.size ? 2.2 + 4.8 * Math.sqrt(Math.max(0, p[8] || 0) / maxMin) : 3.6);
     // On a phone the chart is drawn on a narrower canvas so its text is not shrunk to a few pixels.
     const narrow = (host.clientWidth || 720) < 560;
-    const W = narrow ? 400 : 720, H = narrow ? 560 : 520, L = narrow ? 48 : 60, R = 14, T = 14, B = narrow ? 60 : 56;
+    const W = narrow ? 400 : Math.max(720, Math.round(host.clientWidth / 1.25)), H = narrow ? 560 : W > 900 ? 480 : 520, L = narrow ? 48 : 60, R = 14, T = 14, B = narrow ? 60 : 56;
     const sorted = a => [...a].sort((p, q) => p - q);
     const qnt = (s, p) => s[Math.min(s.length - 1, Math.max(0, Math.round(p * (s.length - 1))))];
     const xs = sorted(pts.map(p => p[0])), ys = sorted(pts.map(p => p[1]));
@@ -433,7 +433,7 @@ const FootIQCharts = (() => {
       ? `${p[2]}\n${p[3]} · ${p[5]}\n${spec.xlabel}: ${Math.round(p[0])}   ${spec.ylabel}: ${Math.round(p[1])}${partLines(p)}\n${p[8]} min`
       : `${p[2]}\n${p[3]} · ${p[5]}\n${spec.xlabel}: ${fmtVal(p[0], spec.xunit)}\n${spec.ylabel}: ${fmtVal(p[1], spec.yunit)}\n${p[8]} min`).replace(/\\n/g, "\n");
     g += pts.map(p => {
-      const out = p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1, c = spec.colors[p[7]] || "#64748b";
+      const out = p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1, c = spec.colors[p[7]] || "#7f918a";
       return `<a href="${esc(url(p))}"><circle cx="${r1(sx(p[0]))}" cy="${r1(sy(p[1]))}" r="${r1(radius(p))}" fill="${out ? "none" : c}" fill-opacity=".62" stroke="${c}" stroke-opacity="${out ? 0.9 : 0.25}" stroke-width="1.2" class="fc-xy-dot" data-n="${esc(normName(p[2]))}" data-tip="${esc(tip(p))}"/></a>`;
     }).join("");
 
@@ -476,7 +476,7 @@ const FootIQCharts = (() => {
     g += `<text x="${(L + W - R) / 2}" y="${H - 8}" class="fc-t" text-anchor="middle">${esc(dir(spec.xinvert, spec.xlabel))}</text>
           <text transform="translate(14 ${(T + H - B) / 2}) rotate(-90)" class="fc-t" text-anchor="middle">${esc(dir(spec.yinvert, spec.ylabel))}</text>`;
     const groups = [...new Set(pts.map(p => p[7]))];
-    const legend = teamMode ? "" : `<div class="fc-legend">${groups.map(k => `<span class="fc-leg static"><i class="fc-dot" style="background:${spec.colors[k] || "#64748b"}"></i><span>${esc(k.charAt(0).toUpperCase() + k.slice(1))}s</span></span>`).join("")}</div>`;
+    const legend = teamMode ? "" : `<div class="fc-legend">${groups.map(k => `<span class="fc-leg static"><i class="fc-dot" style="background:${spec.colors[k] || "#7f918a"}"></i><span>${esc(k.charAt(0).toUpperCase() + k.slice(1))}s</span></span>`).join("")}</div>`;
     const tools = `<div class="fc-xy-tools">
         <input class="fc-xy-find" type="search" placeholder="Find a ${teamMode ? "team" : "player"} on the chart…" aria-label="Find on the chart" autocomplete="off" value="${esc(ui.find)}">
         ${teamMode ? "" : `<label class="fc-xy-size"><input type="checkbox" ${ui.size ? "checked" : ""}> Dot size = minutes played</label>`}
@@ -518,21 +518,25 @@ const FootIQCharts = (() => {
   const seriesLegend = series => `<div class="fc-legend">${series.map(s => `<span class="fc-leg static"><i class="fc-dot" style="background:${s.color}"></i><span>${esc(s.name)}</span></span>`).join("")}</div>`;
 
   function radarChart(host, spec) {
-    const W = 480, H = 420, cx = W / 2, cy = 205, R = 140, ax = spec.axes, n = ax.length;
+    // On a phone the drawing is about 260px wide: a smaller web leaves room for names that stay readable, on two or three short lines
+    const narrow = (host.clientWidth || window.innerWidth) < 400;
+    const W = 480, H = 420, cx = W / 2, cy = 205, R = narrow ? 112 : 140, ax = spec.axes, n = ax.length;
+    const lines = name => !narrow ? [name] : name.split(" ").reduce((out, w) => { const k = out.length - 1; if (k >= 0 && (out[k] + " " + w).length <= 11) out[k] += " " + w; else out.push(w); return out; }, []);
     const P = (r, i) => { const a = (2 * Math.PI * i) / n; return [r1(cx + r * Math.sin(a)), r1(cy - r * Math.cos(a))]; };
     let g = [25, 50, 75, 100].map(v => `<polygon points="${ax.map((_, i) => P((R * v) / 100, i).join(",")).join(" ")}" class="fc-grid" fill="none"/>`).join("");
     g += [25, 50, 75, 100].map(v => `<text x="${cx + 4}" y="${cy - (R * v) / 100 + 11}" class="fc-t fc-t-dim">${v}</text>`).join("");
     ax.forEach((name, i) => {
-      const e = P(R, i), l = P(R + 22, i), s = Math.sin((2 * Math.PI * i) / n);
+      const e = P(R, i), l = P(R + (narrow ? 16 : 22), i), a = (2 * Math.PI * i) / n, s = Math.sin(a), t = lines(name), lh = 20;
+      const up = (t.length - 1) * lh * (1 + Math.cos(a)) / 2;       // a stack of lines grows away from the web
       g += `<line x1="${cx}" y1="${cy}" x2="${e[0]}" y2="${e[1]}" class="fc-grid"/>
-            <text x="${l[0]}" y="${l[1] + 4}" class="fc-t fc-t-lg" text-anchor="${s > 0.3 ? "start" : s < -0.3 ? "end" : "middle"}">${esc(name)}</text>`;
+            <text y="${r1(l[1] + 4 - up)}" class="fc-t fc-t-lg" text-anchor="${s > 0.3 ? "start" : s < -0.3 ? "end" : "middle"}">${t.map((w, k) => `<tspan x="${l[0]}"${k ? ` dy="${lh}"` : ""}>${esc(w)}</tspan>`).join("")}</text>`;
     });
     spec.series.forEach(s => {
       const pts = s.values.map((v, i) => P((R * v) / 100, i));
       g += `<polygon points="${pts.map(p => p.join(",")).join(" ")}" fill="${s.color}" fill-opacity=".16" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round"/>`;
       pts.forEach((p, i) => { g += `<circle cx="${p[0]}" cy="${p[1]}" r="4.2" fill="${s.color}" stroke="var(--bg)" stroke-width="1.5" data-tip="${esc(`${s.name}\n${ax[i]}: ${ord(s.values[i])} pct`)}"/>`; });
     });
-    host.innerHTML = head(spec) + `<svg viewBox="0 0 ${W} ${H}" class="ov-svg fc-svg fc-round" role="img" aria-label="Radar comparison">${g}</svg>` + (spec.series.length > 1 ? seriesLegend(spec.series) : "");
+    host.innerHTML = head(spec) + `<svg viewBox="0 0 ${W} ${H}" class="ov-svg fc-svg fc-round${narrow ? " fc-radar-narrow" : ""}" role="img" aria-label="Radar comparison">${g}</svg>` + (spec.series.length > 1 ? seriesLegend(spec.series) : "");
   }
 
   function groupedChart(host, spec) {

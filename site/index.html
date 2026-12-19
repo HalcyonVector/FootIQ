@@ -10,7 +10,7 @@
   <link rel="alternate icon" href="/static/favicon.ico" sizes="16x16 32x32 48x48" />
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png" />
   <link rel="manifest" href="/static/manifest.webmanifest" />
-  <meta name="theme-color" content="#070b14" />
+  <meta name="theme-color" content="#17352c" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="FootIQ" />
   <meta property="og:title" content="FootIQ: football stats from match events" />
@@ -18,315 +18,170 @@
   <meta property="og:image" content="https://footiq-app.vercel.app/static/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/css/style.css" />
-  <style>
-    /* Add subtle active state for nav links */
-    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 600; transition: color 0.2s; }
-    .nav-links a:hover { color: var(--text); }
-    .nav-links a.active { color: var(--c0); }
-  </style>
+  <link rel="stylesheet" href="/static/css/home.css" />
+  <script src="/static/js/tabs.js"></script>
   <script src="/static/js/retry-fetch.js"></script>
+  <!-- a tab's page is fetched as the pointer reaches it, so the click only has to show it -->
+  <script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".nav-links a, .nav-page-item, .nav-logo, .btn-main"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 
-  <canvas id="particle-canvas"></canvas>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
-  <div class="bg-orb orb-3"></div>
-  <div class="bg-orb orb-4"></div>
-  <div class="grid-overlay"></div>
+  <a class="skip-link" href="#main">Skip to Content</a>
 
   <!-- ══ NAVBAR ══ -->
   
+  <nav class="navbar" aria-label="Main">
+    <a class="nav-logo logo-text" href="/" aria-label="FootIQ home" translate="no">Foot<b>IQ</b></a>
+    <div class="nav-links">
+      <a href="/player" id="nav-player">Player Stats</a>
+      <a href="/compare" id="nav-compare">Compare</a>
+      <a href="/league" id="nav-league">Teams</a>
+      <a href="/scout" id="nav-scout">Scout</a>
+      <a href="/explore" id="nav-explore">Explore</a>
+    </div>
+    <div class="nav-page-select" id="nav-page-select">
+      <button class="nav-page-select-btn" id="nav-page-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="nav-page-menu">
+        <span id="nav-page-current">Menu</span>
+        <span class="dd-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div class="nav-page-menu" id="nav-page-menu">
+        <a href="/player" class="nav-page-item" data-label="Player Stats">Player Stats</a>
+        <a href="/compare" class="nav-page-item" data-label="Compare">Compare</a>
+        <a href="/league" class="nav-page-item" data-label="Teams">Teams</a>
+        <a href="/scout" class="nav-page-item" data-label="Scout">Scout</a>
+        <a href="/explore" class="nav-page-item" data-label="Explore">Explore</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch to light mode">
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <span class="nav-fresh" id="nav-fresh"></span>
+      <span class="nav-credit">Built by <a href="https://github.com/HalcyonVector" target="_blank" rel="noopener" title="GitHub @HalcyonVector"><strong>Sagnik</strong></a></span>
+    </div>
+  </nav>
+  
 
-  <main class="container">
+  <main class="container" id="main" tabindex="-1">
     
 
-<div class="hub-mobile-topbar">
-  <span class="logo-text hub-mobile-logo">FootIQ</span>
-  <button id="theme-toggle" class="hub-theme-toggle">🌙</button>
-</div>
+<!-- One shot: the page scrolls, the stage stays, the camera moves and the season's goals rearrange themselves
+     (static/js/landing.js, drawn by landing-gl.js). Without WebGL the captions are ordinary sections. -->
+<div class="land flow" id="land">
+  <div class="land-stage" id="land-stage">
+    <canvas id="land-canvas" tabindex="0" role="application"
+            aria-label="Every goal of the 2025-26 season, each ball lying where it was struck. Arrow keys move from goal to goal, Enter opens the scorer."></canvas>
+    <div class="land-labels" id="land-labels" aria-hidden="true"></div>
 
-<div class="glow-container">
-  <div class="super-glow"></div>
-  <div class="super-glow glow-2"></div>
-</div>
-
-<section class="hero hub-hero">
-  <div class="hero-split">
-
-    <div class="hero-left">
-      <div class="hero-eyebrow">
-        <span class="eyebrow-dot"></span>
-        <span>Event-Level Football Analytics</span>
-        <span class="eyebrow-dot"></span>
-      </div>
-
-      <h1 class="hero-title hub-title">
-        Stats for 14,503 players
-      </h1>
-      <p class="hero-desc" style="margin-bottom:24px">
-        Pick a module to start analyzing data across 15 leagues and competitions.
+    <section class="shot shot-open">
+      <h1 class="land-title"><span>Stats for</span> <span>14,503 players</span></h1>
+      <p>Worked out from every pass, duel and shot in 14,225 matches.</p>
+      <p class="land-actions">
+        <a class="btn-main" href="/player">Look Up a Player</a>
+        <a class="btn-text" href="/compare">Compare Players</a>
       </p>
+    </section>
 
-      <div class="hub-grid">
-        <a href="/player" class="hub-card">
-          <div class="card-glow-bg"></div>
-          <div>
-            <h2 class="hub-card-title">Player Stats</h2>
-            <p class="hub-card-desc">Search any player and browse 12 event-derived metric categories, like progressive passes, aerial duels, half-spaces, and Combination Play, all built from real match data.</p>
-          </div>
-        </a>
+    <section class="shot">
+      <h2>Player Stats</h2>
+      <p>131 stats, each ranking a player against others in the same position.</p>
+      <p class="shot-read" data-say="player"></p>
+      <a class="btn-main" href="/player">Open Player Stats</a>
+    </section>
 
-        <a href="/compare" class="hub-card">
-          <div class="card-glow-bg" style="background:radial-gradient(circle at 80% 50%, rgba(168,85,247,.15) 0%, transparent 60%)"></div>
-          <div>
-            <h2 class="hub-card-title">Compare</h2>
-            <p class="hub-card-desc">Put 2-4 players side by side, any league, any season, with a headline radar and a full per-category stat breakdown.</p>
-          </div>
-        </a>
+    <section class="shot">
+      <h2>Compare</h2>
+      <p>Two to four players side by side, from any league and any season.</p>
+      <p class="shot-read" data-say="compare"></p>
+      <dl class="shot-duel" data-say="duel"></dl>
+      <a class="btn-main" href="/compare">Open Compare</a>
+    </section>
 
-        <a href="/league" class="hub-card">
-          <div class="card-glow-bg" style="background:radial-gradient(circle at 80% 50%, rgba(34,197,94,.14) 0%, transparent 60%)"></div>
-          <div>
-            <h2 class="hub-card-title">Teams</h2>
-            <p class="hub-card-desc">League standings with form and expected goals, how each team plays, plus team pages with results and a sortable squad.</p>
-          </div>
-        </a>
+    <section class="shot">
+      <h2>Teams</h2>
+      <p>League tables with form and expected goals, how each team plays, and every squad.</p>
+      <p class="shot-read" data-say="team"></p>
+      <a class="btn-main" href="/league">Open Teams</a>
+    </section>
 
-        <a href="/scout" class="hub-card">
-          <div class="card-glow-bg card-glow-bg-scout"></div>
-          <div>
-            <h2 class="hub-card-title">Scout</h2>
-            <p class="hub-card-desc">Find statistically similar players to any target, pooled across all leagues and seasons (or narrowed to the top 5), built on the same event data as Player Stats.</p>
-          </div>
-        </a>
+    <section class="shot">
+      <h2>Scout</h2>
+      <p>Name a player and get the ones whose numbers look most like theirs.</p>
+      <p class="shot-read" data-say="scout"></p>
+      <a class="btn-main" href="/scout">Open Scout</a>
+    </section>
 
-        <a href="/explore" class="hub-card">
-          <div class="card-glow-bg card-glow-bg-explore"></div>
-          <div>
-            <h2 class="hub-card-title">Explore</h2>
-            <p class="hub-card-desc">Don't have a name in mind yet? Rank every player by a single stat, filtered by league, season, position and age, to browse instead of search.</p>
-          </div>
-        </a>
-      </div>
+    <section class="shot">
+      <h2>Explore</h2>
+      <p>Rank every player by one stat, then filter by league, season and position.</p>
+      <p class="shot-read" data-say="rank"></p>
+      <a class="btn-main" href="/explore">Open Explore</a>
+    </section>
+
+    <div class="land-bar" id="land-bar">
+      <label>
+        <span class="sr-only">Competition</span>
+        <select id="land-league" name="league">
+          
+          <option value="Premier League">Premier League</option>
+          
+          <option value="La Liga">La Liga</option>
+          
+          <option value="Serie A">Serie A</option>
+          
+          <option value="Bundesliga">Bundesliga</option>
+          
+          <option value="Ligue 1">Ligue 1</option>
+          
+          <option value="Championship">Championship (England)</option>
+          
+          <option value="Eredivisie">Eredivisie</option>
+          
+          <option value="Primeira Liga">Primeira Liga</option>
+          
+          <option value="Belgian Pro League">Belgian Pro League</option>
+          
+          <option value="Süper Lig">Süper Lig</option>
+          
+          <option value="Scottish Premiership">Scottish Premiership</option>
+          
+          <option value="Champions League">Champions League</option>
+          
+          <option value="Europa League">Europa League</option>
+          
+        </select>
+      </label>
+      <span class="bar-count"><b id="land-count">0</b> goals by <b id="land-clock">1&prime;</b></span>
+      <button class="icon-btn" id="land-play" type="button" aria-label="Replay the season" disabled>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l11-7Z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+      </button>
+      <input class="bar-range" id="land-range" type="range" min="0" max="95" step="0.1" value="0" aria-label="Match minute" disabled />
     </div>
-
-    <!-- Decorative floating visual: rotates between a few real showcase
-         snapshots (see the showcase array in the script below) so the hub
-         doesn't always show the same "Combination Play: 226 links" content. ── -->
-    <div class="hero-visual" id="hub-showcase">
-      <div class="float-item radar-float">
-        <div class="radar-rings">
-          <div class="radar-ring-1"></div>
-          <div class="radar-ring-2"></div>
-          <svg width="190" height="190" class="radar-poly">
-            <polygon id="hub-radar-poly" points="95,95 95,95 95,95 95,95 95,95 95,95" fill="rgba(236,72,153,.28)" stroke="#ec4899" stroke-width="1.5" stroke-linejoin="round" style="transition:all .6s ease"/>
-          </svg>
-          <svg viewBox="-34 -34 258 258" class="radar-axes" id="hub-radar-axes"></svg>
-        </div>
-        <div class="radar-badge" id="hub-sc-badge"></div>
-        <div class="radar-label" id="hub-sc-label"></div>
-      </div>
-
-      <div class="float-item match-float">
-        <div class="match-pill-value">
-          <div class="match-pill-eyebrow" id="hub-sc-pill-eyebrow"></div>
-          <div class="match-pill-num" id="hub-sc-pill-num"></div>
-        </div>
-      </div>
-
-      <div class="float-item live-float">
-        <span id="hub-updated"></span>
-      </div>
-
-      <div class="float-item mini-stat-float">
-        <div class="mini-stat-num" id="hub-metrics"></div>
-        <div class="mini-stat-label">Metrics Tracked</div>
-      </div>
-
-      <div class="float-item bars-float">
-        <div class="bars-eyebrow">
-          <span class="pulse-dot"></span>
-          Percentile Rankings <span id="hub-bars-who" style="opacity:.7;text-transform:none;letter-spacing:0"></span>
-        </div>
-        <div class="bar-row" data-bar="0">
-          <div class="bar-row-label"><span class="bar-row-name"></span><span class="bar-row-pct"></span></div>
-          <div class="bar-row-track"><div class="bar-row-fill"></div></div>
-        </div>
-        <div class="bar-row" data-bar="1">
-          <div class="bar-row-label"><span class="bar-row-name"></span><span class="bar-row-pct"></span></div>
-          <div class="bar-row-track"><div class="bar-row-fill"></div></div>
-        </div>
-        <div class="bar-row" data-bar="2">
-          <div class="bar-row-label"><span class="bar-row-name"></span><span class="bar-row-pct"></span></div>
-          <div class="bar-row-track"><div class="bar-row-fill"></div></div>
-        </div>
-        <div class="bar-row bar-row-last" data-bar="3">
-          <div class="bar-row-label"><span class="bar-row-name"></span><span class="bar-row-pct"></span></div>
-          <div class="bar-row-track"><div class="bar-row-fill"></div></div>
-        </div>
-      </div>
-    </div>
-
+    <p class="land-status" id="land-status" role="status"></p>
+    <div class="land-tip" id="land-tip" hidden></div>
   </div>
-</section>
-
-<style>
-/* Hub-specific: full-height flex column, no scroll */
-html, body { height: 100%; overflow: hidden !important; }
-body { display: flex; flex-direction: column; }
-.container { flex: 1; padding: 0 !important; margin: 0 !important; max-width: 100% !important; display: flex; flex-direction: column; justify-content: center; }
-footer { position: static !important; flex-shrink: 0; background: var(--hub-card-bg) !important; backdrop-filter: blur(20px) !important; border-top: 1px solid var(--float-border) !important; padding: 14px 0 !important; }
-footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important; }
-
-.hub-hero { padding: 0 40px; max-width: 1200px; margin: 0 auto; width: 100%; }
-.hub-grid { display: flex; flex-direction: column; gap: 10px; max-width: 480px; }
-.hub-card {
-  position: relative; text-decoration: none; padding: 14px 16px; text-align: left;
-  border-radius: 12px; background: var(--hub-card-bg); backdrop-filter: blur(20px);
-  border: 1px solid var(--float-border); overflow: hidden;
-  transition: all .4s cubic-bezier(.4,0,.2,1);
-}
-.hub-card:hover { transform: translateX(10px); border-color: var(--c0); box-shadow: 0 20px 40px rgba(0,0,0,.2), 0 0 30px rgba(59,130,246,.1); }
-#hub-showcase { opacity: 0; transition: opacity .5s ease; }
-#hub-showcase.ready { opacity: 1; }
-.hub-card-disabled { cursor: default; opacity: .55; }
-.hub-card-disabled:hover { transform: none; box-shadow: none; border-color: var(--float-border); }
-.hub-card-title { font-size: 15px; font-weight: 800; color: var(--text); margin: 0 0 3px; letter-spacing: -.5px; display: flex; align-items: center; gap: 10px; }
-.hub-card-desc { color: var(--muted); font-size: 11.5px; margin: 0; line-height: 1.4; }
-.hub-card-badge { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #f43f5e; background: rgba(244,63,94,.12); border: 1px solid rgba(244,63,94,.3); border-radius: 20px; padding: 3px 9px; }
-.card-glow-bg { position: absolute; inset: 0; background: radial-gradient(circle at 80% 50%, rgba(59,130,246,.15) 0%, transparent 60%); z-index: -1; border-radius: inherit; }
-.card-glow-bg-scout { background: radial-gradient(circle at 80% 50%, rgba(244,63,94,.12) 0%, transparent 60%); }
-.card-glow-bg-explore { background: radial-gradient(circle at 80% 50%, rgba(16,185,129,.12) 0%, transparent 60%); }
-
-.glow-container { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; overflow: hidden; z-index: 0; pointer-events: none; }
-.super-glow { position: absolute; top: -20%; left: -10%; width: 60vw; height: 60vw; background: radial-gradient(circle, rgba(59,130,246,.15) 0%, transparent 70%); filter: blur(80px); }
-.glow-2 { top: 40%; left: 60%; background: radial-gradient(circle, rgba(244,63,94,.1) 0%, transparent 70%); }
-
-.hub-theme-toggle{
-  position: fixed; top: 22px; right: 32px; z-index: 20;
-  background: transparent; border: 1px solid var(--border); color: var(--text);
-  font-size: 16px; padding: 6px; border-radius: 50%; cursor: pointer;
-  width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;
-  transition: background .2s;
-}
-
-.hub-mobile-topbar{ display: contents; }
-.hub-mobile-logo{ display: none; }
-
-.hub-title { font-size: 48px; letter-spacing: -2px; text-wrap: balance; }
-
-@media (max-width: 960px) {
-  html, body { overflow: auto !important; }
-  .container { justify-content: flex-start !important; }
-  .hero-visual { display: none; }
-  .hub-title { font-size: 38px; letter-spacing: -1.5px; }
-
-  /* On mobile the page is taller than one screen, so the theme toggle can't
-     float alone with nothing around it — give it a proper top bar with the
-     logo, like every other page's navbar has. */
-  .hub-mobile-topbar{
-    display: flex; align-items: center; justify-content: space-between;
-    position: fixed; top: 0; left: 0; right: 0; z-index: 25;
-    padding: 14px 20px; background: rgba(5,8,17,.55); backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-  }
-  [data-theme="light"] .hub-mobile-topbar{ background: rgba(255,255,255,.75); }
-  .hub-mobile-logo{
-    display: block; font-size: 18px; font-weight: 900; letter-spacing: -.5px;
-  }
-  .hub-theme-toggle{ position: static; top: auto; right: auto; }
-  /* Desktop's justify-content:center on .container naturally leaves room
-     below the cards before the footer; switching to flex-start above so
-     the page can scroll removes that free spacing, and nothing was added
-     back -- the last card (Explore) ends up sitting flush against the
-     footer's own 14px padding with no real gap. */
-  .hub-hero{ padding-top: 78px; padding-bottom: 32px; }
-}
-@media (max-width: 480px) {
-  .hub-title { font-size: 30px; letter-spacing: -1px; }
-}
-</style>
-<script>
-  // Everything in the right-hand visual comes from the dataset (/api/hub and
-  // /api/hub-player); if those calls fail the visual simply stays hidden.
-  const hubShowcase = document.getElementById("hub-showcase");
-  const hubFmt = n => Number(n).toLocaleString("en-GB");
-  const hubOrd = n => { const t = n % 100, u = n % 10; return n + (t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"); };
-
-  function paintHubPlayer(p) {
-    const poly = document.getElementById("hub-radar-poly");
-    const n = p.axes.length;
-    poly.setAttribute("points", p.axes.map((a, i) => {
-      const r = 6 + 65 * Math.max(a.value, 0) / 100, ang = 2 * Math.PI * i / n;
-      return `${(95 + r * Math.sin(ang)).toFixed(1)},${(95 - r * Math.cos(ang)).toFixed(1)}`;
-    }).join(" "));
-    // one spoke and one name per measure; the second ring is the 100th percentile
-    document.getElementById("hub-radar-axes").innerHTML = p.axes.map((a, i) => {
-      const ang = 2 * Math.PI * i / n, s = Math.sin(ang), c = Math.cos(ang);
-      const x = (95 + 101 * s).toFixed(1), y = 95 - 101 * c, words = a.label.split(" ");
-      return `<line x1="95" y1="95" x2="${(95 + 71 * s).toFixed(1)}" y2="${(95 - 71 * c).toFixed(1)}"/>` +
-        `<text x="${x}" y="${(y + (words.length > 1 ? -2 : 4)).toFixed(1)}">` +
-        words.map((w, k) => `<tspan x="${x}" dy="${k ? 10 : 0}">${w}</tspan>`).join("") + "</text>";
-    }).join("");
-    const best = p.axes.reduce((m, a) => (a.value > m.value ? a : m), p.axes[0]);
-    document.getElementById("hub-sc-badge").textContent = `${best.label}: ${hubOrd(best.value)} pct`;
-    document.getElementById("hub-sc-label").textContent = p.name;
-    document.getElementById("hub-sc-pill-eyebrow").textContent = `Goals · ${p.season}`;
-    document.getElementById("hub-sc-pill-num").innerHTML = `${p.goals} <span>goals</span>`;
-    document.getElementById("hub-bars-who").textContent = `· ${p.team}`;
-    const top = [...p.axes].sort((a, b) => b.value - a.value).slice(0, 4);
-    document.querySelectorAll("#hub-showcase .bar-row").forEach((row, i) => {
-      row.querySelector(".bar-row-name").textContent = top[i].label;
-      row.querySelector(".bar-row-pct").textContent = hubOrd(top[i].value);
-      row.querySelector(".bar-row-fill").style.width = `${top[i].value}%`;
-    });
-  }
-
-  async function startHubShowcase() {
-    if (!hubShowcase) return;
-    try {
-      const facts = await (await fetch("/api/hub")).json();
-      if (facts.error || !facts.featured || !facts.featured.length) return;
-      document.getElementById("hub-updated").textContent = `Data updated ${facts.updated} · ${hubFmt(facts.matches)} matches`;
-      document.getElementById("hub-metrics").textContent = facts.metrics;
-      const cache = {};
-      const load = async i => (cache[i] ||= await (await fetch(`/api/hub-player?i=${i}`)).json());
-      let idx = Math.floor(Math.random() * facts.featured.length);
-      paintHubPlayer(await load(idx));
-      hubShowcase.classList.add("ready");
-      setInterval(async () => {
-        idx = (idx + 1) % facts.featured.length;
-        let p;
-        try { p = await load(idx); } catch { return; }   // offline for a moment: keep showing the current player
-        if (p.error) return;
-        hubShowcase.style.opacity = "0";
-        setTimeout(() => { paintHubPlayer(p); hubShowcase.style.opacity = ""; }, 400);
-      }, 7000);
-    } catch (e) { /* leave the visual hidden */ }
-  }
-  startHubShowcase();
-
-</script>
+</div>
 
   </main>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <footer>
     <div class="footer-inner">
-      <div class="footer-brand">
-        <span class="logo-text" style="font-size:16px">FootIQ</span>
-      </div>
+      <a class="logo-text" href="/" translate="no">Foot<b>IQ</b></a>
       <div class="footer-credits">
-        Built by <strong>Sagnik</strong> &middot; <a href="https://github.com/HalcyonVector" target="_blank" rel="noopener" class="credit-name">@HalcyonVector</a>
-        &nbsp;·&nbsp; Data via <a href="https://www.whoscored.com/" target="_blank" rel="noopener" class="footer-src"><strong>WhoScored</strong></a> / <a href="https://www.statsperform.com/products/opta-data/" target="_blank" rel="noopener" class="footer-src"><strong>Opta</strong></a>, not affiliated
-        &nbsp;·&nbsp; Photos via <a href="https://www.wikipedia.org/" target="_blank" rel="noopener" class="footer-src"><strong>Wikipedia</strong></a>
-        &nbsp;·&nbsp; <a href="/coverage" class="credit-name">Data coverage</a>
-        &nbsp;·&nbsp; <a href="https://github.com/HalcyonVector/FootIQ" target="_blank" rel="noopener" class="credit-name">Source</a>
-        &nbsp;·&nbsp; <a href="https://github.com/HalcyonVector/FootIQ/blob/main/LICENSE" target="_blank" rel="noopener" class="credit-name">MIT License</a>
+        <span>Built by <strong>Sagnik</strong> (<a href="https://github.com/HalcyonVector" target="_blank" rel="noopener">@HalcyonVector</a>)</span>
+        <span>Data from <a href="https://www.whoscored.com/" target="_blank" rel="noopener">WhoScored</a> and <a href="https://www.statsperform.com/products/opta-data/" target="_blank" rel="noopener">Opta</a>, not affiliated. Photos from <a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a></span>
+        <div class="footer-links">
+        <a href="/coverage">Data coverage</a>
+        <a href="https://github.com/HalcyonVector/FootIQ" target="_blank" rel="noopener">Source</a>
+        <a href="https://github.com/HalcyonVector/FootIQ/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        </div>
       </div>
     </div>
   </footer>
@@ -337,8 +192,9 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
     const themeBtn = document.getElementById('theme-toggle');
     const setTheme = theme => {
       document.body.setAttribute('data-theme', theme);
+      document.documentElement.style.colorScheme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f1f5f2' : '#17352c';
       if (themeBtn) {
-        themeBtn.textContent = theme === 'light' ? '☀️' : '🌙';
         themeBtn.setAttribute('aria-label', theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
       }
     };
@@ -347,6 +203,7 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
       const next = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       setTheme(next);
       localStorage.setItem('theme', next);
+      window.dispatchEvent(new Event('themechange'));      // drawn canvases repaint in the new colours
     });
 
     // ── Navbar scroll effect ──
@@ -372,34 +229,13 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
 
       navPageBtn.addEventListener('click', e => {
         e.stopPropagation();
-        navPageSelect.classList.toggle('open');
+        navPageBtn.setAttribute('aria-expanded', String(navPageSelect.classList.toggle('open')));
       });
-      document.addEventListener('click', () => navPageSelect.classList.remove('open'));
+      const closeNav = () => { navPageSelect.classList.remove('open'); navPageBtn.setAttribute('aria-expanded', 'false'); };
+      document.addEventListener('click', closeNav);
+      navPageSelect.addEventListener('keydown', e => { if (e.key === 'Escape') { closeNav(); navPageBtn.focus(); } });
       navPageMenu.addEventListener('click', e => e.stopPropagation());
     }
-
-    // ── Background dots ── drawn once, and again when the window changes size; nothing in the background moves.
-    (function() {
-      const canvas = document.getElementById('particle-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const COLORS = ['rgba(255,255,255,', 'rgba(244,114,182,', 'rgba(236,72,153,', 'rgba(255,255,255,'];
-      const dots = Array.from({ length: 45 }, () => ({
-        x: Math.random(), y: Math.random(), r: Math.random() * 1.5 + 0.3,
-        col: COLORS[Math.floor(Math.random() * COLORS.length)] + (Math.random() * 0.4 + 0.1) + ')',
-      }));
-      function draw() {
-        const W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
-        dots.forEach(d => {
-          ctx.beginPath();
-          ctx.arc(d.x * W, d.y * H, d.r, 0, Math.PI * 2);
-          ctx.fillStyle = d.col;
-          ctx.fill();
-        });
-      }
-      window.addEventListener('resize', draw, { passive: true });
-      draw();
-    })();
 
     // ── Data freshness ──
     // "Data updated 2 days ago" next to the credit, from the same home-page facts (answered in the
@@ -419,6 +255,6 @@ footer .footer-inner { max-width: 1200px !important; padding: 0 40px !important;
   </script>
   <script src="/static/js/custom-select.js"></script>
   <script src="/static/js/ui-state.js"></script>
-  
+  <script src="/static/js/landing-gl.js"></script><script src="/static/js/landing.js"></script>
 </body>
 </html>

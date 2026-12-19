@@ -66,7 +66,7 @@ def build_search_index(df) -> dict:
 
 
 def build_data() -> None:
-    from core.advanced import extras, lookup, store
+    from core.advanced import extras, home_visuals, lookup, store
     import app as flask_app
     df = store.get_advanced_df()
     lookup.build_search_index()
@@ -78,6 +78,31 @@ def build_data() -> None:
     dump("hub", {"facts": facts, "players": [extras.hub_player(i) for i in range(len(facts["featured"]))]})
     dump("coverage", {"rows": extras.coverage(), "excluded": flask_app.EXCLUDED_COMPETITIONS})
     dump("leagues", flask_app.LEAGUES)
+    (data / "goals").mkdir(exist_ok=True)
+    for lg in flask_app.LEAGUES:
+        if lg["country"] != "International":            # the landing pitch: every goal of the featured season
+            dump(f"goals/{home_visuals.slug(lg['id'])}", home_visuals.season_goals(lg["id"], facts["season"], df))
+    dump("example-chances", home_visuals.example_chances())
+    dump("openings", openings(flask_app, home_visuals.season_goals("Premier League", facts["season"], df)))
+
+
+def openings(flask_app, goals: dict) -> list:
+    """What Explore and Scout ask for when they open (static/js/explore.js, scout.js), with the answers."""
+    asks = [("/api/explore", {"metric": "shoot_goals_count_p90", "league": "all", "season": flask_app._season_pickers()["default_season"],
+                              "position_group": "all", "min_minutes": None}),
+            ("/api/scout-similar", {"player_id": goals["profile"]["id"], "league": goals["league"], "season": goals["season"],
+                                    "max_age": None, "league_pool": "all", "season_pool": "recent"})]
+    flask_app._WARM.set()      # build_data() has loaded the data already; without this the app answers "still loading"
+    client = flask_app.app.test_client()
+
+    def answer(path: str, body: dict) -> dict:
+        res = client.post(path, json=body)
+        reply = res.get_json()
+        if res.status_code != 200 or not (reply.get("results") or reply.get("matches")):
+            raise RuntimeError(f"{path} gave no usable answer for the static site: {res.status_code} {str(reply)[:200]}")
+        return reply
+
+    return [{"path": path, "body": json.dumps(body), "reply": answer(path, body)} for path, body in asks]
 
 
 def write_config() -> None:

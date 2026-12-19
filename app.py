@@ -423,7 +423,10 @@ def _season_pickers() -> dict:
 @app.route("/")
 def index():
     from core.advanced import extras
-    return render_template("hub.html", home=extras.page_info())
+    from core.advanced.home_visuals import slug
+    # the landing pitch shows club competitions; national tournaments have no goals in the season it draws
+    leagues = [{**lg, "slug": slug(lg["id"])} for lg in LEAGUES if lg["country"] != "International"]
+    return render_template("hub.html", home=extras.page_info(), goal_leagues=leagues)
 
 
 @app.route("/player")
@@ -604,6 +607,31 @@ def api_hub_player():
         if not (0 <= i < len(extras.hub_facts()["featured"])):
             return jsonify({"error": "no such player"}), 404
         return jsonify(extras.hub_player(i))
+    except Exception as e:
+        return _fail(e)
+
+
+@app.route("/api/season-goals")
+@cached_json
+def api_season_goals():
+    """Every goal of one competition in the newest full season: the landing page's pitch."""
+    league = request.args.get("league", "Premier League")
+    if league not in _LEAGUE_IDS:
+        return jsonify({"error": "unknown league"}), 400
+    try:
+        from core.advanced import extras, home_visuals
+        return jsonify(home_visuals.season_goals(league, extras.hub_facts()["season"]))
+    except Exception as e:
+        return _fail(e)
+
+
+@app.route("/api/example-chances")
+@cached_json
+def api_example_chances():
+    """The chances one example player created: the pitch on the player search page."""
+    try:
+        from core.advanced import home_visuals
+        return jsonify(home_visuals.example_chances())
     except Exception as e:
         return _fail(e)
 
