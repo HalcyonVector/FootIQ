@@ -801,8 +801,7 @@ const FootIQCharts = (() => {
       notes;
 
     // Find-a-player: matching dots light up (and are named), everyone else fades.
-    const svg = host.querySelector("svg"),
-      hits = host.querySelector(".fc-xy-hits"),
+    const hits = host.querySelector(".fc-xy-hits"),
       count = host.querySelector(".fc-xy-count");
     const dots = [...host.querySelectorAll(".fc-xy-dot")];
     const apply = () => {

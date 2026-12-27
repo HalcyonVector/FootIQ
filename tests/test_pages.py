@@ -53,7 +53,7 @@ def test_colours_made_from_other_colours_are_set_again_for_the_light_theme():
     css = (Path(__file__).parent.parent / "static/css/style.css").read_text(encoding="utf-8")
     dark, light = (
         dict(re.findall(r"(--[\w-]+):([^;]+);", re.search(p, css, re.S).group(1)))
-        for p in (r":root\{(.*?)\n\}", r'\[data-theme="light"\] \{(.*?)\n\}')
+        for p in (r":root ?\{(.*?)\n\}", r'\[data-theme="light"\] \{(.*?)\n\}')
     )
     stale = [
         n for n, v in dark.items() if n not in light and any(u in light for u in re.findall(r"var\((--[\w-]+)\)", v))

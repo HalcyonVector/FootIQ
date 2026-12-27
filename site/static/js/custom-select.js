@@ -17,10 +17,13 @@
 function _buildCustomSelect(selectEl) {
   selectEl.dataset.csUpgraded = "1";
   selectEl.classList.add("cs-native");
-  selectEl.tabIndex = -1;                        // the button below takes the focus, so Tab stops here once
+  selectEl.tabIndex = -1; // the button below takes the focus, so Tab stops here once
   selectEl.setAttribute("aria-hidden", "true");
-  const fieldLabel = (selectEl.closest(".filter-group")?.querySelector("label")?.textContent
-    || selectEl.getAttribute("aria-label") || "").trim();
+  const fieldLabel = (
+    selectEl.closest(".filter-group")?.querySelector("label")?.textContent ||
+    selectEl.getAttribute("aria-label") ||
+    ""
+  ).trim();
 
   const wrap = document.createElement("div");
   wrap.className = "custom-select";
@@ -47,8 +50,10 @@ function _buildCustomSelect(selectEl) {
   function render() {
     const selOpt = selectEl.options[selectEl.selectedIndex];
     labelSpan.textContent = selOpt ? selOpt.text : "";
-    const full = labelSpan.textContent, at = full.indexOf(" (");
-    if (at > 0) {                                // a note in brackets can be hidden where the button is narrow
+    const full = labelSpan.textContent,
+      at = full.indexOf(" (");
+    if (at > 0) {
+      // a note in brackets can be hidden where the button is narrow
       const note = document.createElement("span");
       note.className = "cs-note";
       note.textContent = full.slice(at);
@@ -60,7 +65,10 @@ function _buildCustomSelect(selectEl) {
     let lastGroup = null;
     [...selectEl.options].forEach((opt, i) => {
       // a native <optgroup> becomes a small heading above its first option (headings are not items)
-      const group = opt.parentElement && opt.parentElement.tagName === "OPTGROUP" ? opt.parentElement.label : null;
+      const group =
+        opt.parentElement && opt.parentElement.tagName === "OPTGROUP"
+          ? opt.parentElement.label
+          : null;
       if (group && group !== lastGroup) {
         const head = document.createElement("div");
         head.className = "custom-select-group";
@@ -82,19 +90,23 @@ function _buildCustomSelect(selectEl) {
     });
   }
 
-  btn.addEventListener("click", e => {
+  btn.addEventListener("click", (e) => {
     e.stopPropagation();
     const willOpen = !wrap.classList.contains("open");
-    document.querySelectorAll(".custom-select.open").forEach(w => w.classList.remove("open"));
-    if (willOpen) { _positionMenu(wrap, btn); wrap.classList.add("open"); _kbSetActive(menu, selectEl.selectedIndex); }
+    document.querySelectorAll(".custom-select.open").forEach((w) => w.classList.remove("open"));
+    if (willOpen) {
+      _positionMenu(wrap, btn);
+      wrap.classList.add("open");
+      _kbSetActive(menu, selectEl.selectedIndex);
+    }
   });
-  menu.addEventListener("click", e => e.stopPropagation());
+  menu.addEventListener("click", (e) => e.stopPropagation());
   selectEl.addEventListener("change", render);
 
   // ── Keyboard nav: the native <select> this replaces already supported
   // arrow keys, Enter, Escape, Home/End for free — a plain clickable div
   // doesn't, so that's rebuilt here rather than just left worse than before.
-  btn.addEventListener("keydown", e => {
+  btn.addEventListener("keydown", (e) => {
     const items = _menuItems(menu);
     if (!items.length) return;
     const isOpen = wrap.classList.contains("open");
@@ -102,16 +114,17 @@ function _buildCustomSelect(selectEl) {
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       if (!isOpen) {
-        document.querySelectorAll(".custom-select.open").forEach(w => w.classList.remove("open"));
+        document.querySelectorAll(".custom-select.open").forEach((w) => w.classList.remove("open"));
         _positionMenu(wrap, btn);
         wrap.classList.add("open");
         _kbSetActive(menu, selectEl.selectedIndex);
         return;
       }
-      const cur = items.findIndex(i => i.classList.contains("kb-active"));
-      const next = e.key === "ArrowDown"
-        ? Math.min((cur === -1 ? selectEl.selectedIndex : cur) + 1, items.length - 1)
-        : Math.max((cur === -1 ? selectEl.selectedIndex : cur) - 1, 0);
+      const cur = items.findIndex((i) => i.classList.contains("kb-active"));
+      const next =
+        e.key === "ArrowDown"
+          ? Math.min((cur === -1 ? selectEl.selectedIndex : cur) + 1, items.length - 1)
+          : Math.max((cur === -1 ? selectEl.selectedIndex : cur) - 1, 0);
       _kbSetActive(menu, next);
     } else if (e.key === "Home" && isOpen) {
       e.preventDefault();
@@ -122,7 +135,7 @@ function _buildCustomSelect(selectEl) {
     } else if (e.key === "Enter" || e.key === " ") {
       if (isOpen) {
         e.preventDefault();
-        const active = items.findIndex(i => i.classList.contains("kb-active"));
+        const active = items.findIndex((i) => i.classList.contains("kb-active"));
         if (active !== -1) items[active].click();
       }
       // else: let the native click-on-Enter/Space open it, handled by the button itself.
@@ -149,7 +162,7 @@ function _positionMenu(wrap, btn) {
   wrap.classList.toggle("drop-up", dropUp);
 }
 
-const _menuItems = menu => [...menu.querySelectorAll(".custom-select-item")];
+const _menuItems = (menu) => [...menu.querySelectorAll(".custom-select-item")];
 
 function _kbSetActive(menu, idx) {
   const items = _menuItems(menu);
@@ -159,20 +172,22 @@ function _kbSetActive(menu, idx) {
 }
 
 function upgradeSelects(root = document) {
-  root.querySelectorAll(
-    "select.filter-select:not([data-cs-upgraded]), select.slot-season-sel:not([data-cs-upgraded])"
-  ).forEach(_buildCustomSelect);
+  root
+    .querySelectorAll(
+      "select.filter-select:not([data-cs-upgraded]), select.slot-season-sel:not([data-cs-upgraded])",
+    )
+    .forEach(_buildCustomSelect);
 
   // Re-sync labels/menus for already-upgraded selects whose OPTIONS may
   // have just changed underneath them (e.g. Explore's metric list).
-  root.querySelectorAll("select.cs-native[data-cs-upgraded]").forEach(sel => {
+  root.querySelectorAll("select.cs-native[data-cs-upgraded]").forEach((sel) => {
     const wrap = sel.closest(".custom-select");
     if (wrap && wrap._csRender) wrap._csRender();
   });
 }
 
 document.addEventListener("click", () => {
-  document.querySelectorAll(".custom-select.open").forEach(w => w.classList.remove("open"));
+  document.querySelectorAll(".custom-select.open").forEach((w) => w.classList.remove("open"));
 });
 
 document.addEventListener("DOMContentLoaded", () => upgradeSelects());
@@ -191,7 +206,7 @@ function _keyList(list, rowSelector, owner) {
   const rows = () => [...list.querySelectorAll(rowSelector)];
   return {
     rows,
-    active: () => rows().findIndex(r => r.classList.contains("kb-active")),
+    active: () => rows().findIndex((r) => r.classList.contains("kb-active")),
     mark(i) {
       rows().forEach((r, k) => {
         r.setAttribute("role", "option");
@@ -200,8 +215,10 @@ function _keyList(list, rowSelector, owner) {
         r.setAttribute("aria-selected", k === i ? "true" : "false");
       });
       const row = rows()[i];
-      if (row) { owner.setAttribute("aria-activedescendant", row.id); row.scrollIntoView({ block: "nearest" }); }
-      else owner.removeAttribute("aria-activedescendant");
+      if (row) {
+        owner.setAttribute("aria-activedescendant", row.id);
+        row.scrollIntoView({ block: "nearest" });
+      } else owner.removeAttribute("aria-activedescendant");
     },
   };
 }
@@ -215,10 +232,10 @@ function wireSearchKeys(input, list) {
   const isOpen = () => list.classList.contains("active");
   const sync = () => input.setAttribute("aria-expanded", String(isOpen()));
   new MutationObserver(sync).observe(list, { attributes: true, attributeFilter: ["class"] });
-  new MutationObserver(() => keys.mark(-1)).observe(list, { childList: true });   // new results: nothing highlighted yet
+  new MutationObserver(() => keys.mark(-1)).observe(list, { childList: true }); // new results: nothing highlighted yet
   sync();
 
-  input.addEventListener("keydown", e => {
+  input.addEventListener("keydown", (e) => {
     const n = keys.rows().length;
     if ((e.key === "ArrowDown" || e.key === "ArrowUp") && n) {
       e.preventDefault();
@@ -227,7 +244,7 @@ function wireSearchKeys(input, list) {
       keys.mark(e.key === "ArrowDown" ? (cur + 1) % n : (cur <= 0 ? n : cur) - 1);
     } else if (e.key === "Enter" && isOpen() && n) {
       e.preventDefault();
-      keys.rows()[Math.max(keys.active(), 0)].click();      // Enter alone takes the first result
+      keys.rows()[Math.max(keys.active(), 0)].click(); // Enter alone takes the first result
     } else if (e.key === "Escape" && isOpen()) {
       e.preventDefault();
       list.classList.remove("active");
@@ -245,17 +262,32 @@ function wireMenuKeys(wrap, box, menu, label) {
   box.setAttribute("aria-haspopup", "listbox");
   box.setAttribute("aria-label", label);
   const isOpen = () => wrap.classList.contains("open");
-  const chosen = () => Math.max(keys.rows().findIndex(r => r.classList.contains("active")), 0);
-  new MutationObserver(() => box.setAttribute("aria-expanded", String(isOpen())))
-    .observe(wrap, { attributes: true, attributeFilter: ["class"] });
+  const chosen = () =>
+    Math.max(
+      keys.rows().findIndex((r) => r.classList.contains("active")),
+      0,
+    );
+  new MutationObserver(() => box.setAttribute("aria-expanded", String(isOpen()))).observe(wrap, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
   box.setAttribute("aria-expanded", "false");
 
-  box.addEventListener("keydown", e => {
+  box.addEventListener("keydown", (e) => {
     const n = keys.rows().length;
     if (!n) return;
-    const moves = { ArrowDown: c => Math.min(c + 1, n - 1), ArrowUp: c => Math.max(c - 1, 0), Home: () => 0, End: () => n - 1 };
+    const moves = {
+      ArrowDown: (c) => Math.min(c + 1, n - 1),
+      ArrowUp: (c) => Math.max(c - 1, 0),
+      Home: () => 0,
+      End: () => n - 1,
+    };
     if (!isOpen()) {
-      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); wrap.classList.add("open"); keys.mark(chosen()); }
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        wrap.classList.add("open");
+        keys.mark(chosen());
+      }
     } else if (moves[e.key]) {
       e.preventDefault();
       keys.mark(moves[e.key](keys.active() === -1 ? chosen() : keys.active()));

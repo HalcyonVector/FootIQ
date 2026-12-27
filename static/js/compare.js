@@ -245,7 +245,7 @@ function renderSlots() {
       if (!item) return;
       const p = JSON.parse(item.dataset.player);
       slots[idx].player = p;
-      slots[idx].league = slots[idx].league; // league/season already match the search scope
+      // the slot's league and season already match the search scope
       renderSlots();
       updateGoButton();
     });

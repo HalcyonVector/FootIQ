@@ -52,10 +52,13 @@
   function fold(s, translate) {
     let out = "";
     for (const c of s || "") out += translate[c] ?? c;
-    return out
-      .normalize("NFD")
-      .replace(/[^\x00-\x7f]/g, "")
-      .toLowerCase();
+    return (
+      out
+        .normalize("NFD")
+        // eslint-disable-next-line no-control-regex -- \x00-\x7f is the plain ASCII range
+        .replace(/[^\x00-\x7f]/g, "")
+        .toLowerCase()
+    );
   }
 
   function rank(norm, q, i) {

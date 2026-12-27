@@ -10,11 +10,23 @@
      FootIQOverview.draw.{shotMap, heat, ratingColor}   pure SVG builders, reused by Compare
    ───────────────────────────────────────────────────────────────────────────── */
 const FootIQOverview = (() => {
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const fmt = (v, d = 0) => (v === null || v === undefined) ? "–" : Number(v).toFixed(d);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  const fmt = (v, d = 0) => (v === null || v === undefined ? "–" : Number(v).toFixed(d));
 
-  let state = { data: null, pass: null, isGK: false, shotFilter: "all", heatMode: "touches", passMode: "chances", token: 0 };
+  let state = {
+    data: null,
+    pass: null,
+    isGK: false,
+    shotFilter: "all",
+    heatMode: "touches",
+    passMode: "chances",
+    token: 0,
+  };
 
   // ── Rating colours (same bands the big stat sites use) ──
   function ratingColor(r) {
@@ -37,7 +49,12 @@ const FootIQOverview = (() => {
     const tiles = [
       tile("Appearances", line.apps, `${line.starts} starts`),
       tile("Minutes", line.minutes.toLocaleString()),
-      tile("Avg rating", fmt(rating, 2), line.motm ? `${line.motm}× man of the match` : "", ratingColor(rating)),
+      tile(
+        "Avg rating",
+        fmt(rating, 2),
+        line.motm ? `${line.motm}× man of the match` : "",
+        ratingColor(rating),
+      ),
     ];
     if (isGK) {
       tiles.push(
@@ -47,18 +64,50 @@ const FootIQOverview = (() => {
       );
     } else {
       tiles.push(
-        tile("Goals", line.goals, line.pens_scored ? `${line.npg} non-pen` : (p90.goals !== undefined ? `${fmt(p90.goals, 2)} / 90` : "")),
-        tile("Assists", line.assists, p90.assists !== undefined ? `${fmt(p90.assists, 2)} / 90` : ""),
-        tile("xG", fmt(line.xg, 1), `${fmt(line.npxg, 1)} non-pen · ${line.goals - line.xg >= 0 ? "+" : ""}${fmt(line.goals - line.xg, 1)} vs goals`),
+        tile(
+          "Goals",
+          line.goals,
+          line.pens_scored
+            ? `${line.npg} non-pen`
+            : p90.goals !== undefined
+              ? `${fmt(p90.goals, 2)} / 90`
+              : "",
+        ),
+        tile(
+          "Assists",
+          line.assists,
+          p90.assists !== undefined ? `${fmt(p90.assists, 2)} / 90` : "",
+        ),
+        tile(
+          "xG",
+          fmt(line.xg, 1),
+          `${fmt(line.npxg, 1)} non-pen · ${line.goals - line.xg >= 0 ? "+" : ""}${fmt(line.goals - line.xg, 1)} vs goals`,
+        ),
         tile("xA", fmt(line.xa, 1), p90.xa !== undefined ? `${fmt(p90.xa, 2)} / 90` : ""),
         tile("Shots", line.shots, `${line.sot} on target`),
-        tile("Key passes", line.key_passes, p90.key_passes !== undefined ? `${fmt(p90.key_passes, 2)} / 90` : ""),
+        tile(
+          "Key passes",
+          line.key_passes,
+          p90.key_passes !== undefined ? `${fmt(p90.key_passes, 2)} / 90` : "",
+        ),
       );
     }
     tiles.push(
-      tile("Pass accuracy", line.pass_pct === null ? "–" : `${fmt(line.pass_pct, 1)}%`, `${line.passes.toLocaleString()} passes`),
-      tile("Tackles won", line.tackles_won, line.tackle_pct === null ? "" : `${fmt(line.tackle_pct, 0)}% success`),
-      tile("Aerials won", line.aerials_won, line.aerial_pct === null ? "" : `${fmt(line.aerial_pct, 0)}% success`),
+      tile(
+        "Pass accuracy",
+        line.pass_pct === null ? "–" : `${fmt(line.pass_pct, 1)}%`,
+        `${line.passes.toLocaleString()} passes`,
+      ),
+      tile(
+        "Tackles won",
+        line.tackles_won,
+        line.tackle_pct === null ? "" : `${fmt(line.tackle_pct, 0)}% success`,
+      ),
+      tile(
+        "Aerials won",
+        line.aerials_won,
+        line.aerial_pct === null ? "" : `${fmt(line.aerial_pct, 0)}% success`,
+      ),
       tile("Cards", `${line.yellow}<span class="ov-tile-sep">/</span>${line.red}`, "yellow / red"),
     );
     $("ov-tiles").innerHTML = tiles.join("");
@@ -68,7 +117,10 @@ const FootIQOverview = (() => {
   function renderInsights(insights) {
     const el = $("ov-insights");
     if (!el) return;
-    if (!insights) { el.innerHTML = ""; return; }
+    if (!insights) {
+      el.innerHTML = "";
+      return;
+    }
     if (!insights.strengths.length && !insights.weaknesses.length) {
       // a short spell: say why there is nothing to list instead of leaving a gap
       el.innerHTML = insights.early
@@ -76,15 +128,26 @@ const FootIQOverview = (() => {
         : "";
       return;
     }
-    const chip = (s, cls) => `<span class="ov-chip ${cls}" title="${esc(s.category)} · ${fmt(s.value, 2)}${esc(s.unit)}">
+    const chip = (
+      s,
+      cls,
+    ) => `<span class="ov-chip ${cls}" title="${esc(s.category)} · ${fmt(s.value, 2)}${esc(s.unit)}">
       ${esc(s.label)}<b>${Math.round(s.percentile)}</b></span>`;
     // A thin sample (the "Limited sample" chip) gets "early" headings and says why
     const early = !!insights.early;
     el.innerHTML = `
-      ${insights.strengths.length ? `<div class="ov-ins-col"><div class="ov-ins-title ov-good">${early ? "Early strengths" : "Strengths"}</div>
-        <div class="ov-chips">${insights.strengths.map(s => chip(s, "ov-chip-good")).join("")}</div></div>` : ""}
-      ${insights.weaknesses.length ? `<div class="ov-ins-col"><div class="ov-ins-title ov-bad">${early ? "Early areas to improve" : "Areas to improve"}</div>
-        <div class="ov-chips">${insights.weaknesses.map(s => chip(s, "ov-chip-bad")).join("")}</div></div>` : ""}
+      ${
+        insights.strengths.length
+          ? `<div class="ov-ins-col"><div class="ov-ins-title ov-good">${early ? "Early strengths" : "Strengths"}</div>
+        <div class="ov-chips">${insights.strengths.map((s) => chip(s, "ov-chip-good")).join("")}</div></div>`
+          : ""
+      }
+      ${
+        insights.weaknesses.length
+          ? `<div class="ov-ins-col"><div class="ov-ins-title ov-bad">${early ? "Early areas to improve" : "Areas to improve"}</div>
+        <div class="ov-chips">${insights.weaknesses.map((s) => chip(s, "ov-chip-bad")).join("")}</div></div>`
+          : ""
+      }
       <div class="ov-ins-note">Number = percentile vs same-position players this season, adjusted for minutes played. Only stats that are mostly the player rather than luck at these minutes are listed.${early && insights.early_note ? " " + esc(insights.early_note) : ""}</div>`;
   }
 
@@ -93,17 +156,32 @@ const FootIQOverview = (() => {
     const el = $("ov-form");
     // On a phone the box is ~270px: a 760-wide canvas would shrink the labels to 4px, so draw half as wide
     const narrow = (el.clientWidth || window.innerWidth) < 480;
-    const W = narrow ? 380 : Math.max(760, Math.round(el.clientWidth / 1.25)), padL = narrow ? 30 : 28, padR = narrow ? 38 : 30, padB = 30, top = narrow ? 20 : 14, plotH = narrow ? 160 : 146;
+    const W = narrow ? 380 : Math.max(760, Math.round(el.clientWidth / 1.25)),
+      padL = narrow ? 30 : 28,
+      padR = narrow ? 38 : 30,
+      padB = 30,
+      top = narrow ? 20 : 14,
+      plotH = narrow ? 160 : 146;
     // Goal and assist marks stack above the bar: a busy game near 10 needs extra room, or its marks are cut off
-    const marks = m => m.rating === null ? 0 : 8 * (Math.min(m.goals, 3) + Math.min(m.assists, 3)) + 4 - plotH * (10 - Math.min(m.rating, 10)) / 5;
-    const padT = Math.max(top, ...form.map(marks)), H = padT + plotH + padB;
+    const marks = (m) =>
+      m.rating === null
+        ? 0
+        : 8 * (Math.min(m.goals, 3) + Math.min(m.assists, 3)) +
+          4 -
+          (plotH * (10 - Math.min(m.rating, 10))) / 5;
+    const padT = Math.max(top, ...form.map(marks)),
+      H = padT + plotH + padB;
     const n = form.length;
-    if (!n) { el.innerHTML = '<div class="ov-empty">No matches.</div>'; return; }
+    if (!n) {
+      el.innerHTML = '<div class="ov-empty">No matches.</div>';
+      return;
+    }
     const slot = (W - padL - padR) / n;
     const bw = Math.min(slot * 0.68, 26);
-    const lo = 5, hi = 10;
-    const yOf = r => padT + plotH * (1 - (Math.min(Math.max(r, lo), hi) - lo) / (hi - lo));
-    const rated = form.filter(m => m.rating !== null);
+    const lo = 5,
+      hi = 10;
+    const yOf = (r) => padT + plotH * (1 - (Math.min(Math.max(r, lo), hi) - lo) / (hi - lo));
+    const rated = form.filter((m) => m.rating !== null);
     const avg = rated.length ? rated.reduce((a, m) => a + m.rating, 0) / rated.length : null;
 
     let g = "";
@@ -115,17 +193,20 @@ const FootIQOverview = (() => {
       const cx = padL + slot * i + slot / 2;
       const where = m.home ? "H" : "A";
       const score = m.gf === null ? "" : `${m.gf}–${m.ga}`;
-      const tip = `${m.date || ""} · ${where} vs ${m.opp || "?"} ${score} ${m.result || ""}\n`
-        + `Rating ${m.rating === null ? "–" : m.rating.toFixed(1)} · ${m.minutes}'${m.started ? "" : " (sub)"}`
-        + `${m.goals ? ` · ${m.goals} goal${m.goals > 1 ? "s" : ""}` : ""}${m.assists ? ` · ${m.assists} assist${m.assists > 1 ? "s" : ""}` : ""}`
-        + `${m.xg ? ` · ${m.xg} xG` : ""}`;
+      const tip =
+        `${m.date || ""} · ${where} vs ${m.opp || "?"} ${score} ${m.result || ""}\n` +
+        `Rating ${m.rating === null ? "–" : m.rating.toFixed(1)} · ${m.minutes}'${m.started ? "" : " (sub)"}` +
+        `${m.goals ? ` · ${m.goals} goal${m.goals > 1 ? "s" : ""}` : ""}${m.assists ? ` · ${m.assists} assist${m.assists > 1 ? "s" : ""}` : ""}` +
+        `${m.xg ? ` · ${m.xg} xG` : ""}`;
       if (m.rating !== null) {
         const y = yOf(m.rating);
         g += `<rect x="${cx - bw / 2}" y="${y}" width="${bw}" height="${padT + plotH - y}" rx="3" fill="${ratingColor(m.rating)}" class="ov-bar"><title>${esc(tip)}</title></rect>`;
         // goals = solid dot, assists = ring, above the bar
         let dotY = y - 7;
-        for (let k = 0; k < Math.min(m.goals, 3); k++, dotY -= 8) g += `<circle cx="${cx}" cy="${dotY}" r="3.2" class="ov-dot-goal"/>`;
-        for (let k = 0; k < Math.min(m.assists, 3); k++, dotY -= 8) g += `<circle cx="${cx}" cy="${dotY}" r="3" class="ov-dot-assist"/>`;
+        for (let k = 0; k < Math.min(m.goals, 3); k++, dotY -= 8)
+          g += `<circle cx="${cx}" cy="${dotY}" r="3.2" class="ov-dot-goal"/>`;
+        for (let k = 0; k < Math.min(m.assists, 3); k++, dotY -= 8)
+          g += `<circle cx="${cx}" cy="${dotY}" r="3" class="ov-dot-assist"/>`;
       } else {
         g += `<rect x="${cx - bw / 2}" y="${padT + plotH - 3}" width="${bw}" height="3" rx="1.5" fill="#7f918a"><title>${esc(tip)}</title></rect>`;
       }
@@ -151,8 +232,8 @@ const FootIQOverview = (() => {
   // opponent goal), y 0-100 with y=0 on the attacker's right-hand touchline,
   // so screen X = (100 - y) puts the attacker's right on the right.
   const HP = { W: 680, H: 580, ux: 6.8, uy: 10.5, top: -20 };
-  const sx = y => (100 - y) * HP.ux;
-  const sy = x => (100 - x) * HP.uy;
+  const sx = (y) => (100 - y) * HP.ux;
+  const sy = (x) => (100 - x) * HP.uy;
 
   function halfPitchSVG(inner) {
     const L = "ov-line";
@@ -167,9 +248,27 @@ const FootIQOverview = (() => {
       ${inner}</svg>`;
   }
 
-  const SHOT_COL = { goal: "#4fb286", saved: "#5f98d9", blocked: "#94a3b8", post: "#d9ae4c", off_target: "#d8635c" };
-  const SHOT_LBL = { goal: "Goal", saved: "Saved", blocked: "Blocked", post: "Hit post", off_target: "Off target" };
-  const SIT_LBL = { open_play: "Open play", penalty: "Penalty", free_kick: "Free kick", corner: "Corner", set_piece: "Set piece" };
+  const SHOT_COL = {
+    goal: "#4fb286",
+    saved: "#5f98d9",
+    blocked: "#94a3b8",
+    post: "#d9ae4c",
+    off_target: "#d8635c",
+  };
+  const SHOT_LBL = {
+    goal: "Goal",
+    saved: "Saved",
+    blocked: "Blocked",
+    post: "Hit post",
+    off_target: "Off target",
+  };
+  const SIT_LBL = {
+    open_play: "Open play",
+    penalty: "Penalty",
+    free_kick: "Free kick",
+    corner: "Corner",
+    set_piece: "Set piece",
+  };
   const BODY_LBL = { foot: "Foot", head: "Header", other: "Other" };
 
   function shotPasses(s, f) {
@@ -183,53 +282,76 @@ const FootIQOverview = (() => {
   function shotMarks(shots, scale = 1) {
     let marks = "";
     // biggest chances last so small circles stay clickable on top
-    [...shots].sort((a, b) => b.xg - a.xg).forEach(s => {
-      const r = (5 + Math.sqrt(s.xg) * 24) * scale;
-      const tip = `${s.minute + 1}' · ${SHOT_LBL[s.outcome]} · ${s.xg.toFixed(2)} xG\n${SIT_LBL[s.situation]} · ${BODY_LBL[s.body]}${s.big_chance ? " · big chance" : ""}`;
-      const col = SHOT_COL[s.outcome];
-      marks += `<circle cx="${sx(s.y).toFixed(1)}" cy="${Math.min(sy(s.x), HP.H - 8).toFixed(1)}" r="${r.toFixed(1)}" fill="${col}"
+    [...shots]
+      .sort((a, b) => b.xg - a.xg)
+      .forEach((s) => {
+        const r = (5 + Math.sqrt(s.xg) * 24) * scale;
+        const tip = `${s.minute + 1}' · ${SHOT_LBL[s.outcome]} · ${s.xg.toFixed(2)} xG\n${SIT_LBL[s.situation]} · ${BODY_LBL[s.body]}${s.big_chance ? " · big chance" : ""}`;
+        const col = SHOT_COL[s.outcome];
+        marks += `<circle cx="${sx(s.y).toFixed(1)}" cy="${Math.min(sy(s.x), HP.H - 8).toFixed(1)}" r="${r.toFixed(1)}" fill="${col}"
                  fill-opacity="${s.outcome === "goal" ? 0.85 : 0.45}" stroke="${col}" stroke-width="${s.outcome === "goal" ? 2.5 : 1.5}" class="ov-shot"><title>${esc(tip)}</title></circle>`;
-    });
+      });
     return marks;
   }
 
   function shotMap(shots, filter = "all", scale = 1) {
-    return halfPitchSVG(shotMarks(shots.filter(s => shotPasses(s, filter)), scale));
+    return halfPitchSVG(
+      shotMarks(
+        shots.filter((s) => shotPasses(s, filter)),
+        scale,
+      ),
+    );
   }
 
   function renderShots() {
     const { data, shotFilter } = state;
-    const shots = (data.shots || []).filter(s => shotPasses(s, shotFilter));
+    const shots = (data.shots || []).filter((s) => shotPasses(s, shotFilter));
     const host = $("ov-shots");
-    if (!(data.shots || []).length) { host.innerHTML = '<div class="ov-empty">No shots recorded.</div>'; $("ov-goal").innerHTML = ""; return; }
+    if (!(data.shots || []).length) {
+      host.innerHTML = '<div class="ov-empty">No shots recorded.</div>';
+      $("ov-goal").innerHTML = "";
+      return;
+    }
 
     host.innerHTML = halfPitchSVG(shotMarks(shots));
 
-    const n = shots.length, xg = shots.reduce((a, s) => a + s.xg, 0), g = shots.filter(s => s.outcome === "goal").length;
-    $("ov-shot-sum").innerHTML = `<b>${n}</b> shots · <b>${g}</b> goals · <b>${xg.toFixed(1)}</b> xG · <b>${n ? (xg / n).toFixed(2) : "–"}</b> xG/shot`;
+    const n = shots.length,
+      xg = shots.reduce((a, s) => a + s.xg, 0),
+      g = shots.filter((s) => s.outcome === "goal").length;
+    $("ov-shot-sum").innerHTML =
+      `<b>${n}</b> shots · <b>${g}</b> goals · <b>${xg.toFixed(1)}</b> xG · <b>${n ? (xg / n).toFixed(2) : "–"}</b> xG/shot`;
 
     // Goal-mouth placement: only shots that reached the frame.
-    const placed = shots.filter(s => s.gm_y !== null && s.gm_z !== null && ["goal", "saved"].includes(s.outcome));
-    const GW = 360, GH = 150, y0 = 45.2, y1 = 54.8, zMax = 36;
+    const placed = shots.filter(
+      (s) => s.gm_y !== null && s.gm_z !== null && ["goal", "saved"].includes(s.outcome),
+    );
+    const GW = 360,
+      GH = 150,
+      y0 = 45.2,
+      y1 = 54.8,
+      zMax = 36;
     let pm = "";
-    placed.forEach(s => {
+    placed.forEach((s) => {
       // viewed from the front: attacker's left (larger y) is on screen-left
-      const cx = ((y1 - Math.min(Math.max(s.gm_y, y0 - 1.5), y1 + 1.5)) / (y1 - y0)) * (GW - 40) + 20;
-      const cy = (GH - 12) - (Math.min(s.gm_z, zMax + 4) / zMax) * (GH - 40);
+      const cx =
+        ((y1 - Math.min(Math.max(s.gm_y, y0 - 1.5), y1 + 1.5)) / (y1 - y0)) * (GW - 40) + 20;
+      const cy = GH - 12 - (Math.min(s.gm_z, zMax + 4) / zMax) * (GH - 40);
       pm += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(5 + Math.sqrt(s.xg) * 10).toFixed(1)}" fill="${SHOT_COL[s.outcome]}"
               fill-opacity="${s.outcome === "goal" ? 0.85 : 0.4}" stroke="${SHOT_COL[s.outcome]}"><title>${esc(`${s.minute + 1}' · ${SHOT_LBL[s.outcome]} · ${s.xg.toFixed(2)} xG`)}</title></circle>`;
     });
-    $("ov-goal").innerHTML = placed.length ? `
+    $("ov-goal").innerHTML = placed.length
+      ? `
       <div class="ov-sub-title">Shot placement <span>(on target, keeper's view)</span></div>
       <svg viewBox="0 0 ${GW} ${GH}" class="ov-svg">
         <rect x="20" y="${GH - 12 - (GH - 40)}" width="${GW - 40}" height="${GH - 40}" class="ov-goalframe" fill="none"/>
-        <line x1="0" x2="${GW}" y1="${GH - 12}" y2="${GH - 12}" class="ov-line"/>${pm}</svg>` : "";
+        <line x1="0" x2="${GW}" y1="${GH - 12}" y2="${GH - 12}" class="ov-line"/>${pm}</svg>`
+      : "";
   }
 
   // ── Heatmap ───────────────────────────────────────────────────────────────
   const FP = { W: 1050, H: 680 };
-  const fx = x => (x / 100) * FP.W;
-  const fy = y => (1 - y / 100) * FP.H;      // y=0 is the attacker's right touchline = bottom of the screen
+  const fx = (x) => (x / 100) * FP.W;
+  const fy = (y) => (1 - y / 100) * FP.H; // y=0 is the attacker's right touchline = bottom of the screen
 
   // Full pitch, attacking left → right. `uid` namespaces the SVG ids so several
   // pitches (Compare shows one per player) can share a page.
@@ -250,7 +372,9 @@ const FootIQOverview = (() => {
   }
 
   function heatSVG(cells, gx, gy, hue, uid = "ov-heat") {
-    const { W, H } = FP, cw = W / gx, ch = H / gy;
+    const { W, H } = FP,
+      cw = W / gx,
+      ch = H / gy;
     const max = Math.max(1, ...cells);
     let rects = "";
     for (let ix = 0; ix < gx; ix++) {
@@ -262,16 +386,20 @@ const FootIQOverview = (() => {
         rects += `<rect x="${(ix * cw).toFixed(1)}" y="${((gy - 1 - iy) * ch).toFixed(1)}" width="${cw + 0.5}" height="${ch + 0.5}" fill="${hue}" fill-opacity="${(a * 0.92).toFixed(3)}"/>`;
       }
     }
-    return fullPitchSVG(`<g clip-path="url(#${uid}-clip)"><g filter="url(#${uid}-blur)">${rects}</g></g>`, uid,
-      `<filter id="${uid}-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="16"/></filter>`, "Heatmap");
+    return fullPitchSVG(
+      `<g clip-path="url(#${uid}-clip)"><g filter="url(#${uid}-blur)">${rects}</g></g>`,
+      uid,
+      `<filter id="${uid}-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="16"/></filter>`,
+      "Heatmap",
+    );
   }
 
   // ── Pass map: chances created / progressive / into the box / incomplete ───
   const PASS_MODES = {
     chances: { label: "Chances created" },
-    progressive: { pick: f => f & 2 },
-    box: { pick: f => f & 4 },
-    failed: { pick: f => !(f & 1) },
+    progressive: { pick: (f) => f & 2 },
+    box: { pick: (f) => f & 4 },
+    failed: { pick: (f) => !(f & 1) },
   };
   const PASS_COL = { ok: "#7fb6d9", fail: "#de8c84", goal: "#4fb286", chance: "#e6c673" };
 
@@ -283,38 +411,70 @@ const FootIQOverview = (() => {
   function passMapSVG(pm, mode) {
     let g = "";
     if (mode === "chances") {
-      [...pm.chances].sort((a, b) => a.xg - b.xg).forEach(c => {
-        const col = c.outcome === "goal" ? PASS_COL.goal : PASS_COL.chance;
-        g += arrow(c.ax, c.ay, c.aex, c.aey, col, c.outcome === "goal" ? 4 : 2.6, 0.9,
-          `${c.minute + 1}' · led to a ${c.outcome.replace("_", " ")} · ${c.xg.toFixed(2)} xG`);
-        g += `<circle cx="${fx(c.aex).toFixed(1)}" cy="${fy(c.aey).toFixed(1)}" r="${(3 + Math.sqrt(c.xg) * 9).toFixed(1)}" fill="${col}" fill-opacity=".35" stroke="${col}"/>`;
-      });
+      [...pm.chances]
+        .sort((a, b) => a.xg - b.xg)
+        .forEach((c) => {
+          const col = c.outcome === "goal" ? PASS_COL.goal : PASS_COL.chance;
+          g += arrow(
+            c.ax,
+            c.ay,
+            c.aex,
+            c.aey,
+            col,
+            c.outcome === "goal" ? 4 : 2.6,
+            0.9,
+            `${c.minute + 1}' · led to a ${c.outcome.replace("_", " ")} · ${c.xg.toFixed(2)} xG`,
+          );
+          g += `<circle cx="${fx(c.aex).toFixed(1)}" cy="${fy(c.aey).toFixed(1)}" r="${(3 + Math.sqrt(c.xg) * 9).toFixed(1)}" fill="${col}" fill-opacity=".35" stroke="${col}"/>`;
+        });
     } else {
       const pick = PASS_MODES[mode].pick;
-      pm.passes.filter(p => pick(p[4])).forEach(p => {
-        const ok = p[4] & 1;
-        g += arrow(p[0], p[1], p[2], p[3], ok ? PASS_COL.ok : PASS_COL.fail, 2, ok ? 0.55 : 0.6,
-          `${ok ? "Completed" : "Incomplete"}${p[4] & 2 ? " · progressive" : ""}${p[4] & 4 ? " · into the box" : ""}`);
-      });
+      pm.passes
+        .filter((p) => pick(p[4]))
+        .forEach((p) => {
+          const ok = p[4] & 1;
+          g += arrow(
+            p[0],
+            p[1],
+            p[2],
+            p[3],
+            ok ? PASS_COL.ok : PASS_COL.fail,
+            2,
+            ok ? 0.55 : 0.6,
+            `${ok ? "Completed" : "Incomplete"}${p[4] & 2 ? " · progressive" : ""}${p[4] & 4 ? " · into the box" : ""}`,
+          );
+        });
     }
-    const marker = col => `<marker id="pm-${col.slice(1)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
+    const marker = (col) =>
+      `<marker id="pm-${col.slice(1)}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${col}"/></marker>`;
     return fullPitchSVG(g, "pm", Object.values(PASS_COL).map(marker).join(""), "Pass map");
   }
 
   function renderPassMap() {
-    const host = $("ov-pass"), pm = state.pass;
+    const host = $("ov-pass"),
+      pm = state.pass;
     if (!host || !pm) return;
-    const mode = state.passMode, sum = $("ov-pass-sum");
+    const mode = state.passMode,
+      sum = $("ov-pass-sum");
     if (mode === "chances") {
-      const n = pm.chances.length, goals = pm.chances.filter(c => c.outcome === "goal").length;
-      if (!n) { host.innerHTML = '<div class="ov-empty">No chances created recorded.</div>'; sum.innerHTML = ""; return; }
+      const n = pm.chances.length,
+        goals = pm.chances.filter((c) => c.outcome === "goal").length;
+      if (!n) {
+        host.innerHTML = '<div class="ov-empty">No chances created recorded.</div>';
+        sum.innerHTML = "";
+        return;
+      }
       const xa = pm.chances.reduce((a, c) => a + c.xg, 0);
       sum.innerHTML = `<b>${n}</b> chances created · <b>${goals}</b> assists · <b>${xa.toFixed(1)}</b> xA`;
     } else {
-      const shown = pm.passes.filter(p => PASS_MODES[mode].pick(p[4]));
-      if (!shown.length) { host.innerHTML = '<div class="ov-empty">None recorded.</div>'; sum.innerHTML = ""; return; }
-      const done = shown.filter(p => p[4] & 1).length;
-      sum.innerHTML = `<b>${shown.length}</b> passes · <b>${Math.round(100 * done / shown.length)}%</b> completed`;
+      const shown = pm.passes.filter((p) => PASS_MODES[mode].pick(p[4]));
+      if (!shown.length) {
+        host.innerHTML = '<div class="ov-empty">None recorded.</div>';
+        sum.innerHTML = "";
+        return;
+      }
+      const done = shown.filter((p) => p[4] & 1).length;
+      sum.innerHTML = `<b>${shown.length}</b> passes · <b>${Math.round((100 * done) / shown.length)}%</b> completed`;
     }
     host.innerHTML = passMapSVG(pm, mode);
   }
@@ -322,43 +482,76 @@ const FootIQOverview = (() => {
   function renderHeat() {
     const { data, heatMode } = state;
     const host = $("ov-heat");
-    if (!data.heat) { host.innerHTML = '<div class="ov-empty">No heatmap data.</div>'; return; }
+    if (!data.heat) {
+      host.innerHTML = '<div class="ov-empty">No heatmap data.</div>';
+      return;
+    }
     const cells = heatMode === "touches" ? data.heat.touches : data.heat.defs;
     const total = cells.reduce((a, b) => a + b, 0);
-    if (!total) { host.innerHTML = '<div class="ov-empty">No actions recorded.</div>'; return; }
-    host.innerHTML = heatSVG(cells, data.grid.x, data.grid.y, heatMode === "touches" ? "#5f98d9" : "#cc6072", "ov-heat")
-      + `<div class="ov-legend"><span>${total.toLocaleString()} ${heatMode === "touches" ? "touches" : "defensive actions (tackles, interceptions, clearances, recoveries, blocks)"}</span>
+    if (!total) {
+      host.innerHTML = '<div class="ov-empty">No actions recorded.</div>';
+      return;
+    }
+    host.innerHTML =
+      heatSVG(
+        cells,
+        data.grid.x,
+        data.grid.y,
+        heatMode === "touches" ? "#5f98d9" : "#cc6072",
+        "ov-heat",
+      ) +
+      `<div class="ov-legend"><span>${total.toLocaleString()} ${heatMode === "touches" ? "touches" : "defensive actions (tackles, interceptions, clearances, recoveries, blocks)"}</span>
          <span class="ov-legend-note">Attacking direction →</span></div>`;
   }
 
   // ── Career table ──────────────────────────────────────────────────────────
   function renderCareer(career) {
-    const rows = career.map(c => `<tr>
+    const rows = career
+      .map(
+        (c) => `<tr>
       <td>${esc(c.season)}</td><td>${esc(c.league)}</td><td>${esc(c.team)}</td>
       <td>${c.apps}</td><td>${c.minutes.toLocaleString()}</td><td>${c.goals}</td><td>${c.assists}</td>
       <td>${fmt(c.xg, 1)}</td><td>${fmt(c.xa, 1)}</td>
-      <td style="--pc:${ratingColor(c.avg_rating)}">${fmt(c.avg_rating, 2)}</td><td>${c.yellow}/${c.red}</td></tr>`).join("");
-    $("ov-career").innerHTML = `<table class="ov-table"><thead><tr><th>Season</th><th>Competition</th><th>Team</th>
+      <td style="--pc:${ratingColor(c.avg_rating)}">${fmt(c.avg_rating, 2)}</td><td>${c.yellow}/${c.red}</td></tr>`,
+      )
+      .join("");
+    $("ov-career").innerHTML =
+      `<table class="ov-table"><thead><tr><th>Season</th><th>Competition</th><th>Team</th>
       <th>Apps</th><th>Mins</th><th>G</th><th>A</th><th>xG</th><th>xA</th><th>Rating</th><th>Y/R</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   // ── Wiring ────────────────────────────────────────────────────────────────
   function wireToggles() {
-    document.querySelectorAll("#ov-shot-filters [data-f]").forEach(b => b.onclick = () => {
-      state.shotFilter = b.dataset.f;
-      document.querySelectorAll("#ov-shot-filters [data-f]").forEach(x => x.classList.toggle("active", x === b));
-      renderShots();
-    });
-    document.querySelectorAll("#ov-pass-modes [data-p]").forEach(b => b.onclick = () => {
-      state.passMode = b.dataset.p;
-      document.querySelectorAll("#ov-pass-modes [data-p]").forEach(x => x.classList.toggle("active", x === b));
-      renderPassMap();
-    });
-    document.querySelectorAll("#ov-heat-modes [data-m]").forEach(b => b.onclick = () => {
-      state.heatMode = b.dataset.m;
-      document.querySelectorAll("#ov-heat-modes [data-m]").forEach(x => x.classList.toggle("active", x === b));
-      renderHeat();
-    });
+    document.querySelectorAll("#ov-shot-filters [data-f]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          state.shotFilter = b.dataset.f;
+          document
+            .querySelectorAll("#ov-shot-filters [data-f]")
+            .forEach((x) => x.classList.toggle("active", x === b));
+          renderShots();
+        }),
+    );
+    document.querySelectorAll("#ov-pass-modes [data-p]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          state.passMode = b.dataset.p;
+          document
+            .querySelectorAll("#ov-pass-modes [data-p]")
+            .forEach((x) => x.classList.toggle("active", x === b));
+          renderPassMap();
+        }),
+    );
+    document.querySelectorAll("#ov-heat-modes [data-m]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          state.heatMode = b.dataset.m;
+          document
+            .querySelectorAll("#ov-heat-modes [data-m]")
+            .forEach((x) => x.classList.toggle("active", x === b));
+          renderHeat();
+        }),
+    );
   }
 
   function reset() {
@@ -366,7 +559,10 @@ const FootIQOverview = (() => {
     state.data = null;
     state.pass = null;
     const s = $("overview-section");
-    if (s) { s.style.display = "none"; s.classList.remove("ov-loading"); }
+    if (s) {
+      s.style.display = "none";
+      s.classList.remove("ov-loading");
+    }
     const e = $("ov-error");
     if (e) e.style.display = "none";
   }
@@ -382,32 +578,47 @@ const FootIQOverview = (() => {
     section.classList.add("ov-loading");
     section.dataset.loading = "Loading season overview…";
     $("ov-pass-card").style.display = "none";
-    $("ov-insights").innerHTML = "";   // previous player's chips; the new ones arrive with /api/advanced-stats
-    const giveUp = () => { if (token === state.token) { section.style.display = "none"; section.classList.remove("ov-loading"); } };
+    $("ov-insights").innerHTML = ""; // previous player's chips; the new ones arrive with /api/advanced-stats
+    const giveUp = () => {
+      if (token === state.token) {
+        section.style.display = "none";
+        section.classList.remove("ov-loading");
+      }
+    };
     let data;
     try {
       const res = await fetch("/api/player-overview", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ player_id: player.id, league, season }),
       });
       data = await res.json();
     } catch {
       if (token !== state.token) return;
       giveUp();
-      const box = $("ov-error");                            // the request failed (not "no data"): say so, offer a retry
+      const box = $("ov-error"); // the request failed (not "no data"): say so, offer a retry
       box.style.display = "block";
-      FootIQUI.error(box, "Could not load the season overview.", () => load(player, league, season));
+      FootIQUI.error(box, "Could not load the season overview.", () =>
+        load(player, league, season),
+      );
       return;
     }
-    if (token !== state.token) return;                      // stale response: a newer load owns the section
-    if (!data || !data.available) { giveUp(); return; }    // no overview data built for this season
+    if (token !== state.token) return; // stale response: a newer load owns the section
+    if (!data || !data.available) {
+      giveUp();
+      return;
+    } // no overview data built for this season
 
     state.data = data;
     state.isGK = /^GK/i.test(player.position || "");
     state.shotFilter = "all";
     state.heatMode = "touches";
-    document.querySelectorAll("#ov-shot-filters [data-f]").forEach(x => x.classList.toggle("active", x.dataset.f === "all"));
-    document.querySelectorAll("#ov-heat-modes [data-m]").forEach(x => x.classList.toggle("active", x.dataset.m === "touches"));
+    document
+      .querySelectorAll("#ov-shot-filters [data-f]")
+      .forEach((x) => x.classList.toggle("active", x.dataset.f === "all"));
+    document
+      .querySelectorAll("#ov-heat-modes [data-m]")
+      .forEach((x) => x.classList.toggle("active", x.dataset.m === "touches"));
 
     $("ov-sub").textContent = `${data.season} · ${league}`;
     renderTiles(data.line, state.isGK);
@@ -425,24 +636,38 @@ const FootIQOverview = (() => {
     const card = $("ov-pass-card");
     if (!card) return;
     state.pass = null;
-    card.style.display = "";                       // hold its place while the pass map loads
+    card.style.display = ""; // hold its place while the pass map loads
     card.classList.add("ov-loading");
     card.dataset.loading = "Loading pass map…";
-    const hide = () => { if (token === state.token) { card.style.display = "none"; card.classList.remove("ov-loading"); } };
+    const hide = () => {
+      if (token === state.token) {
+        card.style.display = "none";
+        card.classList.remove("ov-loading");
+      }
+    };
     let pm;
     try {
       const res = await fetch("/api/pass-map", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ player_id: player.id, league, season }),
       });
       pm = await res.json();
-    } catch { hide(); return; }
+    } catch {
+      hide();
+      return;
+    }
     if (token !== state.token) return;
-    if (!pm || !pm.available) { hide(); return; }
+    if (!pm || !pm.available) {
+      hide();
+      return;
+    }
     state.pass = pm;
     // open on the most interesting layer this player actually has
     state.passMode = pm.chances.length ? "chances" : "progressive";
-    document.querySelectorAll("#ov-pass-modes [data-p]").forEach(x => x.classList.toggle("active", x.dataset.p === state.passMode));
+    document
+      .querySelectorAll("#ov-pass-modes [data-p]")
+      .forEach((x) => x.classList.toggle("active", x.dataset.p === state.passMode));
     renderPassMap();
     card.classList.remove("ov-loading");
   }

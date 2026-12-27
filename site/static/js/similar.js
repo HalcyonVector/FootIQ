@@ -7,8 +7,12 @@
      FootIQSimilar.reset()
    ───────────────────────────────────────────────────────────────────────────── */
 const FootIQSimilar = (() => {
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
   const COUNT = 6;
   let token = 0;
 
@@ -17,10 +21,17 @@ const FootIQSimilar = (() => {
   }
 
   function compareUrl(player, league, season, m) {
-    return "/compare?" + new URLSearchParams({
-      p1_id: player.id, p1_league: league, p1_season: season,
-      p2_id: m.player_id, p2_league: m.league, p2_season: m.season,
-    });
+    return (
+      "/compare?" +
+      new URLSearchParams({
+        p1_id: player.id,
+        p1_league: league,
+        p1_season: season,
+        p2_id: m.player_id,
+        p2_league: m.league,
+        p2_season: m.season,
+      })
+    );
   }
 
   function card(player, league, season, m) {
@@ -39,7 +50,10 @@ const FootIQSimilar = (() => {
 
   function reset() {
     token++;
-    if (observer) { observer.disconnect(); observer = null; }
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
     const s = $("similar-section");
     if (s) s.style.display = "none";
   }
@@ -49,18 +63,29 @@ const FootIQSimilar = (() => {
     let data;
     try {
       const res = await fetch("/api/scout-similar", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ player_id: player.id, league, season, limit: COUNT, max_age: null, league_pool: "all", season_pool: "recent" }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          player_id: player.id,
+          league,
+          season,
+          limit: COUNT,
+          max_age: null,
+          league_pool: "all",
+          season_pool: "recent",
+        }),
       });
       data = await res.json();
     } catch {
       if (mine !== token) return;
-      section.style.display = "block";                       // a failed request is not "no matches": offer a retry
-      FootIQUI.error($("sim-row"), "Could not load similar players.", () => fetchAndRender(player, league, season, mine));
+      section.style.display = "block"; // a failed request is not "no matches": offer a retry
+      FootIQUI.error($("sim-row"), "Could not load similar players.", () =>
+        fetchAndRender(player, league, season, mine),
+      );
       return;
     }
-    if (mine !== token || !data || !data.matches || !data.matches.length) return;   // stale, or not enough data to compare
-    $("sim-row").innerHTML = data.matches.map(m => card(player, league, season, m)).join("");
+    if (mine !== token || !data || !data.matches || !data.matches.length) return; // stale, or not enough data to compare
+    $("sim-row").innerHTML = data.matches.map((m) => card(player, league, season, m)).join("");
     section.style.display = "block";
   }
 
@@ -71,13 +96,19 @@ const FootIQSimilar = (() => {
     reset();
     const mine = token;
     const anchor = $("advanced-section");
-    if (!anchor || !("IntersectionObserver" in window)) { fetchAndRender(player, league, season, mine); return; }
-    observer = new IntersectionObserver((entries) => {
-      if (!entries.some(e => e.isIntersecting)) return;
-      observer.disconnect();
-      observer = null;
+    if (!anchor || !("IntersectionObserver" in window)) {
       fetchAndRender(player, league, season, mine);
-    }, { rootMargin: "200px" });
+      return;
+    }
+    observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        observer = null;
+        fetchAndRender(player, league, season, mine);
+      },
+      { rootMargin: "200px" },
+    );
     observer.observe(anchor);
   }
 
