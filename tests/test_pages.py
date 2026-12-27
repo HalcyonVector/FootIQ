@@ -3,6 +3,8 @@
 import pytest
 
 import app as app_module
+import server
+from routes import pages
 
 PAGES = {
     "/": 'id="land-canvas"',
@@ -18,7 +20,7 @@ PAGES = {
 
 @pytest.fixture(scope="module")
 def client(monkeypatch_module):
-    monkeypatch_module.setattr(app_module, "_ensure_warm_started", lambda: None)  # pages need no data
+    monkeypatch_module.setattr(server, "_ensure_warm_started", lambda: None)  # pages need no data
     return app_module.app.test_client()
 
 
@@ -41,7 +43,7 @@ def test_page_renders(client, route, marker):
 
 def test_season_pickers_default_to_a_listed_season(client):
     html = client.get("/player").get_data(as_text=True)
-    default = app_module._season_pickers()["default_season"]
+    default = pages._season_pickers()["default_season"]
     assert f'<option value="{default}" selected>' in html
 
 
@@ -50,7 +52,8 @@ def test_colours_made_from_other_colours_are_set_again_for_the_light_theme():
     import re
     from pathlib import Path
 
-    css = (Path(__file__).parent.parent / "static/css/style.css").read_text(encoding="utf-8")
+    folder = Path(__file__).parent.parent / "static/css/site"
+    css = "\n".join((folder / f).read_text(encoding="utf-8") for f in ("base.css", "light-theme.css"))
     dark, light = (
         dict(re.findall(r"(--[\w-]+):([^;]+);", re.search(p, css, re.S).group(1)))
         for p in (r":root ?\{(.*?)\n\}", r'\[data-theme="light"\] \{(.*?)\n\}')
@@ -70,7 +73,7 @@ def test_every_colour_variable_in_use_is_defined():
     text = "\n".join(
         f.read_text(encoding="utf-8")
         for folder, ext in (("static/css", "*.css"), ("static/js", "*.js"), ("templates", "*.html"))
-        for f in (root / folder).glob(ext)
+        for f in (root / folder).rglob(ext)
     )
     used = set(re.findall(r"var\((--[\w-]+)\s*\)", text))
     defined = set(re.findall(r"(--[\w-]+)\s*:", text)) | set(re.findall(r"setProperty\([\"'](--[\w-]+)", text))

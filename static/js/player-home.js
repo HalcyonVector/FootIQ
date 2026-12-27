@@ -145,7 +145,7 @@
     }).observe(trustBox);
   }
 
-  // app.js calls this whenever a profile opens or closes
+  // The scripts in player/ call this whenever a profile opens or closes
   window.showFinderHome = (on) => {
     home.hidden = !on;
     start();

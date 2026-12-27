@@ -1,5 +1,5 @@
 // Changing tab: tells the stylesheet which way the visitor is going, so each page can arrive its own way
-// (style.css, "Changing tab"). Loaded in the head: the browser asks for this before the first frame of the new page.
+// (css/site/, "Changing tab"). Loaded in the head: the browser asks for this before the first frame of the new page.
 (() => {
   const root = document.documentElement,
     isHome = (u) => {

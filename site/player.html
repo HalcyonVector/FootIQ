@@ -21,8 +21,26 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/style.css" />
-  <link rel="stylesheet" href="/static/css/home.css" />
+  <link rel="stylesheet" href="/static/css/site/base.css" />
+  <link rel="stylesheet" href="/static/css/site/search.css" />
+  <link rel="stylesheet" href="/static/css/site/search-results.css" />
+  <link rel="stylesheet" href="/static/css/site/dashboard.css" />
+  <link rel="stylesheet" href="/static/css/site/metrics.css" />
+  <link rel="stylesheet" href="/static/css/site/compare.css" />
+  <link rel="stylesheet" href="/static/css/site/compare-scores.css" />
+  <link rel="stylesheet" href="/static/css/site/responsive.css" />
+  <link rel="stylesheet" href="/static/css/site/profile.css" />
+  <link rel="stylesheet" href="/static/css/site/motion-touch.css" />
+  <link rel="stylesheet" href="/static/css/site/pitch-maps.css" />
+  <link rel="stylesheet" href="/static/css/site/league-team.css" />
+  <link rel="stylesheet" href="/static/css/site/explore-coverage.css" />
+  <link rel="stylesheet" href="/static/css/site/team-page.css" />
+  <link rel="stylesheet" href="/static/css/site/light-theme.css" />
+  <link rel="stylesheet" href="/static/css/site/wide-layout.css" />
+  <link rel="stylesheet" href="/static/css/home/landing.css" />
+  <link rel="stylesheet" href="/static/css/home/replay-controls.css" />
+  <link rel="stylesheet" href="/static/css/home/player-search.css" />
+  <link rel="stylesheet" href="/static/css/home/player-search-more.css" />
   <script src="/static/js/tabs.js"></script>
   <script src="/static/js/retry-fetch.js"></script>
   <!-- a tab's page is fetched as the pointer reaches it, so the click only has to show it -->
@@ -134,7 +152,7 @@
       <div id="ov-error" class="glass-card" style="display:none;margin-top:18px"></div>
 
       <!-- Season overview: stat line, form, shot map + xG, heatmaps, career
-           (filled by static/js/overview.js; stays hidden until data exists) -->
+           (filled by static/js/overview/; stays hidden until data exists) -->
       <section id="overview-section" class="glass-card ov-section" style="display:none">
         <div class="pct-title-row">
           <span class="section-label">Season Overview <span style="color:var(--muted);font-weight:500">: <span id="ov-sub"></span></span></span>
@@ -708,11 +726,21 @@
     window.TRUST = [{"label": "Shots per 90", "points": [[0, 0.0], [100, 28.8], [200, 44.7], [300, 54.8], [400, 61.8], [500, 66.9], [600, 70.8], [700, 73.9], [800, 76.4], [900, 78.5], [1000, 80.2], [1100, 81.7], [1200, 82.9], [1300, 84.0], [1400, 85.0], [1500, 85.9], [1600, 86.6], [1700, 87.3], [1800, 87.9], [1900, 88.5], [2000, 89.0], [2100, 89.5], [2200, 89.9], [2300, 90.3], [2400, 90.7], [2500, 91.0], [2600, 91.3], [2700, 91.6], [2800, 91.9], [2900, 92.1], [3000, 92.4]]}, {"label": "Tackle success", "points": [[0, 0.0], [100, 0.5], [200, 1.0], [300, 1.5], [400, 1.9], [500, 2.4], [600, 2.9], [700, 3.3], [800, 3.8], [900, 4.3], [1000, 4.7], [1100, 5.2], [1200, 5.6], [1300, 6.0], [1400, 6.5], [1500, 6.9], [1600, 7.3], [1700, 7.8], [1800, 8.2], [1900, 8.6], [2000, 9.0], [2100, 9.4], [2200, 9.8], [2300, 10.2], [2400, 10.6], [2500, 11.0], [2600, 11.4], [2700, 11.8], [2800, 12.2], [2900, 12.5], [3000, 12.9]]}];
     document.getElementById("nav-player").classList.add("active");
   </script>
-  <script src="/static/js/charts.js"></script>
-  <script src="/static/js/overview.js"></script>
+  <script src="/static/js/charts/marks.js"></script>
+  <script src="/static/js/charts/basic.js"></script>
+  <script src="/static/js/charts/scatter.js"></script>
+  <script src="/static/js/charts/comparison.js"></script>
+  <script src="/static/js/charts/charts.js"></script>
+  <script src="/static/js/overview/cards.js"></script>
+  <script src="/static/js/overview/shots.js"></script>
+  <script src="/static/js/overview/overview.js"></script>
   <script src="/static/js/similar.js"></script>
   <script src="/static/js/player-home.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/player/search.js"></script>
+  <script src="/static/js/player/profile.js"></script>
+  <script src="/static/js/player/advanced.js"></script>
+  <script src="/static/js/player/category-charts.js"></script>
+  <script src="/static/js/player/linkup.js"></script>
 
 </body>
 </html>

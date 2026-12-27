@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Player Stats | FootIQ{% endblock %}
-{% block head %}<link rel="stylesheet" href="/static/css/home.css" />{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/home/landing.css" />
+<link rel="stylesheet" href="/static/css/home/replay-controls.css" />
+<link rel="stylesheet" href="/static/css/home/player-search.css" />
+<link rel="stylesheet" href="/static/css/home/player-search-more.css" />{% endblock %}
 {% block content %}
 
     <!-- ══ SEARCH ══ -->
@@ -57,7 +60,7 @@
       <div id="ov-error" class="glass-card" style="display:none;margin-top:18px"></div>
 
       <!-- Season overview: stat line, form, shot map + xG, heatmaps, career
-           (filled by static/js/overview.js; stays hidden until data exists) -->
+           (filled by static/js/overview/; stays hidden until data exists) -->
       <section id="overview-section" class="glass-card ov-section" style="display:none">
         <div class="pct-title-row">
           <span class="section-label">Season Overview <span style="color:var(--muted);font-weight:500">: <span id="ov-sub"></span></span></span>
@@ -276,9 +279,19 @@
     window.TRUST = {{ (home.trust or []) | tojson }};
     document.getElementById("nav-player").classList.add("active");
   </script>
-  <script src="/static/js/charts.js"></script>
-  <script src="/static/js/overview.js"></script>
+  <script src="/static/js/charts/marks.js"></script>
+  <script src="/static/js/charts/basic.js"></script>
+  <script src="/static/js/charts/scatter.js"></script>
+  <script src="/static/js/charts/comparison.js"></script>
+  <script src="/static/js/charts/charts.js"></script>
+  <script src="/static/js/overview/cards.js"></script>
+  <script src="/static/js/overview/shots.js"></script>
+  <script src="/static/js/overview/overview.js"></script>
   <script src="/static/js/similar.js"></script>
   <script src="/static/js/player-home.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/player/search.js"></script>
+  <script src="/static/js/player/profile.js"></script>
+  <script src="/static/js/player/advanced.js"></script>
+  <script src="/static/js/player/category-charts.js"></script>
+  <script src="/static/js/player/linkup.js"></script>
 {% endblock %}

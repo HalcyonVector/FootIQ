@@ -1,0 +1,246 @@
+/* ══ Responsive ══ */
+@media (max-width: 900px) {
+  .hero-title {
+    font-size: 44px;
+  }
+  .leagues-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .charts-row {
+    grid-template-columns: 1fr;
+  }
+  .adv-chart-tile {
+    flex-basis: 100%;
+  }
+  .navbar {
+    padding: 12px 20px;
+  }
+  .nav-center {
+    display: none;
+  }
+  .steps-row {
+    flex-direction: column;
+    align-items: center;
+  }
+  .step-arrow {
+    transform: rotate(90deg);
+  }
+  .float-badge {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .hero-title {
+    font-size: 34px;
+  }
+  .leagues-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .features-grid {
+    grid-template-columns: 1fr;
+  }
+  .stats-strip {
+    gap: 0;
+    padding: 16px;
+  }
+  .stat-item {
+    padding: 8px 16px;
+  }
+  /* .stat-lbl's nowrap is fine down to ~375px (fits on one line with room
+     to spare) but on genuinely narrow phones (~320px, still a real device
+     class -- iPhone SE, budget Android) "Leagues & Competitions"/"Matches
+     Parsed" don't fit and were overflowing past the card edge and getting
+     clipped by the viewport ("LEAGUES & COMPETITIONS" rendering as
+     ".EAGUES & COMPETITIONS") instead of wrapping -- looks exactly like a
+     misalignment bug. Letting it wrap only changes anything where it
+     genuinely doesn't fit; at 375px+ this is a no-op since the text already
+     fits on one line. */
+  .stat-lbl {
+    white-space: normal;
+    text-align: center;
+  }
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-row .filter-group,
+  .filter-row .filter-group-season {
+    width: 100%;
+    min-width: 0;
+  }
+  .search-card-label {
+    justify-content: center;
+    text-align: center;
+  }
+  .search-hints {
+    justify-content: center;
+  }
+  .search-card {
+    padding: 24px 20px;
+  }
+  .navbar {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+  .nav-credit {
+    display: none;
+  }
+  .nav-links {
+    display: none;
+  }
+  .nav-page-select {
+    display: block;
+  }
+  /* three even lines: name and maker, where the data is from, then the links in equal thirds */
+  footer {
+    padding: 16px 24px 6px;
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+  .footer-credits {
+    display: contents;
+  }
+  .footer-credits > * {
+    grid-column: 1/-1;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .footer-credits > span:first-child {
+    grid-column: 2;
+    text-align: right;
+  }
+  .footer-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .footer-links a {
+    padding: 12px 0;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .adv-chart-tile {
+    min-width: 0;
+  }
+  .adv-stat-card {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .adv-chart-card {
+    min-width: 0;
+    flex-basis: 100%;
+  }
+  .stat-card-row {
+    flex-wrap: wrap;
+    gap: 3px 0;
+    align-items: baseline;
+  }
+  .scr-label {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    flex: 1 1 100%;
+  }
+  .scr-right {
+    max-width: none;
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  /* ── Bigger touch targets ── these pill buttons/icons are comfortably
+     clickable with a mouse pointer at their desktop size, but several sit
+     well under the ~40-44px minimum a finger can reliably hit (adv-tab-btn
+     was ~28px tall, adv-chart-filter-btn ~21px, slot-clear 24x24) — bumped
+     up for phone only, desktop keeps the tighter, denser sizing. */
+  .adv-tab-btn {
+    padding: 11px 20px;
+    font-size: 13px;
+  }
+  .adv-chart-filter-btn {
+    padding: 9px 15px;
+    font-size: 12px;
+  }
+  .slot-clear {
+    width: 36px;
+    height: 36px;
+  }
+  .dd-item {
+    padding: 13px 14px;
+  }
+}
+.dd-mini-logo {
+  width: 16px;
+  height: 12px;
+  object-fit: contain;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.slot-mini-logo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  border-radius: 2px;
+  background: white;
+  padding: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+.slot-logos {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  align-items: center;
+}
+
+/* ══ Animations ══ */
+
+/* ═══════════════════════════════════════════════════════════════
+   FootIQ — UI Enhancement Pack
+   Smoother animations, better hover states, refined polish
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Hero entrance (page load only, above the fold) ──
+   One short fade+rise, no blur filter (animating filter is expensive and
+   made text look smeared mid-flight). Nothing below the fold has an entrance. */
+@keyframes fadeUpSmooth {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Navbar scroll effect ── */
+.navbar {
+  transition:
+    background 0.3s,
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.navbar.scrolled {
+  border-bottom-color: var(--border-strong);
+}
+
+/* ── Search input focus glow ── */
+#main-search,
+#scout-search {
+  transition:
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+#main-search:focus,
+#scout-search:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(208, 113, 138, 0.22);
+}

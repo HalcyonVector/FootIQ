@@ -1,0 +1,240 @@
+/* Team page: style profile tiles */
+.tm-style {
+  display: grid;
+  gap: 18px;
+}
+.tm-style-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+.tm-style-group-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--c0);
+  margin: 0 0 8px;
+}
+.tm-style-tile {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.02);
+  position: relative;
+}
+.tm-style-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  min-height: 30px;
+}
+.tm-style-val {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 4px 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+.tm-style-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  position: relative;
+}
+.tm-style-bar i {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--c0);
+}
+.tm-style-bar i.neg,
+.lg-style-bar i.neg {
+  background: var(--c3);
+}
+.tm-style-bar b,
+.lg-style-bar b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text);
+  opacity: 0.7;
+}
+.tm-style-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 8px;
+}
+.tm-style-rank {
+  font-size: 12px;
+  color: var(--dim);
+}
+.tm-style-more {
+  font-size: 11.5px;
+  color: var(--dim);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tm-style-more:hover {
+  color: var(--c0);
+}
+
+/* Team page: pitch drawings (attack lanes, pass network), home/away table */
+.tm-pitch-bg {
+  fill: #132d25;
+}
+[data-theme="light"] .tm-pitch-bg {
+  fill: #e8f2ea;
+}
+.tm-pl {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 2;
+}
+[data-theme="light"] .tm-pl {
+  stroke: rgba(0, 0, 0, 0.2);
+}
+.tm-pl-strong {
+  stroke: rgba(208, 113, 138, 0.6);
+  stroke-dasharray: 8 6;
+}
+.tm-lane-t {
+  fill: var(--text);
+  font: 800 38px var(--font);
+}
+.tm-lane-s {
+  fill: var(--dim);
+  font: 600 22px var(--font);
+}
+.tm-arrow {
+  stroke: #94a3b8;
+  stroke-width: 4;
+}
+.tm-node {
+  fill: #132d25;
+  stroke: var(--c0);
+  stroke-width: 4;
+}
+[data-theme="light"] .tm-node {
+  fill: #fff;
+}
+.tm-node-t {
+  fill: var(--text);
+  font: 700 22px var(--font);
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--bg) 92%, transparent);
+  stroke-width: 5px;
+}
+[data-theme="light"] .tm-node-t {
+  stroke: rgba(255, 255, 255, 0.9);
+}
+.tm-ha-table td,
+.tm-ha-table th {
+  padding: 8px 10px;
+  text-align: center;
+}
+.tm-ha-table td:first-child {
+  text-align: left;
+  color: var(--dim);
+}
+.tm-ha-best {
+  color: var(--c0);
+  font-weight: 800;
+}
+
+/* Teams page measure and plot pickers: the site's dropdown, wider, taller menu with group headings */
+.lg-style-pick .custom-select {
+  min-width: 340px;
+  max-width: 100%;
+}
+.lg-style-pick .custom-select-menu {
+  max-height: 420px;
+}
+@media (max-width: 640px) {
+  .lg-style-pick .custom-select {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* Open dropdown menus: nearly opaque, so the page behind does not show through the list */
+.custom-select-menu {
+  background: var(--surface-2);
+}
+[data-theme="light"] .custom-select-menu {
+  background: rgba(255, 255, 255, 0.98);
+}
+.custom-select-item {
+  font-size: 13.5px;
+}
+
+/* Phone: the form charts draw on a half-width canvas (ov-narrow) with bigger labels; pass network names grow too */
+.ov-narrow .ov-axis,
+.ov-narrow .ov-avg-lbl {
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .tm-node-t {
+    font-size: 34px;
+    stroke-width: 7px;
+  }
+}
+
+/* Compare header: the "Limited sample" chip under a player's team line */
+.cph-warn {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+/* Explore: what the list is ordered by */
+.explore-order-note {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dim);
+  margin: 0 0 4px;
+  max-width: 70ch;
+}
+.explore-adjusted {
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Links inside a page's intro line (team page: "full table") */
+.hero-desc a {
+  color: var(--c0);
+  text-decoration: none;
+}
+.hero-desc a:hover {
+  text-decoration: underline;
+}
+
+#player-missing .state-card {
+  margin-top: 14px;
+}
+
+/* Phone: a bar's label and value sit above the bar, so long labels are not cut off */
+@media (max-width: 640px) {
+  .fc-bar-row {
+    grid-template-columns: 1fr auto;
+    gap: 5px 10px;
+  }
+  .fc-bar-lbl {
+    white-space: normal;
+  }
+  .fc-bar-val {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .fc-bar-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

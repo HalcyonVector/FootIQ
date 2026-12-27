@@ -1,0 +1,284 @@
+/* ══ Light theme: the parts that were drawn for a dark page ══ */
+[data-theme="light"] .dd-selected,
+[data-theme="light"] .filter-select,
+[data-theme="light"] .custom-select-btn,
+[data-theme="light"] .main-search-box input {
+  background-color: #fff;
+  border-color: rgba(15, 23, 42, 0.45);
+}
+[data-theme="light"] .dd-selected:hover,
+[data-theme="light"] .custom-select-btn:hover {
+  border-color: rgba(15, 23, 42, 0.7);
+}
+[data-theme="light"] .main-search-box input:focus {
+  border-color: var(--c0);
+}
+[data-theme="light"] .dd-menu,
+[data-theme="light"] .search-results {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+}
+[data-theme="light"] .custom-select-menu {
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+}
+[data-theme="light"] .dd-item,
+[data-theme="light"] .result-item,
+[data-theme="light"] .custom-select-item {
+  border-bottom-color: rgba(15, 23, 42, 0.07);
+}
+[data-theme="light"] .dd-item:hover,
+[data-theme="light"] .result-item:hover,
+[data-theme="light"] .custom-select-item:hover {
+  background: rgba(15, 23, 42, 0.05);
+  color: var(--text);
+}
+[data-theme="light"] .ov-dot-goal {
+  fill: var(--text);
+}
+[data-theme="light"] .ov-dot-assist {
+  stroke: var(--text);
+}
+[data-theme="light"] .ov-dot-goal-sw {
+  background: var(--text);
+}
+[data-theme="light"] .ov-dot-assist-sw {
+  border-color: var(--text);
+}
+[data-theme="light"] .ov-avg {
+  stroke: rgba(15, 23, 42, 0.6);
+}
+[data-theme="light"] .ov-grid {
+  stroke: rgba(15, 23, 42, 0.1);
+}
+[data-theme="light"] .tm-style-bar,
+[data-theme="light"] .lg-style-bar {
+  background: rgba(15, 23, 42, 0.08);
+}
+[data-theme="light"] .search-card,
+[data-theme="light"] .search-card:hover,
+[data-theme="light"] .search-card.glass-card,
+[data-theme="light"] .search-card.glass-card:hover {
+  box-shadow: 0 12px 36px rgba(15, 23, 42, 0.1) !important;
+}
+[data-theme="light"]:not(:has(.land)) .nav-page-menu {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(15, 23, 42, 0.18);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+}
+[data-theme="light"]:not(:has(.land)) .nav-page-select-btn {
+  background: #fff;
+  border-color: rgba(15, 23, 42, 0.45);
+}
+[data-theme="light"] .slot-search,
+[data-theme="light"] .slot-season-sel {
+  background-color: #fff;
+  border-color: rgba(15, 23, 42, 0.45);
+}
+
+/* ══ Shared chrome ══ */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 1000;
+  background: var(--c0);
+  color: var(--on-accent);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 10px;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.icon-btn:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+[data-theme="light"] .i-moon,
+[data-theme="dark"] .i-sun,
+body:not([data-theme]) .i-sun {
+  display: none;
+}
+.nav-links a {
+  color: var(--dim);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 10px 0;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.nav-links a:hover {
+  color: var(--text);
+}
+.nav-links a.active {
+  color: var(--text);
+  border-bottom-color: var(--c0);
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+.nav-fresh {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Changing tabs is instant: no cross-fade and no entrance, so nothing moves while the new page is busy loading its data */
+
+/* Competition logos are drawn for a light ground, so menus give them one */
+.dd-selected img,
+.dd-item img {
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 2px 0 0 !important;
+  padding: 2px;
+  border-radius: 4px;
+  background: var(--plate);
+  object-fit: contain;
+}
+.cov-table td:nth-child(2) {
+  white-space: nowrap;
+}
+.ov-avg-lbl {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.ov-svg:not(.ov-pitch) {
+  overflow: visible;
+}
+.fc-radar-narrow .fc-t-lg {
+  font-size: 18px;
+}
+.fc-radar-narrow .fc-t-dim {
+  font-size: 15px;
+}
+
+/* ══ Page headers in their page's colour ══
+   The band runs to both edges of the window and arrives the way its scene does on the landing page. */
+.hero.kit {
+  --on: var(--ink);
+  text-align: left;
+  padding: 56px 0 52px;
+  margin-bottom: 28px;
+  color: var(--on);
+}
+.kit::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background: var(--kit);
+}
+.kit-sand {
+  --kit: var(--sand);
+}
+.kit-moss {
+  --kit: var(--moss);
+}
+.kit-paper {
+  --kit: var(--paper);
+}
+.kit-teal {
+  --kit: var(--teal);
+}
+.kit-grass {
+  --kit: var(--grass);
+}
+.hero.kit-teal,
+.hero.kit-grass {
+  --on: #fff;
+}
+.kit .hero-title {
+  font-size: clamp(50px, 7vw, 88px);
+  font-stretch: 66%;
+  line-height: 0.92;
+  margin-bottom: 14px;
+  color: var(--on);
+}
+.kit .hero-desc {
+  max-width: 36em;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--on);
+}
+.kit .hero-desc a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.kit .hero-kicker {
+  color: var(--on);
+}
+.kit .search-card-label {
+  justify-content: flex-start;
+  text-align: left;
+}
+.kit .search-card {
+  margin: 0;
+  text-align: left;
+  color: var(--text);
+}
+@media (min-width: 980px) {
+  .kit:has(.search-card.glass-card) {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: 0 56px;
+  }
+  .kit:has(.search-card.glass-card) > * {
+    grid-column: 1;
+  }
+  .kit > .hero-title {
+    align-self: end;
+  }
+  .kit:has(.search-card.glass-card) > .search-card {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+}
+@media (max-width: 820px) {
+  .hero.kit {
+    padding: 30px 0 28px;
+    margin-bottom: 18px;
+  }
+  .kit .hero-desc {
+    font-size: 16px;
+  }
+  .kit .search-card {
+    margin-top: 20px;
+  }
+}

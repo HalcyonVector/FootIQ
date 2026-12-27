@@ -1,0 +1,461 @@
+/* ══ Bigger boxes ══
+   A wider column, and cards that use all of it. */
+[style*="--pc:"] {
+  color: var(--pc);
+}
+.ov-table [style*="--pc:"],
+.scr-val[style*="--pc:"] {
+  color: color-mix(in srgb, var(--pc) 62%, #fff);
+}
+[data-theme="light"] :is([style*="--pc:"], .scr-val[style*="--pc:"], .ov-table [style*="--pc:"]) {
+  color: color-mix(in srgb, var(--pc) 52%, var(--ink));
+}
+[data-theme="light"] .cov-table td.cov-warn {
+  color: #7d5a0c;
+}
+[data-theme="light"] .scr-rel {
+  color: #7d5a0c;
+  background: rgba(125, 90, 12, 0.08);
+  border-color: rgba(125, 90, 12, 0.35);
+}
+/* keyboard focus stays visible on the fields that only changed their border */
+:is(input, select):focus-visible {
+  outline: 2px solid var(--c0) !important;
+  outline-offset: 2px;
+}
+.compare-slot[data-idx="1"] .slot-label {
+  color: color-mix(in srgb, var(--c1) 76%, var(--text));
+}
+.hero.kit {
+  padding: 40px 0 38px;
+  margin-bottom: 22px;
+}
+.kit .hero-desc {
+  font-size: 18px;
+}
+.kit .filter-group label {
+  font-size: 14px;
+}
+.kit .custom-select-trigger {
+  min-height: 50px;
+  font-size: 16px;
+}
+.slot-label {
+  font-size: 15px;
+  font-weight: 700;
+}
+.compare-slot {
+  padding: 22px;
+}
+.slot-dd-sel,
+.slot-season-sel,
+.slot-dd-item {
+  font-size: 15px;
+}
+.slot-dd-sel,
+.slot-season-sel {
+  min-height: 48px;
+}
+.add-more-row {
+  align-items: center;
+}
+.add-more-hint {
+  font-size: 14px;
+}
+.add-more-row .compare-go-btn {
+  margin: 0 0 0 auto;
+}
+.section-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+.section-intro p {
+  font-size: 15px;
+  color: var(--dim);
+}
+.scout-matches-list {
+  max-width: none;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+  gap: 10px 14px;
+}
+.scout-match-meta {
+  white-space: normal;
+}
+.scout-match-also {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.scout-matches-list > :not(.scout-match-card) {
+  grid-column: 1/-1;
+}
+.lg-style-pick .custom-select {
+  width: 380px;
+  max-width: 100%;
+}
+.explore-order-note {
+  max-width: none;
+  margin: 0 0 4px;
+  text-align: left;
+}
+.slot-player-card {
+  min-height: 96px;
+}
+.slot-placeholder {
+  font-size: 15px;
+}
+#tm-tiles {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.tm-style-foot {
+  flex-wrap: nowrap;
+}
+.cov-table {
+  font-size: 15px;
+}
+.cov-table :is(th, td) {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+.tm-style {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+}
+.tm-style-group {
+  flex: var(--n) 1 calc(var(--n) * 150px);
+  max-width: 100%;
+}
+.tm-style-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+  gap: 10px;
+}
+.ov-col > .ov-card:last-child {
+  flex: 1;
+}
+.ov-two:has(> .ov-card[style*="none"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1100px) {
+  .ov-tiles:has(> :nth-child(13):last-child) {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1300px) {
+  .tm-tables {
+    display: grid;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .tm-tables .ov-card {
+    height: 100%;
+  }
+  .tm-tables .ov-table {
+    min-width: 0 !important;
+  }
+  .tm-tables :is(th, td) {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+}
+@media (max-width: 1100px) {
+  .tm-style-group {
+    flex-basis: 100%;
+  }
+  .tm-style-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  #tm-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hero.kit {
+    padding: 26px 0 24px;
+    margin-bottom: 16px;
+  }
+  .kit .hero-desc {
+    font-size: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .scout-match-card {
+    display: grid;
+    grid-template-columns: 24px 44px minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    padding: 12px 14px;
+  }
+  .scout-match-rank {
+    width: auto;
+    font-size: 15px;
+    text-align: left;
+  }
+  .scout-match-photo {
+    width: 44px;
+    height: 44px;
+  }
+  .scout-match-score {
+    margin-left: 0;
+    order: 0;
+  }
+  .scout-match-info {
+    order: 0;
+  }
+  .scout-match-cta {
+    order: 0;
+    grid-column: 3/-1;
+    justify-self: start;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .scout-match-name {
+    display: block;
+  }
+  .scout-match-age {
+    white-space: nowrap;
+  }
+  #scout-filters .filter-group {
+    width: auto;
+  }
+  .compare-slot {
+    flex-basis: 100%;
+    padding: 16px;
+  }
+  .add-more-row {
+    flex-wrap: wrap;
+  }
+  .add-more-btn {
+    white-space: nowrap;
+  }
+  .add-more-row .compare-go-btn {
+    flex: 1 0 100%;
+    margin: 6px 0 0;
+    padding-left: 0;
+    padding-right: 0;
+    text-align: center;
+  }
+  .tm-style-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tm-style-tile {
+    padding: 10px 11px;
+  }
+  .tm-style-more {
+    display: none;
+  }
+}
+
+/* ══ Changing tab ══
+   Each page arrives its own way, after what it does (which way the visitor is going: static/js/tabs.js):
+     Player Stats  the pitch rolls down
+     Compare       the colour closes in from both sides and the two players slide in to face each other
+     Teams         the colour rises and the bars grow to their values
+     Scout         the colour opens out from the middle and the matches drop from the player they resemble
+     Explore       the colour sweeps across and the ranking files in, first place first
+     landing page  the page being left falls onto the pitch below it, and the camera swoops down (landing.js)
+   Everything moves by transform and opacity, which the graphics card draws by itself, so it stays smooth while the new page
+   is still loading its data. (The first version cut the colour with clip-path: redrawn every frame, it stuttered.) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .navbar {
+    view-transition-name: navbar;
+  }
+  .kit::before {
+    view-transition-name: band;
+  }
+  .hero.kit {
+    view-transition-name: head;
+  }
+  .falling .hero.kit {
+    view-transition-name: none;
+  }
+  .falling .kit::before {
+    view-transition-name: none;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.42s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  ::view-transition-group(head) {
+    z-index: 1;
+  } /* the title rides above the colour */
+  ::view-transition-group(navbar) {
+    z-index: 2;
+  }
+  ::view-transition-old(navbar) {
+    display: none;
+  }
+  ::view-transition-new(navbar) {
+    animation: none;
+  }
+  ::view-transition-old(*) {
+    animation: vt-out 0.1s linear both;
+  }
+  ::view-transition-new(*) {
+    animation: vt-in 0.24s 0.1s ease-out both;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(head) {
+    animation: vt-rise 0.42s 0.12s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  ::view-transition-old(band),
+  ::view-transition-new(band) {
+    height: 100%;
+    width: 100%;
+  }
+  ::view-transition-old(band) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(band) {
+    transform-origin: 0 50%;
+    animation: vt-wide 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html:has(.kit-grass)::view-transition-new(band) {
+    transform-origin: 50% 0;
+    animation-name: vt-tall;
+  }
+  html:has(.kit-moss)::view-transition-new(band) {
+    transform-origin: 72% 50%;
+  }
+  html:has(#lg-style)::view-transition-new(band) {
+    transform-origin: 50% 100%;
+    animation-name: vt-tall;
+  }
+  html:has(.kit-sand)::view-transition-new(band) {
+    transform-origin: 50% 50%;
+  }
+  html:has(.kit-sand)::view-transition-new(band):not(:only-child) {
+    animation: none;
+  }
+  html:has(.kit-sand)::view-transition-old(band) {
+    z-index: 1;
+    transform-origin: 50% 50%;
+    animation: vt-shut 0.46s cubic-bezier(0.5, 0, 0.2, 1) both;
+  }
+
+  html:active-view-transition-type(to-home)::view-transition-new(root) {
+    animation: none;
+  }
+  html:active-view-transition-type(to-home)::view-transition-old(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    transform-origin: 50% 60%;
+    animation: vt-fall 0.72s cubic-bezier(0.5, 0, 0.75, 0.6) both;
+  }
+  html:active-view-transition-type(from-home)::view-transition-old(root) {
+    animation: vt-dive 0.3s ease-in both;
+  }
+
+  .arriving .compare-slot[data-idx="0"] {
+    animation: from-left 0.6s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .arriving .compare-slot[data-idx="1"] {
+    animation: from-right 0.6s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .arriving .lg-style-bar i {
+    transform-origin: 0 50%;
+    animation: grow 0.7s calc(0.12s + var(--i, 0) * 22ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .arriving #scout-matches-list .scout-match-card {
+    animation: deal 0.5s calc(0.1s + min(var(--i, 0), 11) * 38ms) cubic-bezier(0.22, 1, 0.36, 1)
+      both;
+  }
+  .arriving #explore-list .scout-match-card {
+    animation: file-in 0.5s calc(0.1s + min(var(--i, 0), 11) * 38ms) cubic-bezier(0.22, 1, 0.36, 1)
+      both;
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+@keyframes vt-wide {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes vt-tall {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes vt-shut {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes vt-fall {
+  from {
+    transform: perspective(1100px);
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: perspective(1100px) translateY(-4%) rotateX(42deg) scale(0.2);
+  }
+}
+@keyframes vt-dive {
+  to {
+    opacity: 0;
+    transform: scale(1.22);
+  }
+}
+@keyframes from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-90px);
+  }
+}
+@keyframes from-right {
+  from {
+    opacity: 0;
+    transform: translateX(90px);
+  }
+}
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(-34px);
+  }
+}
+@keyframes file-in {
+  from {
+    opacity: 0;
+    transform: translateX(-46px);
+  }
+}

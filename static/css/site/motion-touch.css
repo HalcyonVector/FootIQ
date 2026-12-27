@@ -1,0 +1,279 @@
+/* ── Respect "reduce motion" ── the entrance fade-ups and
+   chart bars are all real animation-driven
+   repaints; a phone honoring the OS-level "reduce motion" setting (an
+   accessibility preference, and one some people set specifically to save
+   battery) should get near-instant transitions instead, not skip straight
+   to reduced visuals while still paying the animation cost. Standard
+   "kill switch" pattern: forces every animation/transition to ~0 duration
+   so elements still reach their correct end state, just without motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ══ Player Overview (stat line, form, shot map, heatmap, career) ══ */
+.ov-section {
+  padding: 20px 24px;
+  margin-top: 18px;
+}
+/* while a block is loading it keeps its footprint: content hidden, a label in its place */
+.ov-loading {
+  position: relative;
+  min-height: 640px;
+}
+.ov-card.ov-loading {
+  min-height: 440px;
+}
+.ov-loading > * {
+  visibility: hidden;
+}
+.ov-loading::after {
+  content: attr(data-loading);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 14px;
+  animation: ov-pulse 1.4s ease-in-out infinite;
+}
+@keyframes ov-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.ov-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+  margin: 6px 0 16px;
+}
+.ov-tile {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.ov-tile-val {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  line-height: 1.1;
+}
+.ov-tile-sep {
+  color: var(--muted);
+  font-weight: 500;
+  margin: 0 2px;
+}
+.ov-tile-lbl {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--dim);
+  margin-top: 3px;
+}
+.ov-tile-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.ov-insights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin-bottom: 16px;
+}
+.ov-insights:empty {
+  display: none;
+}
+.ov-ins-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.ov-good {
+  color: #6cc79d;
+}
+.ov-bad {
+  color: #e8a39c;
+}
+[data-theme="light"] .ov-good,
+[data-theme="light"] .lg-pos-gd {
+  color: #1f7a55;
+}
+[data-theme="light"] .ov-bad,
+[data-theme="light"] .lg-neg-gd {
+  color: #b0413a;
+}
+.ov-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ov-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 6px 5px 12px;
+  border-radius: 20px;
+  border: 1px solid;
+}
+.ov-chip b {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 12px;
+  color: #fff;
+}
+.ov-chip-good {
+  background: rgba(79, 178, 134, 0.08);
+  border-color: rgba(79, 178, 134, 0.3);
+  color: var(--text);
+}
+.ov-chip-good b {
+  background: #2f7a57;
+}
+.ov-chip-bad {
+  background: rgba(216, 99, 92, 0.08);
+  border-color: rgba(216, 99, 92, 0.3);
+  color: var(--text);
+}
+.ov-chip-bad b {
+  background: #b84f4a;
+}
+.ov-ins-note {
+  flex-basis: 100%;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ov-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-top: 14px;
+  min-width: 0;
+}
+.ov-card-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.ov-card-title span {
+  color: var(--muted);
+  font-weight: 500;
+  margin-left: 6px;
+}
+.ov-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.ov-two .ov-card {
+  margin-top: 14px;
+}
+/* Touch screens: bigger targets for the small chips and in-table team links (fingers are less precise than a mouse) */
+@media (pointer: coarse) {
+  .hint-btn {
+    min-height: 38px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  td a,
+  .team-link {
+    display: inline-block;
+    padding: 9px 0;
+  }
+  .credit-name {
+    display: inline-block;
+    padding: 8px 2px;
+  }
+  .footer-credits .credit-name {
+    padding: 3px 1px;
+  } /* the footer: keep its lines close together */
+}
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 28px 20px;
+  color: var(--muted);
+}
+.state-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+.state-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-width: 460px;
+}
+.state-btn {
+  margin-top: 6px;
+  background: rgba(208, 113, 138, 0.14);
+  border: 1px solid rgba(208, 113, 138, 0.45);
+  color: #f3bcc7;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.state-btn:hover {
+  background: rgba(208, 113, 138, 0.26);
+}
+.state-error .state-title {
+  color: #e9b3ac;
+}
+.charts-loading .state-card {
+  width: 100%;
+}
+.custom-select-group {
+  padding: 10px 12px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  pointer-events: none;
+}
+.custom-select-group:not(:first-child) {
+  margin-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.fc-quad {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--muted);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.quad-question {
+  margin-top: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.ov-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+} 

@@ -1,0 +1,310 @@
+/* ═══════════════════════════════════════════════════════════════
+   FootIQ: shared styles. The two opening pages add home.css.
+   The ground is a pitch under floodlights: deep green, chalk-white lines, one rose accent.
+   ═══════════════════════════════════════════════════════════════ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  color-scheme: dark;
+  --font: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --bg: #17352c; /* the pitch at night */
+  --surface: #1e4137; /* cards */
+  --surface-2: #254b40; /* menus, raised controls */
+  /* the six grounds of the landing page; each page keeps its own in its header. Same in both themes */
+  --grass: #2c5f4b;
+  --mown: #326852;
+  --sage: #bccdb4;
+  --sand: #ebdfc0;
+  --teal: #1f474a;
+  --moss: #93ad90;
+  --paper: #f5f0e4;
+  --ink: #14231c;
+  --gold: #e6c673;
+  --rose: #f0a3b0;
+  --rose-deep: #a8405a;
+  --stage: #0f2a21;
+  --stage-haze: #24503f;
+  --chalk-white: #f5f0e4;
+  --chalk-dim: #c6d5cb;
+  --chalk-faint: rgba(
+    245,
+    240,
+    228,
+    0.26
+  ); /* gold and rose mark things on a dark ground; rose-deep and rival carry white or gold text */
+  --band: rgba(233, 244, 237, 0.018); /* the mown stripes on a drawn pitch */
+  --chalk: rgba(233, 244, 237, 0.26); /* pitch markings */
+  --glass: var(--surface);
+  --border: rgba(226, 244, 234, 0.17);
+  --border-strong: rgba(226, 244, 234, 0.38);
+  --c0: #f0a3b0;
+  --c1: #5f98d9;
+  --c1-text: #a4c6ec;
+  --c2: #dcae45;
+  --c3: #6accb4; /* c0 is the accent; c1..c3 only tell Compare's other players apart */
+  --logo-ball: var(--gold);
+  --on-accent: #17060f;
+  --tint: rgba(240, 163, 176, 0.1); /* hover wash on rows and fields */
+  --plate: #eef4f0; /* light plate under competition logos */
+  --text: #f1f8f3;
+  --dim: #c3d6ca;
+  --muted: #9fb9aa;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --card-fill: var(--surface);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.45);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c0: #a0395a;
+  --c1: #2f6aa8;
+  --c1-text: #2f6aa8;
+  --c2: #85600f;
+  --c3: #1f7561;
+  --on-accent: #fff;
+  --logo-ball: #a0700f;
+  --tint: rgba(160, 57, 90, 0.07);
+  --bg: #f1f5f2;
+  --surface: #fbfdfb;
+  --surface-2: #fff;
+  --glass: var(--surface);
+  --card-fill: var(
+    --surface
+  ); /* set again here: a variable made from another keeps the dark value otherwise */
+  --band: rgba(16, 40, 26, 0.03);
+  --chalk: rgba(16, 40, 26, 0.28);
+  --border: rgba(16, 32, 23, 0.14);
+  --border-strong: rgba(16, 32, 23, 0.42);
+  --text: #101a14;
+  --dim: #3f4d45;
+  --muted: #566259;
+  --shadow: 0 1px 2px rgba(16, 32, 23, 0.08), 0 14px 34px rgba(16, 32, 23, 0.13);
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  scroll-padding-top: 80px;
+  -webkit-tap-highlight-color: rgba(208, 113, 138, 0.18);
+}
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+button,
+a,
+select,
+input,
+summary {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 2px solid var(--c0);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+} /* short pages: the footer rests at the bottom of the window instead of floating mid-screen */
+
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+/* ══ Navbar ══ */
+.navbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 14px 48px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  gap: 16px;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+.nav-logo {
+  display: block;
+  flex-shrink: 0;
+  justify-self: start;
+}
+.nav-right {
+  flex-shrink: 0;
+  justify-self: end;
+}
+.nav-links {
+  display: flex;
+  gap: 24px;
+  justify-self: center;
+  white-space: nowrap;
+}
+.nav-credit {
+  font-size: 12px;
+  color: var(--muted);
+}
+.nav-credit strong {
+  color: var(--dim);
+}
+
+/* ── Mobile page-select ("Player Stats ▾") — hidden on desktop, replaces
+   .nav-links below the 600px breakpoint. Reuses the same glass-dropdown
+   look as the League/Season .custom-dd picker for visual consistency. ── */
+.nav-page-select {
+  display: none;
+  position: relative;
+  justify-self: center;
+}
+.nav-page-select-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--c0);
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.nav-page-select-btn:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.09);
+}
+.nav-page-select .dd-arrow {
+  transition: transform 0.2s;
+}
+.nav-page-select.open .dd-arrow {
+  transform: rotate(180deg);
+}
+.nav-page-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 160px;
+  z-index: 200;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.nav-page-select.open .nav-page-menu {
+  display: block;
+}
+.nav-page-item {
+  display: block;
+  padding: 12px 20px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.nav-page-item:last-child {
+  border-bottom: none;
+}
+.nav-page-item:hover {
+  background: rgba(208, 113, 138, 0.1);
+  color: var(--text);
+}
+
+/* ══ Container ══ */
+.container {
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  position: relative;
+  z-index: 1;
+  flex: 1 0 auto;
+}
+
+.glass-card {
+  /* a solid fill: a blurred backdrop made Chrome fall behind on very tall cards while scrolling;
+     isolation gives the stacking context the dropdown z-index rules below rely on */
+  background: var(--card-fill);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  isolation: isolate;
+  padding: 24px;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    background 0.25s;
+}
+
+/* ══ Hero ══ */
+.hero {
+  text-align: center;
+  padding: 52px 0 40px;
+  position: relative;
+  overflow: visible;
+  /* .search-card's backdrop-filter creates its own stacking context, which
+     traps .search-results' z-index:200 inside it — without this, a later
+     unpositioned sibling section (e.g. a profile/target/results section
+     rendered below the search box) paints OVER the dropdown regardless of
+     that z-index, since z-index only matters within its own trapped context.
+     Elevating .hero itself (not just the dropdown) fixes it at the level
+     where the two actually compete for stacking order. */
+  z-index: 5;
+}
+
+.hero-title {
+  font-size: 60px;
+  font-weight: 800;
+  font-stretch: 76%;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.hero-desc {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 28px;
+}

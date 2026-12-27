@@ -13,7 +13,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "$zero" ] && continue          # deleting a branch
   if [ "$remote_sha" = "$zero" ]; then
     run=1
-  elif git diff --name-only "$remote_sha" "$local_sha" | grep -qE '^(static/|templates/|site/|core/|app\.py)'; then
+  elif git diff --name-only "$remote_sha" "$local_sha" | grep -qE '^(static/|templates/|site/|core/|routes/|visuals/|app\.py|server\.py)'; then
     run=1
   fi
 done

@@ -42,8 +42,9 @@ HEAD_INJECT = '<script>window.FOOTIQ_STATIC=true;</script><script src="/static/j
 
 def build_pages() -> None:
     import app as flask_app
+    import server
 
-    flask_app._ensure_warm_started = lambda: None  # rendering pages needs no data, so don't load any
+    server._ensure_warm_started = lambda: None  # rendering pages needs no data, so don't load any
     client = flask_app.app.test_client()
     for name, route in PAGES.items():
         html = client.get(route).get_data(as_text=True)

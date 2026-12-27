@@ -13,6 +13,7 @@ ignore = [
 
 [lint.per-file-ignores]
 "core/advanced/teams.py" = ["B023"] # the helper is only called inside the same pass of the loop
-"app.py" = ["E402"] # startup settings must run before the imports that read them
+"app.py" = ["I001"] # server comes first, it starts the boot clock
+"server.py" = ["E402"] # the boot clock starts before the other imports
 "scraping/*.py" = ["E402"] # imports need the project folder on sys.path first
 "tests/test_overview.py" = ["E402"] # imported next to the tests that use it

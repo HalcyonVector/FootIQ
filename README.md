@@ -109,7 +109,7 @@ Coverage is Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Championship,
 | Analysis | Python, pandas, numpy, pyarrow (Hive-partitioned parquet) |
 | Scraping | soccerdata, SeleniumBase (undetected Chrome) |
 | Backend | Flask, Flask-CORS, Flask-Compress, gunicorn |
-| Charts | Client-side SVG (`static/js/charts.js`) drawn from JSON specs built in `visuals/specs.py` |
+| Charts | Client-side SVG (`static/js/charts/`) drawn from JSON specs built in `visuals/` |
 | Frontend | HTML, CSS and vanilla JS, no build step |
 | Testing | pytest, Playwright (headless Chrome chart check) |
 
@@ -164,7 +164,9 @@ The raw match cache is about 1.3 MB of JSON per match. On Windows the weekly upd
 
 ```
 FootIQ/
-├── app.py                       Flask routes, warm-up and in-memory chart cache
+├── app.py                       Entry point
+├── server.py                    Flask app, warm-up and in-memory chart cache
+├── routes/                      The pages and API, one module per area
 ├── core/
 │   ├── position.py               Position-group classification
 │   ├── media.py                  Player photos, team colours
@@ -187,7 +189,7 @@ FootIQ/
 │       ├── store.py               Lazy-loaded parquet access and memory trimming
 │       ├── extras.py              Precomputed home-page facts, Breakout players, metric reliability and coverage (extras.json)
 │       └── lookup.py              Player search index
-├── visuals/specs.py             JSON chart specs for every tab, Combination Play and Compare
+├── visuals/                     JSON chart specs for every tab, Combination Play and Compare
 ├── scraping/                    Scraper, parquet builders, data release, weekly update, health check
 ├── templates/, static/          Pages, stylesheet and vanilla JS
 ├── deploy/                      Hosting notes, the static front end builder, the live check and the chart check

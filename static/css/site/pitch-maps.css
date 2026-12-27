@@ -1,0 +1,366 @@
+/* heatmap with the pass map under it, so the column matches the shot map's height */
+.ov-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ov-pitch {
+  border-radius: 10px;
+}
+.ov-grass {
+  fill: #132d25;
+}
+[data-theme="light"] .ov-grass {
+  fill: #e7f3ec;
+}
+.ov-line {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 2;
+}
+[data-theme="light"] .ov-line {
+  stroke: rgba(15, 23, 42, 0.3);
+}
+.ov-spot {
+  fill: rgba(255, 255, 255, 0.5);
+}
+.ov-arrow {
+  stroke: rgba(255, 255, 255, 0.4);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ov-goalframe {
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 3;
+}
+.ov-shot {
+  transition: fill-opacity 0.15s;
+}
+.ov-shot:hover {
+  fill-opacity: 1;
+}
+.ov-grid {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 1;
+}
+.ov-axis {
+  fill: var(--muted);
+  font-size: 10px;
+}
+.ov-avg {
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+.ov-avg-lbl {
+  fill: var(--dim);
+  font-size: 10px;
+}
+.ov-bar {
+  transition: opacity 0.15s;
+}
+.ov-bar:hover {
+  opacity: 0.75;
+}
+.ov-dot-goal {
+  fill: #fff;
+}
+.ov-dot-assist {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+.ov-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--dim);
+  align-items: center;
+}
+.ov-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.ov-legend-note {
+  color: var(--muted);
+}
+.ov-sw {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.ov-dot-goal-sw {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  display: inline-block;
+}
+.ov-dot-assist-sw {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.6px solid #fff;
+  display: inline-block;
+}
+.ov-toggles {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.ov-toggles button {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  color: var(--dim);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.ov-toggles button:hover {
+  border-color: rgba(208, 113, 138, 0.4);
+  color: var(--text);
+}
+.ov-toggles button.active {
+  background: rgba(208, 113, 138, 0.15);
+  border-color: rgba(208, 113, 138, 0.5);
+  color: var(--c0);
+}
+.ov-shot-sum {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--dim);
+}
+.ov-shot-sum b {
+  color: var(--text);
+}
+.ov-sub-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 14px 0 6px;
+}
+.ov-sub-title span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.ov-empty {
+  color: var(--muted);
+  font-size: 13px;
+  padding: 18px 0;
+}
+.ov-table-wrap {
+  overflow-x: auto;
+}
+.ov-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 560px;
+}
+.ov-table th {
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 700;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.ov-table td {
+  text-align: right;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ov-table th:nth-child(-n + 3),
+.ov-table td:nth-child(-n + 3) {
+  text-align: left;
+}
+.ov-table tbody tr:hover {
+  background: rgba(208, 113, 138, 0.05);
+}
+@media (max-width: 900px) {
+  .ov-two {
+    grid-template-columns: 1fr;
+  }
+  .ov-section {
+    padding: 16px 14px;
+  }
+  .ov-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+  .ov-tile-val {
+    font-size: 21px;
+  }
+}
+
+/* ── Profile header extras: limited-sample badge, season switcher ── */
+.warn-chip {
+  color: #e6c673;
+  border-color: rgba(230, 198, 115, 0.35);
+  background: rgba(230, 198, 115, 0.08);
+  cursor: help;
+}
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.profile-actions:has(#season-switch-slot:empty) #season-switch-slot {
+  display: none;
+}
+.season-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.season-switch select {
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.season-switch select:hover,
+.season-switch select:focus {
+  border-color: rgba(208, 113, 138, 0.5);
+  outline: none;
+}
+.season-switch select option {
+  background: var(--surface-2);
+  color: #f1f5f9;
+}
+@media (max-width: 600px) {
+  .season-switch {
+    flex-wrap: wrap;
+  }
+  .season-switch select {
+    width: 100%;
+  }
+}
+
+/* ── Compare: per-player overview columns ── */
+.cmp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+.cmp-col {
+  min-width: 0;
+}
+.cmp-col-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.cmp-col-title[data-idx="0"] {
+  color: var(--c0);
+}
+.cmp-col-title[data-idx="1"] {
+  color: var(--c1-text);
+}
+.cmp-col-title[data-idx="2"] {
+  color: var(--c2);
+}
+.cmp-col-title[data-idx="3"] {
+  color: var(--c3);
+}
+
+/* ── Profile: similar players ── */
+.sim-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.sim-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  transition: border-color 0.2s;
+}
+.sim-card:hover {
+  border-color: rgba(208, 113, 138, 0.45);
+}
+.sim-score {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--c0);
+  line-height: 1;
+}
+.sim-score small {
+  font-size: 13px;
+  font-weight: 600;
+  margin-left: 1px;
+}
+.sim-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  text-decoration: none;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sim-name:hover {
+  color: var(--c0);
+}
+.sim-meta {
+  font-size: 12px;
+  color: var(--dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sim-dim {
+  color: var(--muted);
+}
+.sim-compare,
+.sim-more {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c0);
+  text-decoration: none;
+}
+.sim-compare {
+  margin-top: 8px;
+}
+.sim-compare:hover,
+.sim-more:hover {
+  text-decoration: underline;
+}
+.sim-more {
+  margin-left: auto;
+}

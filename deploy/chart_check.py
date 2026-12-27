@@ -5,7 +5,7 @@
     py -3 -X utf8 deploy/chart_check.py https://footiq-app.vercel.app
     py -3 -X utf8 deploy/chart_check.py --phone-only           # or --desktop-only
 
-The Python tests only cover the server. A chart is drawn by static/js/charts.js in the browser, and a
+The Python tests only cover the server. A chart is drawn by static/js/charts/ in the browser, and a
 mistake there (one renderer referring to a variable that only exists in another) turned every pass map
 into "This chart could not be drawn" while all the tests passed. This opens the pages people use,
 clicks through every tab, every team plot and every player-type plot, and counts:

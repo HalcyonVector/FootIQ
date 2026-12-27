@@ -2,8 +2,8 @@
 
 import pandas as pd
 
-import app as app_module
 from core.advanced import config, explore, quadrants
+from routes import scope
 
 
 def _df():
@@ -63,15 +63,15 @@ def test_quadrant_plot_honours_top5(monkeypatch):
 
 
 def test_percentile_scope_top5_needs_a_top5_player():
-    assert app_module._parse_scope({"scope": "top5"}, "Premier League") == "top5"
-    assert app_module._parse_scope({"scope": "top5"}, "Eredivisie") == "all"  # not in the pool, so no top-5 ranking
-    assert app_module._parse_scope({"scope": "league"}, "Eredivisie") == "league"
-    assert app_module._parse_scope({}, "Premier League") == "all"
+    assert scope._parse_scope({"scope": "top5"}, "Premier League") == "top5"
+    assert scope._parse_scope({"scope": "top5"}, "Eredivisie") == "all"  # not in the pool, so no top-5 ranking
+    assert scope._parse_scope({"scope": "league"}, "Eredivisie") == "league"
+    assert scope._parse_scope({}, "Premier League") == "all"
 
 
 def test_scoped_df_top5_keeps_only_the_five_leagues():
     df = _df()
-    sub = app_module._scoped_df(df, "La Liga", "top5")
+    sub = scope._scoped_df(df, "La Liga", "top5")
     assert set(sub["league"]) == {"Premier League", "La Liga", "Serie A"}
-    assert app_module._scoped_df(df, "La Liga", "all") is df
-    app_module._SCOPED.clear()
+    assert scope._scoped_df(df, "La Liga", "all") is df
+    scope._SCOPED.clear()

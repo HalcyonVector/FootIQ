@@ -1,0 +1,264 @@
+/* ── Profile header entrance ── */
+#profile-header {
+  animation: fadeUpSmooth 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* ── Score chip pop ── */
+.profile-score {
+  animation: fadeUpSmooth 0.5s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.score-num {
+  transition: transform 0.2s;
+}
+.profile-score:hover .score-num {
+  transform: scale(1.1);
+}
+
+/* ── Percentile table rows ── */
+.pct-table tbody tr {
+  transition: background 0.2s;
+}
+.pct-table tbody tr:hover {
+  background: rgba(208, 113, 138, 0.05);
+}
+
+/* ── Percentile bar fill animation ── */
+.pct-bar-fill {
+  animation: barGrow 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: left;
+}
+@keyframes barGrow {
+  from {
+    width: 0 !important;
+    opacity: 0;
+  }
+}
+
+/* ── Compare score cards ── */
+#score-cards-row > div {
+  animation: fadeUpSmooth 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#score-cards-row > div:nth-child(1) {
+  animation-delay: 0.05s;
+}
+#score-cards-row > div:nth-child(2) {
+  animation-delay: 0.1s;
+}
+#score-cards-row > div:nth-child(3) {
+  animation-delay: 0.15s;
+}
+#score-cards-row > div:nth-child(4) {
+  animation-delay: 0.2s;
+}
+
+/* ── Scout result cards ── */
+#scout-matches-list .glass-card {
+  animation: fadeUpSmooth 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    border-color 0.25s,
+    box-shadow 0.25s,
+    transform 0.25s,
+    background 0.25s;
+}
+#scout-matches-list .glass-card:nth-child(1) {
+  animation-delay: 0.02s;
+}
+#scout-matches-list .glass-card:nth-child(2) {
+  animation-delay: 0.04s;
+}
+#scout-matches-list .glass-card:nth-child(3) {
+  animation-delay: 0.06s;
+}
+#scout-matches-list .glass-card:nth-child(4) {
+  animation-delay: 0.08s;
+}
+#scout-matches-list .glass-card:nth-child(5) {
+  animation-delay: 0.1s;
+}
+#scout-matches-list .glass-card:nth-child(6) {
+  animation-delay: 0.12s;
+}
+#scout-matches-list .glass-card:nth-child(7) {
+  animation-delay: 0.14s;
+}
+#scout-matches-list .glass-card:nth-child(8) {
+  animation-delay: 0.16s;
+}
+#scout-matches-list .glass-card:nth-child(9) {
+  animation-delay: 0.18s;
+}
+#scout-matches-list .glass-card:nth-child(10) {
+  animation-delay: 0.2s;
+}
+#scout-matches-list .glass-card:nth-child(11) {
+  animation-delay: 0.22s;
+}
+#scout-matches-list .glass-card:nth-child(12) {
+  animation-delay: 0.24s;
+}
+#scout-matches-list .glass-card:nth-child(13) {
+  animation-delay: 0.26s;
+}
+#scout-matches-list .glass-card:nth-child(14) {
+  animation-delay: 0.28s;
+}
+#scout-matches-list .glass-card:nth-child(15) {
+  animation-delay: 0.3s;
+}
+#scout-matches-list .glass-card:hover {
+  background: rgba(208, 113, 138, 0.05);
+  border-color: rgba(208, 113, 138, 0.3);
+  transform: translateX(6px);
+}
+
+/* ── Buttons ── */
+.compare-go-btn,
+.add-compare-btn {
+  transition:
+    background 0.25s,
+    box-shadow 0.25s,
+    transform 0.2s,
+    opacity 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.compare-go-btn::after,
+.add-compare-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.compare-go-btn:hover::after,
+.add-compare-btn:hover::after {
+  opacity: 1;
+}
+.compare-go-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* ── Similar player chips ── */
+.sim-chip {
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.sim-chip:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  border-color: rgba(208, 113, 138, 0.4);
+}
+
+/* ── Hub card enhanced ── */
+
+/* ── Insight chips ── */
+.insight-chip {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.insight-chip:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* ── Archetype badge pulse on load ── */
+.archetype-badge {
+  animation: badgePop 0.5s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes badgePop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── Loading spinner ── */
+.spinner {
+  border-color: rgba(208, 113, 138, 0.2);
+  border-top-color: var(--c0);
+  animation: spin 0.7s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Chart cards ── */
+.chart-card {
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s,
+    transform 0.3s;
+}
+.chart-card:hover {
+  border-color: rgba(208, 113, 138, 0.3);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+}
+
+/* ── Footer ── */
+footer {
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+
+.glass-card {
+  position: relative;
+  overflow: visible;
+}
+
+/* ── Charts: consistent square sizing for pizza + archetype ── */
+.visuals-row .chart-img {
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  width: 100%;
+}
+
+/* ── Efficiency chart: wide landscape ── */
+.visuals-row-wide {
+  margin-top: 16px;
+}
+.visuals-row-wide .chart-card {
+  flex: 1;
+}
+.visuals-row-wide .chart-img {
+  aspect-ratio: 5 / 2;
+  object-fit: contain;
+  width: 100%;
+}
+
+/* ══ Phone-specific polish ══ */
+
+/* ── No stuck hover on touch ── a tap has no "mouse leaving" to end a
+   :hover state, so every lift/scale hover effect below would otherwise
+   stay visually "pressed up" after a tap until the user touches somewhere
+   else — looks like a glitch, not a hover. (hover: none) is true for
+   devices that cannot hover at all (touchscreens without an attached
+   mouse/trackpad), so this only neutralizes the effect where it would
+   actually misbehave; a phone/tablet with a real pointer keeps it. Colour
+   and border hover changes are left alone since those don't read as
+   "stuck" the way a raised card does. */
+@media (hover: none) {
+  .glass-card:hover,
+  .feature-card:hover,
+  .stat-item:hover,
+  .step:hover,
+  .league-badge:hover,
+  .hint-btn:hover,
+  .adv-tab-btn:hover,
+  .scout-match-card:hover,
+  .add-compare-btn:hover,
+  .compare-go-btn:hover:not(:disabled),
+  .sim-chip:hover,
+  .insight-chip:hover {
+    transform: none;
+  }
+}
