@@ -53,7 +53,8 @@ def test_minutes_floor_shrinks_with_progress_but_not_below_three_matches():
 
 def test_every_category_module_that_gates_has_the_import():
     """A gate written as gates.gate(n) but with `gates` not imported only fails mid-rebuild."""
-    import importlib, pathlib, re
+    import importlib
+    import pathlib
 
     for f in pathlib.Path(config.__file__).parent.joinpath("categories").glob("*.py"):
         if "gates.gate(" in f.read_text(encoding="utf-8"):

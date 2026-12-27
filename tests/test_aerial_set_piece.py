@@ -1,7 +1,7 @@
 """A header is a set-piece duel when it comes straight from a corner, free kick or throw-in: the
 set-piece tag sits on the delivery, not on the header itself."""
 
-from core.advanced.categories.aerial import compute_aerial, _from_set_piece
+from core.advanced.categories.aerial import _from_set_piece, compute_aerial
 
 
 def _ev(i, typ, minute, second, player, team, quals=(), outcome="Successful", x=90.0):

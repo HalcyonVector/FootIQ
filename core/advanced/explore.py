@@ -8,11 +8,10 @@ core/position.py's grouping) rather than inventing new filtering logic.
 
 import pandas as pd
 
-from core.advanced import config
+from core.advanced import config, stabilize
 from core.advanced.lookup import _clean_age, _clean_minutes, _clean_position
 from core.advanced.metrics_master import CATEGORIES, CATEGORY_ORDER, INVERTED_METRICS
 from core.advanced.percentiles import _percentile_rank
-from core.advanced import stabilize
 from core.position import pos_group
 
 # Categories with a flat, rankable metric list. Excludes final_third (its

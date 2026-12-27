@@ -20,18 +20,20 @@ Decision Making and Final Third need no extraction here — their charts are
 built straight from the already-computed per-player-season row/cohort.
 """
 
-from core.advanced import geometry as g, qualifiers as q, timing
-from core.advanced.carries import NON_TOUCH_TYPES, MAX_CARRY_SECONDS, MIN_CARRY_DISTANCE_UNITS
-from core.advanced.categories.shooting import SHOT_TYPES, is_on_target
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
+from core.advanced import timing
+from core.advanced.carries import MAX_CARRY_SECONDS, MIN_CARRY_DISTANCE_UNITS, NON_TOUCH_TYPES
 from core.advanced.categories.holdup import (
-    MIN_HOLD_SECONDS,
-    MAX_HOLD_SECONDS,
     DANGEROUS_WINDOW_SECONDS,
+    MAX_HOLD_SECONDS,
+    MIN_HOLD_SECONDS,
     OPPONENT_SHOT_TYPES,
-    zone_of,
     _find_hold,
     _is_dangerous_aftermath,
+    zone_of,
 )
+from core.advanced.categories.shooting import SHOT_TYPES, is_on_target
 from core.advanced.possession_chains import trace_forward_by_time
 
 

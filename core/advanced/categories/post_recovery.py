@@ -5,8 +5,9 @@ adjacent" adjacency test as carries.py to find the recovering player's
 resulting action (or chain: recovery -> carry -> pass).
 """
 
-from core.advanced import geometry as g, qualifiers as q
 from core.advanced import gates
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 from core.advanced.carries import NON_TOUCH_TYPES
 

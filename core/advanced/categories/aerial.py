@@ -7,8 +7,9 @@ forward trace determines what happens to the ball next: AQ points
 immediate clearance if there is one), and passes/shots taken off the duel.
 """
 
-from core.advanced import geometry as g, qualifiers as q
 from core.advanced import gates
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 from core.advanced.possession_chains import trace_forward
 

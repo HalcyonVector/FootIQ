@@ -58,7 +58,7 @@ while time.time() < deadline:
     if health and health.get("warm"):
         break
     print(
-        f"  waiting for the app ({'HTTP %s' % status if status else 'no answer'}"
+        f"  waiting for the app ({f'HTTP {status}' if status else 'no answer'}"
         f"{', step: ' + str(health.get('step')) if health else ''})..."
     )
     time.sleep(10)

@@ -27,7 +27,7 @@ import statistics
 import numpy as np
 
 from core.advanced import geometry as g
-from core.advanced.geometry import BOX_X_MIN, BOX_Y_MIN, BOX_Y_MAX, HALF_SPACE_Y_LEFT, HALF_SPACE_Y_RIGHT
+from core.advanced.geometry import BOX_X_MIN, BOX_Y_MAX, BOX_Y_MIN, HALF_SPACE_Y_LEFT, HALF_SPACE_Y_RIGHT
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Shared palette (the JS renderer only ever sees these hex strings)

@@ -11,7 +11,9 @@ assumptions hold across all 5 leagues.
 
 import random
 
-from core.advanced import config, qualifiers as q, raw_loader as rl
+from core.advanced import config
+from core.advanced import qualifiers as q
+from core.advanced import raw_loader as rl
 
 
 def run(n_matches_per_league: int = 60):

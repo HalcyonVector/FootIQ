@@ -20,7 +20,6 @@ non-zero one is written to the log too.
 import argparse
 import ctypes
 import ctypes.wintypes as wt
-import os
 import subprocess
 import sys
 import uuid

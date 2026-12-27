@@ -9,8 +9,9 @@ wants the DEFENSIVE third instead. This module adds the x>=50 attacking-half
 restriction itself, since that's specific to what "half-space" means here.)
 """
 
-from core.advanced import geometry as g, qualifiers as q
 from core.advanced import gates
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 
 P90_KEYS = {

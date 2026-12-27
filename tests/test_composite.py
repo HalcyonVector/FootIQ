@@ -4,7 +4,7 @@ that's the part of this module with actual math to get wrong."""
 
 import pytest
 
-from core.advanced.composite import category_percentile, compute_composite, CATEGORY_WEIGHTS
+from core.advanced.composite import CATEGORY_WEIGHTS, category_percentile, compute_composite
 
 
 def _cat(key: str, percentiles: list[float | None]) -> dict:

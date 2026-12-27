@@ -3,7 +3,7 @@ single-year season-folder-naming conversion."""
 
 import pytest
 
-from core.advanced.config import season_key, LEAGUE_DIR_MAP, match_dir
+from core.advanced.config import LEAGUE_DIR_MAP, match_dir, season_key
 
 
 @pytest.mark.parametrize(

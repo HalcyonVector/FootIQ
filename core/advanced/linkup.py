@@ -8,7 +8,9 @@ same adjacency logic as carries.py so a brief dribble between reception and
 release is captured, not just the immediate next recorded event.
 """
 
-from core.advanced import geometry as g, qualifiers as q, timing
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
+from core.advanced import timing
 from core.advanced.carries import NON_TOUCH_TYPES
 
 MAX_FOLLOWUP_SECONDS = 15.0

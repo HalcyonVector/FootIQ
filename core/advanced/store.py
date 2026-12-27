@@ -32,14 +32,14 @@ visuals/tempo.py both filter on `is not None`, which a NaN silently defeats.
 import gc
 import os
 import threading
+
 import pandas as pd
+import pyarrow as _pa
 import pyarrow.dataset as pa_ds
 import pyarrow.parquet as pq
 from pyarrow.dataset import field as _f
 
 from core.advanced import config
-
-import pyarrow as _pa
 
 _pa.set_cpu_count(1)  # see _read_parquet_lean: cores visible to the process != CPU it may use
 _pa.set_io_thread_count(2)

@@ -79,7 +79,10 @@ def test_every_colour_variable_in_use_is_defined():
 
 def test_the_logo_is_drawn_twice_and_the_icons_are_there():
     """The header and the footer carry the drawn Q, and every icon a page or the manifest names exists."""
-    import json, pathlib, re
+    import json
+    import pathlib
+    import re
+
     import app as flask_app
 
     client = flask_app.app.test_client()

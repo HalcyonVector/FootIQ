@@ -244,6 +244,7 @@ def compute(league: str, season: str, matches=None, players=None, passes=None, d
     """[{team, matches, values: {key: value}, attack}] for one competition-season. The tables can be
     passed in (tests do); otherwise they are read from the stored dataset."""
     import pandas as pd
+
     from core.advanced import store
 
     if matches is None:
@@ -442,6 +443,7 @@ def _season_shots(league: str, season: str):
     """Every shot of one competition-season (shooter, location, xG, situation, body part, big chance)."""
     import pandas as pd
     import pyarrow.dataset as ds
+
     from core.advanced import config, store
 
     dset = store._overview_dataset("shots", config.SHOTS_DIR)
@@ -534,6 +536,7 @@ def pass_network(league: str, season: str, team: str, size: int = 11) -> dict:
     """The team's most-used players placed at the average position of their touches, joined by how
     often they pass to each other (both directions added up), from the link-up pairs."""
     import pyarrow.dataset as ds
+
     from core.advanced import config, store
     from core.advanced.overview import GRID_X, GRID_Y
 
@@ -587,8 +590,9 @@ def pass_network(league: str, season: str, team: str, size: int = 11) -> dict:
 
 def team_shots(league: str, season: str, team: str) -> list[dict]:
     """Every shot by the team's players in that competition-season (location, xG, outcome)."""
-    from core.advanced import config, store
     import pyarrow.dataset as ds
+
+    from core.advanced import config, store
 
     pids = [int(p) for p in team_players(league, season, team)["whoscored_player_id"]]
     dset = store._overview_dataset("shots", config.SHOTS_DIR)

@@ -1,6 +1,7 @@
-import os
 import json
+import os
 from datetime import datetime, timedelta
+
 from config import CACHE_DIR, CACHE_TTL_DAYS
 
 os.makedirs(CACHE_DIR, exist_ok=True)
@@ -17,7 +18,7 @@ def get(key: str):
     if not os.path.exists(p):
         return None
     try:
-        with open(p, "r", encoding="utf-8") as f:
+        with open(p, encoding="utf-8") as f:
             record = json.load(f)
         ts = datetime.fromisoformat(record["ts"])
         if datetime.now() - ts > timedelta(days=CACHE_TTL_DAYS):

@@ -16,9 +16,8 @@ last, so it works whichever order they run in -- and it quietly does nothing
 if the overview data hasn't been built yet.
 """
 
-import os
-
 import math
+import os
 
 import pandas as pd
 import pyarrow.dataset as pa_ds

@@ -47,6 +47,7 @@ def missing_matches() -> dict:
 
 def main() -> None:
     import json
+
     from core.advanced import extras, lookup, store
 
     t0 = time.time()

@@ -5,7 +5,8 @@ mirrored in geometry.defensive_zone() to reuse the same in_box/half_space
 tests as the attacking categories.
 """
 
-from core.advanced import geometry as g, qualifiers as q
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 
 P90_KEYS = {

@@ -10,10 +10,9 @@ import statistics
 
 import pandas as pd
 
-from core.advanced import config
+from core.advanced import config, stabilize
 from core.advanced.categories.final_third import pillar_floor_scores, pillar_per_touch_scores
 from core.advanced.metrics_master import CATEGORIES, CATEGORY_ORDER, INVERTED_METRICS
-from core.advanced import stabilize
 from core.position import pos_group
 
 PILLAR_NAMES = ("shooting", "linkup", "carrying", "ballwinning")

@@ -91,8 +91,8 @@ def build_search_index(df) -> dict:
 
 
 def build_data() -> None:
-    from core.advanced import extras, home_visuals, lookup, store
     import app as flask_app
+    from core.advanced import extras, home_visuals, lookup, store
 
     df = store.get_advanced_df()
     lookup.build_search_index()

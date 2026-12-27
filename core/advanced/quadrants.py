@@ -15,8 +15,7 @@ and the four corner names.
 
 import pandas as pd
 
-from core.advanced import stabilize
-from core.advanced import config
+from core.advanced import config, stabilize
 from core.advanced.lookup import _clean_minutes
 from core.advanced.metrics_master import INVERTED_METRICS
 

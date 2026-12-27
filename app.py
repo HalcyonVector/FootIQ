@@ -14,9 +14,10 @@ _BOOT_T0 = time.time()  # start of this process's imports (reported by /api/heal
 import os
 import threading
 import traceback
-from flask import Flask, render_template, request, jsonify
-from flask_cors import CORS
+
+from flask import Flask, jsonify, render_template, request
 from flask_compress import Compress
+from flask_cors import CORS
 
 from core.advanced import config as advanced_config
 from core.media import get_wikimedia_image
@@ -263,8 +264,10 @@ def _warm_up_in_background() -> None:
 
         _WARM_STATE["timeline"] = []
         progress("import data libraries")
-        import core.media, core.position  # noqa: F401
-        from core.advanced import store as _store_mod, aggregator, lookup  # noqa: F401
+        import core.media
+        import core.position  # noqa: F401
+        from core.advanced import lookup
+        from core.advanced import store as _store_mod  # noqa: F401
 
         _WARM_STATE["heavy_import_s"] = round(time.time() - _WARM_STATE["since"], 1)
         # Open the gate as soon as what a request cannot do without is loaded...
@@ -616,9 +619,9 @@ def _sample_for(player: dict) -> dict:
     """Is this player-season a thin sample (the "Limited sample" chip, and the strengths list's
     "early signs" label)? Judged against the minutes the player's team played in the competition."""
     from core.advanced import store
-    from core.advanced.summary import sample_info
-    from core.advanced.lookup import get_season_progress
     from core.advanced.config import minutes_floor_for
+    from core.advanced.lookup import get_season_progress
+    from core.advanced.summary import sample_info
 
     progress = get_season_progress(player["league"], player["season"])
     floor = minutes_floor_for(progress)
@@ -704,6 +707,7 @@ def _hub_facts() -> dict:
     data); only the 'updated' date is read here, from the release pointer."""
     import json as _json
     from datetime import date
+
     from core.advanced import extras
 
     facts = dict(extras.hub_facts())
@@ -836,10 +840,10 @@ def api_advanced_stats():
         if not raw:
             return jsonify({"player": None, "categories": []})
 
-        from core.advanced.store import get_advanced_df
+        from core.advanced.composite import compute_composite
         from core.advanced.identity import match_to_advanced_row
         from core.advanced.percentiles import build_all_categories
-        from core.advanced.composite import compute_composite
+        from core.advanced.store import get_advanced_df
 
         df = _scoped_df(get_advanced_df(), league, scope)
         if df.empty:
@@ -854,11 +858,10 @@ def api_advanced_stats():
         # header has styled-but-unused CSS for this (.profile-score/.score-num
         # in style.css) that was never wired up on this page.
         composite = compute_composite(categories, raw.get("position", ""))
-        from core.advanced.summary import insights
-
         # How repeatable each metric is from one season to the next, so the page can flag
         # numbers that are mostly noise at a single season's sample.
         from core.advanced import extras
+        from core.advanced.summary import insights
 
         stab = extras.stability()
         for cat in categories:
@@ -1166,15 +1169,15 @@ def api_category_chart():
         if cache_key in _chart_cache:
             return jsonify(_chart_cache[cache_key])
 
-        from core.advanced.store import get_advanced_df, get_chart_events
-        from core.advanced.identity import match_to_advanced_row
         from core.advanced import percentiles as pct_mod
+        from core.advanced.identity import match_to_advanced_row
+        from core.advanced.store import get_advanced_df, get_chart_events
 
         df = _scoped_df(get_advanced_df(), league, scope)
         row = match_to_advanced_row(player_id, league, season, df)
         if row is None:
             return jsonify({"error": "No data for this player/season"}), 404
-        player_name, team = row.get("player_name"), row.get("team_name")
+        player_name = row.get("player_name")
 
         def recs(prefix, fields=None):
             # Reads only this one category's league/season partition,
@@ -1358,11 +1361,11 @@ def api_compare_stats():
         if not (2 <= len(players_in) <= 4):
             return jsonify({"error": "Provide 2-4 players"}), 400
 
-        from core.advanced.store import get_advanced_df
-        from core.advanced.identity import match_to_advanced_row
-        from core.advanced.lookup import _clean_position, _clean_minutes
-        from core.advanced.percentiles import build_all_categories
         from core.advanced.composite import compute_composite
+        from core.advanced.identity import match_to_advanced_row
+        from core.advanced.lookup import _clean_minutes, _clean_position
+        from core.advanced.percentiles import build_all_categories
+        from core.advanced.store import get_advanced_df
         from visuals import specs as sp
 
         df = get_advanced_df()
@@ -1383,7 +1386,8 @@ def api_compare_stats():
             # the Player and Scout pages.
             position = _clean_position(row.get("position"))
             cats = build_all_categories(row, row.get("position", ""), season, df)
-            from core.advanced import store as _store, summary as _summary
+            from core.advanced import store as _store
+            from core.advanced import summary as _summary
 
             mrows = _store.get_player_matches(pid, league, season)
             players.append(
@@ -1467,10 +1471,10 @@ def api_scout_similar():
         else:
             leagues = None
 
-        from core.advanced.store import get_advanced_df
         from core.advanced.identity import match_to_advanced_row
-        from core.advanced.lookup import _clean_position, _clean_age, _clean_minutes
+        from core.advanced.lookup import _clean_age, _clean_minutes, _clean_position
         from core.advanced.scout import find_similar
+        from core.advanced.store import get_advanced_df
 
         df = get_advanced_df()
         if df.empty:
@@ -1523,8 +1527,8 @@ def api_explore():
         min_minutes = body.get("min_minutes")
         min_minutes = _opt_int(min_minutes, "min_minutes")
 
-        from core.advanced.store import get_advanced_df
         from core.advanced.explore import rank_players
+        from core.advanced.store import get_advanced_df
 
         df = get_advanced_df()
         if df.empty:
@@ -1554,9 +1558,9 @@ def api_explore_scatter():
         min_minutes = body.get("min_minutes")
         min_minutes = _opt_int(min_minutes, "min_minutes")
 
-        from core.advanced.store import get_advanced_df
-        from core.advanced.explore import scatter_points, explorable_metrics
+        from core.advanced.explore import explorable_metrics, scatter_points
         from core.advanced.metrics_master import INVERTED_METRICS
+        from core.advanced.store import get_advanced_df
         from visuals import specs as sp
 
         df = get_advanced_df()
@@ -1598,9 +1602,9 @@ def api_explore_quadrant():
         min_minutes = body.get("min_minutes")
         min_minutes = _opt_int(min_minutes, "min_minutes")
 
-        from core.advanced.store import get_advanced_df
-        from core.advanced.explore import explorable_metrics
         from core.advanced import quadrants
+        from core.advanced.explore import explorable_metrics
+        from core.advanced.store import get_advanced_df
         from visuals import specs as sp
 
         if body.get("preset") not in quadrants.BY_ID:

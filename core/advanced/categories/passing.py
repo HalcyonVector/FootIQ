@@ -5,8 +5,9 @@ not a flat "%cut" rule, so it's directly cross-checkable against the
 `PrgP` column already sitting in football_master_with_xg.csv.
 """
 
-from core.advanced import geometry as g, qualifiers as q, timing
-from core.advanced import gates
+from core.advanced import gates, timing
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 
 # Output keys from finalize_passing() that are raw counts/sums and should be

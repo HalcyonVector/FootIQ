@@ -4,8 +4,8 @@ Carrying Profile. Carries come from core.advanced.carries.derive_carries()
 carries only, per the reference glossary.
 """
 
-from core.advanced import geometry as g
 from core.advanced import gates
+from core.advanced import geometry as g
 from core.advanced.accumulate import PlayerAcc
 
 P90_KEYS = {

@@ -7,4 +7,12 @@ extend-exclude = ["*.ipynb", "*.md"]
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
 ignore = [
   "B905", # zip() without strict=: lengths match by construction here
+  "E731", # short one-line helpers read better inline
+  "E741", # l and I are clear in these short expressions
 ]
+
+[lint.per-file-ignores]
+"core/advanced/teams.py" = ["B023"] # the helper is only called inside the same pass of the loop
+"app.py" = ["E402"] # startup settings must run before the imports that read them
+"scraping/*.py" = ["E402"] # imports need the project folder on sys.path first
+"tests/test_overview.py" = ["E402"] # imported next to the tests that use it

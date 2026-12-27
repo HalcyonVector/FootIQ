@@ -2,7 +2,8 @@
 Goalkeeping — keepers rated on shot-stopping and distribution, not progression.
 """
 
-from core.advanced import geometry as g, qualifiers as q
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 
 SWEEP_TYPES = {"KeeperSweeper", "Smother"}

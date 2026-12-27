@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 def main() -> None:
     import pandas as pd
+
     from core.advanced import config, gates, store
 
     df = pd.read_parquet(config.PLAYER_SEASON_PARQUET)

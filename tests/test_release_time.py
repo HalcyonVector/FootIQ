@@ -1,6 +1,6 @@
 """Release time runs from when the passer got the ball (the feed has no reception event) to the pass."""
 
-from core.advanced.timing import release_times_by_player, reception_seconds
+from core.advanced.timing import reception_seconds, release_times_by_player
 
 
 def _ev(i, typ, sec, player, team, outcome="Successful", x=50.0, y=50.0, ex=None, ey=None, quals=(), period=1):

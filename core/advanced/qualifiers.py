@@ -8,8 +8,6 @@ actually just qualifier tags already present on the raw event - this module is t
 single place that reads them, so category modules never touch the raw qualifiers list directly.
 """
 
-from typing import Optional
-
 
 def qmap(qualifiers: list) -> dict:
     """Flatten an event's qualifiers list into {displayName: value_or_None}."""
@@ -25,11 +23,11 @@ def has_qualifier(qmap_: dict, name: str) -> bool:
     return name in qmap_
 
 
-def qualifier_value(qmap_: dict, name: str) -> Optional[str]:
+def qualifier_value(qmap_: dict, name: str) -> str | None:
     return qmap_.get(name)
 
 
-def qualifier_float(qmap_: dict, name: str) -> Optional[float]:
+def qualifier_float(qmap_: dict, name: str) -> float | None:
     v = qmap_.get(name)
     if v is None:
         return None
@@ -76,7 +74,7 @@ def is_open_play(qmap_: dict) -> bool:
     return not any(sp in qmap_ for sp in SET_PIECE_QUALIFIERS)
 
 
-def body_part(qmap_: dict) -> Optional[str]:
+def body_part(qmap_: dict) -> str | None:
     for bp in BODY_PART_QUALIFIERS:
         if bp in qmap_:
             return bp

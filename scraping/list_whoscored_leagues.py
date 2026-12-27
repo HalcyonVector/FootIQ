@@ -11,9 +11,9 @@ Usage:
                                                                # filter by keyword (case-insensitive, matches region or league name)
 """
 
-import sys
-import re as _re
 import json as _json
+import re as _re
+import sys
 from pathlib import Path
 
 import soccerdata.whoscored as ws_mod

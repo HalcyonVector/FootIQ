@@ -7,8 +7,7 @@ import pytest
 
 from core.advanced import xg
 from core.advanced.overview import extract_match
-from core.advanced.summary import season_line, form, insights
-
+from core.advanced.summary import form, insights, season_line
 
 # ── xG ───────────────────────────────────────────────────────────────────────
 

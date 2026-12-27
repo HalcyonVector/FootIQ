@@ -37,8 +37,9 @@ a deep-dropping playmaker's holds aren't invisible just because they happen
 outside the final third.
 """
 
-from core.advanced import geometry as g, qualifiers as q, timing
-from core.advanced import gates
+from core.advanced import gates, timing
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 from core.advanced.carries import NON_TOUCH_TYPES
 from core.advanced.possession_chains import trace_forward_by_time

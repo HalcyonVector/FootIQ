@@ -3,8 +3,9 @@ Shooting & Footedness — open play only. Footedness comes directly from
 shot body-part qualifiers (RightFoot/LeftFoot/Head/OtherBodyPart).
 """
 
-from core.advanced import geometry as g, qualifiers as q
 from core.advanced import gates
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 
 P90_KEYS = {

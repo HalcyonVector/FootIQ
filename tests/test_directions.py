@@ -1,7 +1,7 @@
 """Every place that ranks a metric agrees on which way is better."""
 
-from core.advanced.metrics_master import INVERTED_METRICS
 from core.advanced import quadrants
+from core.advanced.metrics_master import INVERTED_METRICS
 
 
 def test_goals_conceded_ranks_the_keeper_who_concedes_least_highest():

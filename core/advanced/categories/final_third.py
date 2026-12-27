@@ -14,7 +14,8 @@ This module only computes the raw pillar inputs; the percentile math lives
 in percentiles.py since it needs the full cohort, not just one player.
 """
 
-from core.advanced import geometry as g, qualifiers as q
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 
 FINAL_THIRD_X = 200 / 3

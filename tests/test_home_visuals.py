@@ -2,7 +2,8 @@
 
 import pytest
 
-from core.advanced import extras, home_visuals as hv, store
+from core.advanced import extras, store
+from core.advanced import home_visuals as hv
 
 
 def test_slug_matches_the_one_the_browser_builds():

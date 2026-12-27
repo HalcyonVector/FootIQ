@@ -5,7 +5,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 import pytest
 
-from core.advanced.categories.shooting import is_on_target, compute_shooting
+from core.advanced.categories.shooting import compute_shooting, is_on_target
 from core.advanced.xg_merge import merge_xg_columns
 
 

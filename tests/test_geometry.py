@@ -4,17 +4,17 @@ no pandas/event-schema dependency, so these run in isolation from real data."""
 import pytest
 
 from core.advanced.geometry import (
+    PROG_TIER_ATT_HALF_UNITS,
+    PROG_TIER_CROSSING_UNITS,
+    PROG_TIER_OWN_HALF_UNITS,
+    angle_bias,
+    carry_directness,
+    defensive_zone,
     dist_to_goal,
+    half_space_of,
     in_box,
     is_progressive_action,
     zone_third,
-    half_space_of,
-    defensive_zone,
-    angle_bias,
-    carry_directness,
-    PROG_TIER_OWN_HALF_UNITS,
-    PROG_TIER_CROSSING_UNITS,
-    PROG_TIER_ATT_HALF_UNITS,
 )
 
 

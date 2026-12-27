@@ -25,7 +25,6 @@ reads only its own player/league/season slice, never the whole dataset.
 """
 
 import os
-import shutil
 import sys
 import time
 
@@ -34,7 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import pandas as pd
 
 from core.advanced import config
-from core.advanced.aggregator import build_all, CHART_CATEGORIES
+from core.advanced.aggregator import CHART_CATEGORIES, build_all
 from core.advanced.partition_io import write_partitioned
 
 LEAGUES = list(config.LEAGUE_DIR_MAP.keys())

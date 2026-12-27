@@ -19,7 +19,6 @@ Subset for testing (writes elsewhere so real data isn't clobbered):
 
 import argparse
 import os
-import shutil
 import sys
 import time
 
@@ -28,9 +27,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np
 import pandas as pd
 import pyarrow as pa
-import pyarrow.parquet as pq
 
-from core.advanced import config, minutes as mn, raw_loader as rl, xg
+from core.advanced import config, xg
+from core.advanced import minutes as mn
+from core.advanced import raw_loader as rl
 from core.advanced.overview import GRID_X, GRID_Y, extract_match
 from core.advanced.partition_io import write_partitioned
 

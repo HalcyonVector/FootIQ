@@ -30,12 +30,12 @@ REPO_ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from core.advanced import config
-from scraping.scrape_whoscored import scrape
 from scraping.build_advanced_metrics import main as rebuild_parquet
-from scraping.build_overview_data import main as rebuild_overview
 from scraping.build_extras import main as rebuild_extras
+from scraping.build_overview_data import main as rebuild_overview
 from scraping.check_data_health import check_league_seasons
 from scraping.data_release import publish as publish_data
+from scraping.scrape_whoscored import scrape
 
 LOG_PATH = Path(__file__).parent / "auto_update.log"
 # Computed from today's date every time this script runs (see

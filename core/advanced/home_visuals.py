@@ -210,6 +210,7 @@ def _race(league: str, season: str, who: dict, places: int = 8) -> dict | None:
     """Goals so far at the end of every week, for everyone who was ever in the first `places`:
     {"weeks": ["2025-08-17", ...], "players": [[id, name, team], ...], "totals": [[one number per week], ...]}."""
     import pandas as pd
+
     from core.advanced import store
 
     m = store.get_season_matches(league, season)

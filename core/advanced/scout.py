@@ -15,9 +15,8 @@ event coverage rather than genuine statistical difference).
 import numpy as np
 import pandas as pd
 
-from core.advanced import stabilize
-from core.advanced import config
-from core.advanced.lookup import _clean_position, _clean_minutes, _clean_age
+from core.advanced import config, stabilize
+from core.advanced.lookup import _clean_age, _clean_minutes, _clean_position
 from core.advanced.metrics_master import CATEGORIES, CATEGORY_ORDER, INVERTED_METRICS
 from core.advanced.percentiles import GK_VISIBLE_OUTFIELD_CATEGORIES
 from core.position import pos_group

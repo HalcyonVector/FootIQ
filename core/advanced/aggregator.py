@@ -8,26 +8,28 @@ once) — the ~6GB raw cache is far too large for that.
 
 from collections import Counter
 
-from core.advanced import raw_loader as rl, minutes as mn, chart_events as ce
+from core.advanced import chart_events as ce
+from core.advanced import gates
+from core.advanced import minutes as mn
+from core.advanced import raw_loader as rl
 from core.advanced.accumulate import merge_into
 from core.advanced.carries import derive_carries
 from core.advanced.categories import (
-    passing,
-    shooting,
-    defending,
-    goalkeeping,
-    carrying,
-    half_spaces,
-    tempo,
-    post_recovery,
     aerial,
-    holdup,
+    carrying,
     decision_making,
+    defending,
     final_third,
+    goalkeeping,
+    half_spaces,
+    holdup,
+    passing,
+    post_recovery,
+    shooting,
+    tempo,
 )
 from core.advanced.linkup import compute_linkup
 from core.advanced.per90 import per_90
-from core.advanced import gates
 
 # Wave 5 categories (one row per event, NOT one row per player-season with
 # list-columns — see data/advanced/chart_events/<category>/ layout in

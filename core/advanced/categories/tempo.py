@@ -5,8 +5,9 @@ moves the ball forward/progressively; a "reset" slows the move down or
 plays backwards.
 """
 
-from core.advanced import geometry as g, qualifiers as q, timing
-from core.advanced import gates
+from core.advanced import gates, timing
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 
 P90_KEYS = {

@@ -10,7 +10,7 @@ excluded from being carry endpoints since they don't represent a real
 ball touch location.
 """
 
-from core.advanced import geometry as g, timing
+from core.advanced import timing
 
 NON_TOUCH_TYPES = {
     "Card",

@@ -113,6 +113,7 @@ def compute_stability(df) -> dict:
     in both (consecutive finished seasons pooled). High r means a single season already says
     something stable about the player; low r means the number is mostly noise at that sample."""
     import pandas as pd
+
     from core.advanced.metrics_master import CATEGORIES
 
     full = finished_seasons(df)
@@ -149,7 +150,7 @@ def compute_stability(df) -> dict:
 
 
 def compute_coverage(df) -> list[dict]:
-    import pandas as pd
+
     from core.advanced import store
 
     matches = {}

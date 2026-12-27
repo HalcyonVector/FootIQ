@@ -13,8 +13,9 @@ time the pass bought the receiver before THEIR next action, weighted by how
 far up the pitch the pass landed. Labeled as an approximation in the UI.
 """
 
-from core.advanced import geometry as g, qualifiers as q, timing
-from core.advanced import gates
+from core.advanced import gates, timing
+from core.advanced import geometry as g
+from core.advanced import qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 from core.advanced.possession_chains import trace_forward
 
@@ -39,7 +40,7 @@ def compute_decision_making(events: list[dict], carries: list[dict]) -> dict:
         if not q.is_open_play(qm):
             continue
         completed = e["outcome_type"] == "Successful"
-        x, y = e.get("x"), e.get("y")
+        x = e.get("x")
         ex, ey = e.get("end_x"), e.get("end_y")
 
         rel = release_times.get(e["event_id"])
