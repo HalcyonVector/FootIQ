@@ -17,6 +17,9 @@ on:
 env:
   MAX_AGE_DAYS: "10"      # one weekly update missed, plus three days for the laptop to catch up
 
+permissions:
+  contents: read
+
 jobs:
   freshness:
     runs-on: ubuntu-latest

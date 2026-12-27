@@ -30,6 +30,8 @@ concurrency:
   group: keep-warm             # never two loops at once; a later trigger waits for the running one
   cancel-in-progress: false
 
+permissions: {}
+
 jobs:
   ping:
     runs-on: ubuntu-latest
