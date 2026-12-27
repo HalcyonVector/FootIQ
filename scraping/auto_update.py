@@ -17,6 +17,7 @@ print to. Check that file, not stdout, if you want to see what happened.
 See scraping/setup_scheduled_task.py for the Task Scheduler registration
 (weekly, catch-up-if-missed, AC-power-only, hidden window).
 """
+
 import argparse
 import os
 import subprocess
@@ -60,7 +61,10 @@ def log(msg: str) -> None:
 
 def git(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["git", *args], cwd=REPO_ROOT, capture_output=True, text=True,
+        ["git", *args],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
         creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
     )
 
@@ -68,14 +72,25 @@ def git(*args: str) -> subprocess.CompletedProcess:
 def deploy_static_front() -> None:
     """Publish site/ to Vercel with the CLI (logged in on this machine). Non-fatal."""
     import shutil
+
     exe = shutil.which("vercel")
     if not exe:
         log("Vercel CLI not found; deploy the static front end by hand (cd site && vercel deploy --prod --yes)")
         return
     try:
-        r = subprocess.run([exe, "deploy", "--prod", "--yes"], cwd=REPO_ROOT / "site", capture_output=True, text=True, timeout=600,
-                           creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0)
-        log("Static front end deployed to Vercel" if r.returncode == 0 else f"!!! Vercel deploy failed: {(r.stderr or r.stdout).strip()[-300:]}")
+        r = subprocess.run(
+            [exe, "deploy", "--prod", "--yes"],
+            cwd=REPO_ROOT / "site",
+            capture_output=True,
+            text=True,
+            timeout=600,
+            creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+        )
+        log(
+            "Static front end deployed to Vercel"
+            if r.returncode == 0
+            else f"!!! Vercel deploy failed: {(r.stderr or r.stdout).strip()[-300:]}"
+        )
     except Exception as e:
         log(f"!!! Vercel deploy failed: {e}")
 
@@ -84,9 +99,16 @@ def chart_check_passes() -> bool:
     """Runs deploy/chart_check.py (headless Chrome on its own copy of the app). Exit 2 means it could
     not run at all (Playwright or Chrome missing): logged, but it does not hold the data back."""
     try:
-        r = subprocess.run([sys.executable, "-X", "utf8", str(REPO_ROOT / "deploy" / "chart_check.py")], cwd=REPO_ROOT,
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1200,
-                           creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0)
+        r = subprocess.run(
+            [sys.executable, "-X", "utf8", str(REPO_ROOT / "deploy" / "chart_check.py")],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=1200,
+            creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+        )
     except Exception as e:
         log(f"(chart check could not start: {e}; pushing without it)")
         return True
@@ -105,8 +127,10 @@ def start_taskbar_hider() -> None:
     if sys.platform != "win32":
         return
     try:
-        subprocess.Popen([sys.executable, str(Path(__file__).parent / "taskbar_hider.py"), "--parent-pid", str(os.getpid())],
-                         creationflags=subprocess.CREATE_NO_WINDOW)
+        subprocess.Popen(
+            [sys.executable, str(Path(__file__).parent / "taskbar_hider.py"), "--parent-pid", str(os.getpid())],
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
     except Exception as e:
         log(f"(could not start the taskbar hider: {e})")
 
@@ -115,6 +139,7 @@ def compress_match_cache() -> None:
     """Compress this week's new match files (see compress_cache.py), so the raw cache stays small. Non-fatal."""
     try:
         from scraping.compress_cache import compress
+
         compress(log=log)
     except Exception as e:
         log(f"!!! could not compress the match cache (non-fatal, it only takes more space): {e}")
@@ -147,11 +172,14 @@ def run(push: bool = True) -> None:
         # Loud, not fatal: the other competitions are still worth publishing, but the
         # log must not make this look like a clean run.
         if result and result["schedule_failed"]:
-            log(f"!!! {len(result['schedule_failed'])} competition(s) could not be updated this week: "
-                f"{result['schedule_failed']}")
+            log(
+                f"!!! {len(result['schedule_failed'])} competition(s) could not be updated this week: "
+                f"{result['schedule_failed']}"
+            )
     except Exception:
         log("!!! scrape failed, aborting this run (last week's data stays in place)")
         import traceback
+
         log(traceback.format_exc())
         return
 
@@ -159,10 +187,11 @@ def run(push: bool = True) -> None:
         log("Rebuilding parquet...")
         t0 = time.time()
         rebuild_parquet()
-        log(f"Rebuild done in {time.time()-t0:.1f}s")
+        log(f"Rebuild done in {time.time() - t0:.1f}s")
     except Exception:
         log("!!! rebuild failed, aborting this run (last week's parquet stays in place)")
         import traceback
+
         log(traceback.format_exc())
         return
 
@@ -174,10 +203,11 @@ def run(push: bool = True) -> None:
         t0 = time.time()
         sys.argv = sys.argv[:1]  # build_overview_data parses argv; run it with its defaults
         rebuild_overview()
-        log(f"Overview rebuild done in {time.time()-t0:.1f}s")
+        log(f"Overview rebuild done in {time.time() - t0:.1f}s")
     except Exception:
         log("!!! overview rebuild failed (non-fatal, continuing with last week's overview)")
         import traceback
+
         log(traceback.format_exc())
 
     # Home-page facts, metric reliability and the coverage table (cheap, a few seconds). The
@@ -187,6 +217,7 @@ def run(push: bool = True) -> None:
     except Exception:
         log("!!! extras build failed (non-fatal; the app computes them on demand)")
         import traceback
+
         log(traceback.format_exc())
 
     # A flagged health check should never block this week's data from
@@ -199,12 +230,13 @@ def run(push: bool = True) -> None:
         if flagged:
             log(f"Health check: {len(flagged)} league-season(s) flagged above 5% unusable:")
             for r in flagged:
-                log(f"  - {r['league']} {r['season']}: {r['bad']}/{r['total']} unusable ({r['rate']*100:.1f}%)")
+                log(f"  - {r['league']} {r['season']}: {r['bad']}/{r['total']} unusable ({r['rate'] * 100:.1f}%)")
         else:
             log("Health check: all league-seasons within acceptable range")
     except Exception:
         log("!!! health check itself failed (non-fatal, continuing)")
         import traceback
+
         log(traceback.format_exc())
 
     if not push:
@@ -222,6 +254,7 @@ def run(push: bool = True) -> None:
     except Exception:
         log("!!! data upload failed, NOT pushing (the live site keeps last week's data)")
         import traceback
+
         log(traceback.format_exc())
         return
     if not changed:
@@ -235,11 +268,13 @@ def run(push: bool = True) -> None:
     static_ok = False
     try:
         from deploy.build_static import main as build_static_site
+
         build_static_site()
         static_ok = True
     except Exception:
         log("!!! static front end rebuild failed (non-fatal)")
         import traceback
+
         log(traceback.format_exc())
 
     # Draw every chart in a headless browser on the new data before anything goes live. A failure
@@ -260,7 +295,7 @@ def run(push: bool = True) -> None:
         log(f"!!! commit failed: {commit.stderr.strip()}")
         log("=== auto_update complete (commit failed) ===")
         return
-    os.environ["FOOTIQ_CHARTS_CHECKED"] = "1"          # read by .githooks/pre-push
+    os.environ["FOOTIQ_CHARTS_CHECKED"] = "1"  # read by .githooks/pre-push
     push_result = git("push", "origin", "main")
     if push_result.returncode != 0:
         log(f"!!! push failed: {push_result.stderr.strip()}")
@@ -281,4 +316,4 @@ if __name__ == "__main__":
     try:
         run(push=not args.no_push)
     finally:
-        compress_match_cache()      # last, and after a failed run too: whatever was scraped stays on disk
+        compress_match_cache()  # last, and after a failed run too: whatever was scraped stays on disk

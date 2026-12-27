@@ -49,12 +49,16 @@ def _preserve_unchanged(new_root: str, old_root: str) -> tuple[int, int]:
     return kept, total
 
 
-def write_partitioned(df_or_table, out_dir: str, partition_cols=("league", "season"), compression: str = "snappy") -> None:
+def write_partitioned(
+    df_or_table, out_dir: str, partition_cols=("league", "season"), compression: str = "snappy"
+) -> None:
     tmp = out_dir + ".new"
     if os.path.exists(tmp):
         shutil.rmtree(tmp)
     os.makedirs(tmp, exist_ok=True)
-    table = df_or_table if isinstance(df_or_table, pa.Table) else pa.Table.from_pandas(df_or_table, preserve_index=False)
+    table = (
+        df_or_table if isinstance(df_or_table, pa.Table) else pa.Table.from_pandas(df_or_table, preserve_index=False)
+    )
     if table.num_rows:
         pq.write_to_dataset(table, tmp, partition_cols=list(partition_cols), compression=compression)
         if os.path.isdir(out_dir):

@@ -17,6 +17,7 @@ data for, so a category with zero minutes contribution (e.g. Goalkeeping
 data present for keepers is 80%+ of the score; that data source doesn't get
 diluted for a keeper just because they had a bad clean-sheet-less month.
 """
+
 from core.advanced.metrics_master import CATEGORY_ORDER
 from core.position import pos_group
 
@@ -25,22 +26,40 @@ from core.position import pos_group
 # group; a category missing from a group's dict is simply weight 0 for it.
 CATEGORY_WEIGHTS = {
     "attacker": {
-        "shooting": 0.28, "final_third": 0.18, "carrying": 0.14,
-        "decision_making": 0.10, "passing": 0.10, "half_spaces": 0.06,
-        "aerial": 0.06, "tempo": 0.04, "holdup": 0.04,
+        "shooting": 0.28,
+        "final_third": 0.18,
+        "carrying": 0.14,
+        "decision_making": 0.10,
+        "passing": 0.10,
+        "half_spaces": 0.06,
+        "aerial": 0.06,
+        "tempo": 0.04,
+        "holdup": 0.04,
     },
     "midfielder": {
-        "passing": 0.22, "decision_making": 0.16, "defending": 0.14,
-        "carrying": 0.12, "half_spaces": 0.10, "tempo": 0.08,
-        "post_recovery": 0.08, "final_third": 0.06, "aerial": 0.04,
+        "passing": 0.22,
+        "decision_making": 0.16,
+        "defending": 0.14,
+        "carrying": 0.12,
+        "half_spaces": 0.10,
+        "tempo": 0.08,
+        "post_recovery": 0.08,
+        "final_third": 0.06,
+        "aerial": 0.04,
     },
     "defender": {
-        "defending": 0.32, "aerial": 0.18, "passing": 0.14,
-        "post_recovery": 0.12, "holdup": 0.08, "half_spaces": 0.06,
-        "carrying": 0.06, "decision_making": 0.04,
+        "defending": 0.32,
+        "aerial": 0.18,
+        "passing": 0.14,
+        "post_recovery": 0.12,
+        "holdup": 0.08,
+        "half_spaces": 0.06,
+        "carrying": 0.06,
+        "decision_making": 0.04,
     },
     "goalkeeper": {
-        "goalkeeping": 0.85, "passing": 0.15,
+        "goalkeeping": 0.85,
+        "passing": 0.15,
     },
 }
 

@@ -7,6 +7,7 @@ Waits for the app to wake up and finish loading its data, then checks health and
 memory, the home page, search, a player's advanced stats and the link-up list.
 Exits 1 if anything fails, so it can also gate a script.
 """
+
 import json
 import sys
 import time
@@ -15,7 +16,7 @@ import urllib.parse
 import urllib.request
 
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://footiq-syqc.onrender.com").rstrip("/")
-MEMORY_WARN_MB = 450          # Render free tier restarts the app at 512
+MEMORY_WARN_MB = 450  # Render free tier restarts the app at 512
 failures: list[str] = []
 
 
@@ -29,7 +30,7 @@ def call(path, body=None, timeout=90):
             return r.status, raw, time.time() - t
     except urllib.error.HTTPError as e:
         return e.code, e.read(), time.time() - t
-    except Exception as e:                 # DNS, timeout, connection reset while restarting
+    except Exception as e:  # DNS, timeout, connection reset while restarting
         return 0, str(e).encode(), time.time() - t
 
 
@@ -56,8 +57,10 @@ while time.time() < deadline:
     health = as_json(raw) if status == 200 else None
     if health and health.get("warm"):
         break
-    print(f"  waiting for the app ({'HTTP %s' % status if status else 'no answer'}"
-          f"{', step: ' + str(health.get('step')) if health else ''})...")
+    print(
+        f"  waiting for the app ({'HTTP %s' % status if status else 'no answer'}"
+        f"{', step: ' + str(health.get('step')) if health else ''})..."
+    )
     time.sleep(10)
 check("app is up and warm", bool(health and health.get("warm")), f"step={health and health.get('step')}")
 rss = health and health.get("rss_mb")
@@ -69,7 +72,9 @@ status, raw, secs = call("/")
 check("home page", status == 200 and b"FootIQ" in raw, f"{status}, {secs:.1f}s")
 
 # 3. search
-status, raw, secs = call("/api/search?" + urllib.parse.urlencode({"name": "bruno", "league": "Premier League", "season": "2025-26"}))
+status, raw, secs = call(
+    "/api/search?" + urllib.parse.urlencode({"name": "bruno", "league": "Premier League", "season": "2025-26"})
+)
 hits = as_json(raw)
 check("search returns players", status == 200 and isinstance(hits, list) and len(hits) > 0, f"{status}, {secs:.1f}s")
 if not (isinstance(hits, list) and hits):
@@ -82,7 +87,9 @@ print(f"  using {p['name']} ({p['league']} {p['season']})")
 status, raw, secs = call("/api/advanced-stats", body)
 data = as_json(raw)
 check("advanced stats", status == 200 and bool(data) and "error" not in data, f"{status}, {secs:.1f}s")
-status, raw, secs = call("/api/player?" + urllib.parse.urlencode({"id": p["id"], "league": p["league"], "season": p["season"]}))
+status, raw, secs = call(
+    "/api/player?" + urllib.parse.urlencode({"id": p["id"], "league": p["league"], "season": p["season"]})
+)
 check("player profile", status == 200, f"{status}, {secs:.1f}s")
 status, raw, secs = call("/api/linkup-teammates", body)
 data = as_json(raw)

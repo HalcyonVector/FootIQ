@@ -35,6 +35,7 @@ Covers, specifically:
     process to the interactive session's lifetime -- a real problem for a
     job that can run 20-60+ minutes unattended.
 """
+
 import getpass
 import os
 import subprocess
@@ -43,14 +44,16 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
 PYTHONW = Path(r"C:\Users\basus\AppData\Local\Python\pythoncore-3.14-64\pythonw.exe")
-PYTHON = PYTHONW.with_name("python.exe")        # the real command; run_hidden.py itself is started with the console-less pythonw
+PYTHON = PYTHONW.with_name(
+    "python.exe"
+)  # the real command; run_hidden.py itself is started with the console-less pythonw
 AUTO_UPDATE_SCRIPT = Path(__file__).parent / "auto_update.py"
 RUN_HIDDEN_SCRIPT = Path(__file__).parent / "run_hidden.py"
 RUN_LOG = Path(__file__).parent / "run_hidden.log"
 
 TASK_NAME = "FootIQ Weekly Data Refresh"
-DAY = "Monday"     # Monday/Tuesday/Wednesday/Thursday/Friday/Saturday/Sunday
-TIME = "03:00"     # 24h local time, HH:MM
+DAY = "Monday"  # Monday/Tuesday/Wednesday/Thursday/Friday/Saturday/Sunday
+TIME = "03:00"  # 24h local time, HH:MM
 
 XML_TEMPLATE = """<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
@@ -110,7 +113,9 @@ def main():
         return
 
     user_id = rf"{os.environ.get('USERDOMAIN', '')}\{getpass.getuser()}"
-    start_boundary = f"2026-01-05T{TIME}:00"  # any past Monday works — CalendarTrigger only uses the time-of-day + weekly recurrence
+    start_boundary = (
+        f"2026-01-05T{TIME}:00"  # any past Monday works — CalendarTrigger only uses the time-of-day + weekly recurrence
+    )
 
     xml = XML_TEMPLATE.format(
         start_boundary=start_boundary,
@@ -132,7 +137,8 @@ def main():
     # non-interactive logon needs an elevated prompt, so that failure is a real possibility.)
     result = subprocess.run(
         ["schtasks", "/Create", "/TN", TASK_NAME, "/XML", str(xml_path), "/F"],
-        capture_output=True, text=True,
+        capture_output=True,
+        text=True,
     )
     print(result.stdout)
     if result.returncode != 0:
@@ -140,10 +146,12 @@ def main():
         print(result.stderr)
         return
 
-    print(f"Registered '{TASK_NAME}': every {DAY} at {TIME}, plugged in or on battery, "
-          f"catches up if missed, no visible window.")
-    print("Verify any time with: schtasks /Query /TN \"FootIQ Weekly Data Refresh\" /V /FO LIST")
-    print("Trigger a manual test run with: schtasks /Run /TN \"FootIQ Weekly Data Refresh\"")
+    print(
+        f"Registered '{TASK_NAME}': every {DAY} at {TIME}, plugged in or on battery, "
+        f"catches up if missed, no visible window."
+    )
+    print('Verify any time with: schtasks /Query /TN "FootIQ Weekly Data Refresh" /V /FO LIST')
+    print('Trigger a manual test run with: schtasks /Run /TN "FootIQ Weekly Data Refresh"')
 
 
 if __name__ == "__main__":

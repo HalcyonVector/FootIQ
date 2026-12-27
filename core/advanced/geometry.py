@@ -29,11 +29,11 @@ PITCH_WIDTH_M = 68.0
 GOAL_X = 100.0
 GOAL_Y = 50.0
 
-BOX_X_MIN = 83.0   # opponent penalty box starts ~17m from goal line -> 100 - 17/105*100 ≈ 83.8; round for readability
-BOX_Y_MIN = 21.1   # box is 40.3m wide, centered on y=50 -> 50 - 40.3/2/68*100 ≈ 20.4; using standard 18-yard-box ratio
+BOX_X_MIN = 83.0  # opponent penalty box starts ~17m from goal line -> 100 - 17/105*100 ≈ 83.8; round for readability
+BOX_Y_MIN = 21.1  # box is 40.3m wide, centered on y=50 -> 50 - 40.3/2/68*100 ≈ 20.4; using standard 18-yard-box ratio
 BOX_Y_MAX = 100.0 - BOX_Y_MIN
 
-HALF_SPACE_Y_LEFT = (BOX_Y_MIN, 36.8)     # strip between the box edge and the "central channel"
+HALF_SPACE_Y_LEFT = (BOX_Y_MIN, 36.8)  # strip between the box edge and the "central channel"
 HALF_SPACE_Y_RIGHT = (63.2, BOX_Y_MAX)
 
 OWN_HALF_X_MAX = 50.0
@@ -64,9 +64,9 @@ def in_box(x: float, y: float) -> bool:
     return x >= BOX_X_MIN and BOX_Y_MIN <= y <= BOX_Y_MAX
 
 
-PROG_TIER_OWN_HALF_UNITS = 30 / PITCH_LENGTH_M * 100     # ~30yd both ends in own half
-PROG_TIER_CROSSING_UNITS = 15 / PITCH_LENGTH_M * 100     # ~15yd crossing halves
-PROG_TIER_ATT_HALF_UNITS = 10 / PITCH_LENGTH_M * 100     # ~10yd both ends in attacking half
+PROG_TIER_OWN_HALF_UNITS = 30 / PITCH_LENGTH_M * 100  # ~30yd both ends in own half
+PROG_TIER_CROSSING_UNITS = 15 / PITCH_LENGTH_M * 100  # ~15yd crossing halves
+PROG_TIER_ATT_HALF_UNITS = 10 / PITCH_LENGTH_M * 100  # ~10yd both ends in attacking half
 
 
 def is_progressive_action(start_xy: tuple, end_xy: tuple) -> bool:
@@ -127,7 +127,7 @@ def angle_bias(start_xy: tuple, end_xy: tuple) -> float:
     if dx == 0 and dy == 0:
         return 0.0
     # "infield" means y moving toward 50 from wherever it started
-    toward_center = (50 - start_xy[1])
+    toward_center = 50 - start_xy[1]
     if toward_center == 0:
         return 0.0
     infield_component = dy * (1 if toward_center > 0 else -1)

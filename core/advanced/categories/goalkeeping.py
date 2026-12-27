@@ -47,7 +47,9 @@ def compute_goalkeeping(events: list[dict], rosters: list[dict], minutes: dict) 
             acc.add(pid, "gk_sweeps")
             x = e.get("x")
             if x is not None:
-                acc.add(pid, "gk_sweep_distance_sum", g.units_to_meters(x))  # own-goal-relative x = how far off the line
+                acc.add(
+                    pid, "gk_sweep_distance_sum", g.units_to_meters(x)
+                )  # own-goal-relative x = how far off the line
 
         elif etype == "Pass" and pid is not None and pid in gk_team_of:
             qm = q.qmap(e["qualifiers"])
@@ -83,7 +85,9 @@ def finalize_goalkeeping(totals: dict) -> dict:
             "gk_goals_conceded_count": round(conceded, 1),
             "gk_claims_count": t.get("gk_claims", 0),
             "gk_sweeps_count": t.get("gk_sweeps", 0),
-            "gk_sweep_distance": round(t.get("gk_sweep_distance_sum", 0) / t.get("gk_sweeps", 1), 1) if t.get("gk_sweeps", 0) else None,
+            "gk_sweep_distance": round(t.get("gk_sweep_distance_sum", 0) / t.get("gk_sweeps", 1), 1)
+            if t.get("gk_sweeps", 0)
+            else None,
             "gk_distribution_accuracy_pct": round(100 * dist_comp / dist_att, 1) if dist_att else None,
             "gk_plays_short_pct": round(100 * t.get("gk_dist_short", 0) / dist_att, 1) if dist_att else None,
         }

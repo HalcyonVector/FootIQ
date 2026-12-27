@@ -10,10 +10,17 @@ Column names must exactly match core/advanced/store.py's parquet columns.
 # percentile (100 - raw) for these so "80+" still means "elite" in the UI
 # instead of quietly ranking the fastest release as the worst release.
 INVERTED_METRICS = {
-    "pass_median_release_s", "shoot_mean_distance_m", "aer_falls_opponent_pct",
-    "hu_final_dangerous_loss_pct", "hu_middle_dangerous_loss_pct", "hu_whole_dangerous_loss_pct",
-    "dm_median_release_s", "tempo_median_release_s", "pr_backward_release_pct",
-    "def_fouls_box_count_p90", "def_fouls_channel_count_p90",
+    "pass_median_release_s",
+    "shoot_mean_distance_m",
+    "aer_falls_opponent_pct",
+    "hu_final_dangerous_loss_pct",
+    "hu_middle_dangerous_loss_pct",
+    "hu_whole_dangerous_loss_pct",
+    "dm_median_release_s",
+    "tempo_median_release_s",
+    "pr_backward_release_pct",
+    "def_fouls_box_count_p90",
+    "def_fouls_channel_count_p90",
     # A keeper who concedes fewer goals per 90 ranks higher. It was missing here (the quadrant
     # plots flipped it on their own), so the Goalkeeping tab ranked the keeper conceding the most
     # at the top and listed "Goals conceded" as a strength.
@@ -249,7 +256,17 @@ CATEGORIES = {
 }
 
 CATEGORY_ORDER = [
-    "passing", "shooting", "carrying", "half_spaces", "tempo", "decision_making",
-    "final_third", "aerial", "defending", "holdup", "post_recovery", "goalkeeping",
+    "passing",
+    "shooting",
+    "carrying",
+    "half_spaces",
+    "tempo",
+    "decision_making",
+    "final_third",
+    "aerial",
+    "defending",
+    "holdup",
+    "post_recovery",
+    "goalkeeping",
     "linkup",
 ]

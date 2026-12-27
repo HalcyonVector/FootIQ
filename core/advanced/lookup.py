@@ -59,8 +59,17 @@ def _row_to_dict(row) -> dict:
 # ranks them (name starts with the query, then a word starts with it, then
 # anywhere; busiest players first within each).
 _SEARCH_IDX: dict = {"df": None, "by_ls": {}, "by_s": {}}
-_SEARCH_COLS = ["_norm_name", "whoscored_player_id", "player_name", "team_name", "league", "season",
-                "position", "total_minutes", "age"]
+_SEARCH_COLS = [
+    "_norm_name",
+    "whoscored_player_id",
+    "player_name",
+    "team_name",
+    "league",
+    "season",
+    "position",
+    "total_minutes",
+    "age",
+]
 
 
 def _search_index() -> dict:
@@ -86,8 +95,14 @@ def build_search_index() -> None:
 
 def _tuple_to_dict(t: tuple) -> dict:
     return {
-        "id": int(t[1]), "name": t[2], "team": t[3], "league": t[4], "season": t[5],
-        "position": _clean_position(t[6]), "minutes": _clean_minutes(t[7]), "age": _clean_age(t[8]),
+        "id": int(t[1]),
+        "name": t[2],
+        "team": t[3],
+        "league": t[4],
+        "season": t[5],
+        "position": _clean_position(t[6]),
+        "minutes": _clean_minutes(t[7]),
+        "age": _clean_age(t[8]),
     }
 
 
@@ -136,7 +151,7 @@ def search_players_by_league(league: str, season: str, page: int = 1) -> list[di
     mask = (df["league"] == league) & (df["season"] == season)
     subset = df[mask].sort_values("total_minutes", ascending=False)
     start = (page - 1) * 20
-    return [_row_to_dict(r) for _, r in subset.iloc[start:start + 20].iterrows()]
+    return [_row_to_dict(r) for _, r in subset.iloc[start : start + 20].iterrows()]
 
 
 def get_player_stats(player_id: int, league: str, season: str) -> dict | None:
@@ -189,13 +204,19 @@ def get_player_seasons(player_id: int) -> list[dict]:
     """Every (league, season) this player has a row for, newest first --
     powers the profile's season switcher."""
     from core.advanced.config import season_sort_key
+
     df = get_advanced_df()
     if df.empty:
         return []
     rows = df[df["whoscored_player_id"] == int(player_id)]
-    out = [{
-        "league": r["league"], "season": r["season"],
-        "team": r["team_name"], "minutes": _clean_minutes(r["total_minutes"]),
-    } for _, r in rows.iterrows()]
+    out = [
+        {
+            "league": r["league"],
+            "season": r["season"],
+            "team": r["team_name"],
+            "minutes": _clean_minutes(r["total_minutes"]),
+        }
+        for _, r in rows.iterrows()
+    ]
     out.sort(key=lambda s: (season_sort_key(s["season"]), s["minutes"]), reverse=True)
     return out

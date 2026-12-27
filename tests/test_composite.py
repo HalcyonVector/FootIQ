@@ -1,6 +1,7 @@
 """Unit tests for core/advanced/composite.py — mainly the power-mean
 aggregation (COMPOSITE_POWER) that replaced a flat weighted average, since
 that's the part of this module with actual math to get wrong."""
+
 import pytest
 
 from core.advanced.composite import category_percentile, compute_composite, CATEGORY_WEIGHTS
@@ -58,7 +59,7 @@ def test_compute_composite_rewards_a_specialist_over_a_flat_profile():
     keys = list(group_weights)
     flat_cats = [_cat(k, [55.0]) for k in keys]
     n = len(keys)
-    spiky_values = [95.0] + [ (55.0 * n - 95.0) / (n - 1) ] * (n - 1)
+    spiky_values = [95.0] + [(55.0 * n - 95.0) / (n - 1)] * (n - 1)
     spiky_cats = [_cat(k, [v]) for k, v in zip(keys, spiky_values)]
 
     flat_score = compute_composite(flat_cats, "FW")["score"]
@@ -76,7 +77,7 @@ def test_compute_composite_score_bounded_0_to_100():
 
 def test_compute_composite_ignores_linkup_and_unweighted_categories():
     cats = [
-        _cat("linkup", [10.0]),        # excluded everywhere by design
+        _cat("linkup", [10.0]),  # excluded everywhere by design
         _cat("not_a_real_category", [10.0]),
     ]
     result = compute_composite(cats, "FW")

@@ -23,6 +23,7 @@ fails if a card stays invisible on screen (the fade-in once never fired for a ca
 Any of those fails the run (exit 1). Charts that say "No data" are fine: some players have no events of
 a kind. Uses the installed Google Chrome through Playwright, so no browser download is needed.
 """
+
 from __future__ import annotations
 
 import os
@@ -36,7 +37,7 @@ from urllib.parse import urlencode
 
 try:
     from playwright.sync_api import Page, sync_playwright
-except ImportError:                       # exit 2 = could not run (not the same as a chart failing)
+except ImportError:  # exit 2 = could not run (not the same as a chart failing)
     print("Playwright is not installed: py -3 -m pip install playwright")
     sys.exit(2)
 
@@ -45,12 +46,18 @@ OWN_PORT = 5099
 
 # A winger, a playmaker (on the default season) and a goalkeeper: their tabs draw different charts.
 PLAYERS = [
-    {"player_id": 472122, "league": "Premier League", "season": "2025-26"},     # Rayan, Bournemouth
-    {"player_id": 123761},                                                      # Bruno Fernandes, default season
-    {"player_id": 406564, "league": "Premier League", "season": "2025-26"},     # Djordje Petrovic, goalkeeper
+    {"player_id": 472122, "league": "Premier League", "season": "2025-26"},  # Rayan, Bournemouth
+    {"player_id": 123761},  # Bruno Fernandes, default season
+    {"player_id": 406564, "league": "Premier League", "season": "2025-26"},  # Djordje Petrovic, goalkeeper
 ]
-COMPARE = {"p1_id": 472122, "p2_id": 123761, "p1_league": "Premier League", "p2_league": "Premier League",
-           "p1_season": "2025-26", "p2_season": "2025-26"}
+COMPARE = {
+    "p1_id": 472122,
+    "p2_id": 123761,
+    "p1_league": "Premier League",
+    "p2_league": "Premier League",
+    "p1_season": "2025-26",
+    "p2_season": "2025-26",
+}
 TEAM = {"league": "Premier League", "season": "2025-26", "team": "Arsenal"}
 
 # What a page shows while it waits, and what a failure looks like.
@@ -104,7 +111,7 @@ HIDDEN_JS = """() => { const H = innerHeight; return [...document.querySelectorA
   .map(e => (e.id ? '#' + e.id : '.' + [...e.classList].join('.')) + ' (' + Math.round(e.getBoundingClientRect().height) + 'px tall)'); }"""
 
 failures: list[str] = []
-PHONE = {"on": False}            # set during the phone pass; adds the layout checks to every record()
+PHONE = {"on": False}  # set during the phone pass; adds the layout checks to every record()
 
 
 def port_open(port: int) -> bool:
@@ -131,10 +138,20 @@ def start_own_server() -> subprocess.Popen:
     if port_open(OWN_PORT):
         raise SystemExit(f"port {OWN_PORT} is already in use; pass a URL to check a running server instead")
     env = {**os.environ, "PORT": str(OWN_PORT), "FLASK_DEBUG": "0", "PYTHONWARNINGS": "ignore"}
-    log = open(ROOT / "dev" / "chart_check_server.log", "w", encoding="utf-8") if (ROOT / "dev").is_dir() else subprocess.DEVNULL
+    log = (
+        open(ROOT / "dev" / "chart_check_server.log", "w", encoding="utf-8")
+        if (ROOT / "dev").is_dir()
+        else subprocess.DEVNULL
+    )
     flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
-    return subprocess.Popen([sys.executable, "-X", "utf8", "app.py"], cwd=ROOT, env=env, stdout=log,
-                            stderr=subprocess.STDOUT, creationflags=flags)
+    return subprocess.Popen(
+        [sys.executable, "-X", "utf8", "app.py"],
+        cwd=ROOT,
+        env=env,
+        stdout=log,
+        stderr=subprocess.STDOUT,
+        creationflags=flags,
+    )
 
 
 def settle(page: Page, extra_ms: int = 400) -> None:
@@ -144,8 +161,10 @@ def settle(page: Page, extra_ms: int = 400) -> None:
     except Exception:
         pass
     try:
-        page.wait_for_function(f"() => ![...document.querySelectorAll('{BUSY}')].some(e => e.offsetWidth || e.offsetHeight)",
-                               timeout=45_000)
+        page.wait_for_function(
+            f"() => ![...document.querySelectorAll('{BUSY}')].some(e => e.offsetWidth || e.offsetHeight)",
+            timeout=45_000,
+        )
     except Exception:
         pass
     page.wait_for_timeout(extra_ms)
@@ -157,8 +176,12 @@ def record(name: str, page: Page, scope: str | None = None, need_drawn: int = 1)
     # Some tabs load in two steps (Link-Up fetches the teammates, then the detail), and a slow host
     # leaves a quiet gap between them: give the charts up to 25 s to appear before judging.
     try:
-        page.wait_for_function(f"""(scope) => {{ const c = ({COUNT_JS})(scope);
-            return !c || c.broken || c.errors.length || c.drawn >= {need_drawn}; }}""", arg=scope, timeout=25_000)
+        page.wait_for_function(
+            f"""(scope) => {{ const c = ({COUNT_JS})(scope);
+            return !c || c.broken || c.errors.length || c.drawn >= {need_drawn}; }}""",
+            arg=scope,
+            timeout=25_000,
+        )
     except Exception:
         pass
     c = page.evaluate(COUNT_JS, scope)
@@ -176,11 +199,17 @@ def record(name: str, page: Page, scope: str | None = None, need_drawn: int = 1)
     if PHONE["on"]:
         lay = page.evaluate(LAYOUT_JS, [scope, MIN_TEXT_PX])
         if lay["scrollW"] > lay["W"] + 1:
-            problems.append(f"page scrolls sideways ({lay['scrollW']}px wide on a {lay['W']}px screen): " + ", ".join(lay["wide"]))
+            problems.append(
+                f"page scrolls sideways ({lay['scrollW']}px wide on a {lay['W']}px screen): " + ", ".join(lay["wide"])
+            )
         if lay["tiny"]:
             problems.append(f"chart text under {MIN_TEXT_PX}px: " + "; ".join(lay["tiny"]))
     status = "FAIL" if problems else "ok"
-    detail = ", ".join(problems) if problems else f"{c['drawn']} drawn" + (f", {c['nodata']} with no data" if c["nodata"] else "")
+    detail = (
+        ", ".join(problems)
+        if problems
+        else f"{c['drawn']} drawn" + (f", {c['nodata']} with no data" if c["nodata"] else "")
+    )
     print(f"  [{status}] {name}: {detail}")
     if problems:
         failures.append(f"{name}: {', '.join(problems)}")
@@ -194,9 +223,9 @@ def scroll_through(name: str, page: Page) -> None:
     step, y, stuck, stops = page.viewport_size["height"] // 2, 0, {}, 0
     while y < page.evaluate("document.documentElement.scrollHeight"):
         page.evaluate(f"window.scrollTo(0, {y})")
-        page.wait_for_timeout(450)                  # the fade starts at once; give the observer a frame or two
+        page.wait_for_timeout(450)  # the fade starts at once; give the observer a frame or two
         hidden = page.evaluate(HIDDEN_JS)
-        if hidden:                                  # look again before blaming it: a slow frame is not a blank card
+        if hidden:  # look again before blaming it: a slow frame is not a blank card
             page.wait_for_timeout(900)
             hidden = page.evaluate(HIDDEN_JS)
         for el in hidden:
@@ -219,8 +248,11 @@ def open_page(page: Page, base: str, path: str, params: dict | None = None) -> N
 
 def set_select(page: Page, sel_id: str, value: str) -> None:
     """Sets a <select> (the site wraps them in its own dropdown) and fires its change handler."""
-    page.evaluate("""([id, v]) => { const s = document.getElementById(id); s.value = v;
-                     s.dispatchEvent(new Event('change', { bubbles: true })); }""", [sel_id, value])
+    page.evaluate(
+        """([id, v]) => { const s = document.getElementById(id); s.value = v;
+                     s.dispatchEvent(new Event('change', { bubbles: true })); }""",
+        [sel_id, value],
+    )
     settle(page)
 
 
@@ -229,19 +261,21 @@ def options(page: Page, sel_id: str) -> list[str]:
 
 
 def check_players(page: Page, base: str) -> None:
-    for p in ([PLAYERS[0], PLAYERS[2]] if PHONE["on"] else PLAYERS):
+    for p in [PLAYERS[0], PLAYERS[2]] if PHONE["on"] else PLAYERS:
         open_page(page, base, "/player", p)
         who = page.evaluate("() => (document.querySelector('.profile-name') || {}).textContent || ''").strip()
         label = f"player {who or p['player_id']}"
         record(f"{label} / season overview", page, "#overview-section")
         if p is PLAYERS[0]:
             scroll_through(f"{label} / scroll", page)
-        tabs = page.evaluate("() => [...document.querySelectorAll('.adv-tab-btn')].map(b => [b.dataset.cat, b.textContent.trim()])")
+        tabs = page.evaluate(
+            "() => [...document.querySelectorAll('.adv-tab-btn')].map(b => [b.dataset.cat, b.textContent.trim()])"
+        )
         if not tabs:
             failures.append(f"{label}: no metric tabs appeared")
             print(f"  [FAIL] {label}: no metric tabs appeared")
         for key, title in tabs:
-            if PHONE["on"]:                   # phones get a dropdown instead of the tab row
+            if PHONE["on"]:  # phones get a dropdown instead of the tab row
                 set_select(page, "adv-tab-select", key)
             else:
                 page.evaluate("k => document.querySelector(`.adv-tab-btn[data-cat='${k}']`).click()", key)
@@ -260,22 +294,29 @@ def check_season_switch(page: Page, base: str) -> None:
     p = PLAYERS[0]
     open_page(page, base, "/player", p)
     record("season switch / before", page, "#adv-panel-passing")
-    choices = page.evaluate("() => [...document.querySelectorAll('#season-switch-slot select option')].map(o => o.value)")
+    choices = page.evaluate(
+        "() => [...document.querySelectorAll('#season-switch-slot select option')].map(o => o.value)"
+    )
     target = next((v for v in choices if v != f"{p['league']}|{p['season']}"), None)
     if not target:
         print("  [skip] season switch: this player has one season")
         return
     league, season = target.split("|")
-    expected = page.evaluate("""async ([pid, league, season]) => {
+    expected = page.evaluate(
+        """async ([pid, league, season]) => {
         const r = await fetch('/api/category-chart', {method: 'POST', headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({player_id: pid, league, season, category: 'passing', filter: 'progressive', scope: 'all'})});
         const d = await r.json(); const m = (d.charts || []).find(c => c.key === 'map');
         const st = m && (m.spec.stats || []).find(x => x[0] === 'Passes'); return st ? st[1] : null; }""",
-        [p["player_id"], league, season])
-    page.evaluate("v => { const s = document.querySelector('#season-switch-slot select'); s.value = v;"
-                  " s.dispatchEvent(new Event('change', { bubbles: true })); }", target)
+        [p["player_id"], league, season],
+    )
+    page.evaluate(
+        "v => { const s = document.querySelector('#season-switch-slot select'); s.value = v;"
+        " s.dispatchEvent(new Event('change', { bubbles: true })); }",
+        target,
+    )
     shown = None
-    for _ in range(50):                       # up to ~25 s for the new season's charts
+    for _ in range(50):  # up to ~25 s for the new season's charts
         page.wait_for_timeout(500)
         shown = page.evaluate(PASSES_SHOWN_JS)
         if shown == expected:
@@ -308,31 +349,52 @@ def check_slow_answers(page: Page, base: str) -> None:
     p = page.context.new_page()
     try:
         pl = PLAYERS[0]
-        p.add_init_script(SLOW_FETCH_JS + f"window.__slow = ['\"season\":\"{pl['season']}\"'];")
+        p.add_init_script(SLOW_FETCH_JS + f'window.__slow = [\'"season":"{pl["season"]}"\'];')
         p.goto(base + "/player?" + urlencode(pl), wait_until="domcontentloaded", timeout=90_000)
         p.wait_for_selector("#season-switch-slot select", timeout=90_000)
-        target = p.evaluate("s => [...document.querySelectorAll('#season-switch-slot select option')].map(o => o.value)"
-                            ".find(v => !v.endsWith('|' + s))", pl["season"])
+        target = p.evaluate(
+            "s => [...document.querySelectorAll('#season-switch-slot select option')].map(o => o.value)"
+            ".find(v => !v.endsWith('|' + s))",
+            pl["season"],
+        )
         if target:
-            p.evaluate("v => { const s = document.querySelector('#season-switch-slot select'); s.value = v;"
-                       " s.dispatchEvent(new Event('change', { bubbles: true })); }", target)
+            p.evaluate(
+                "v => { const s = document.querySelector('#season-switch-slot select'); s.value = v;"
+                " s.dispatchEvent(new Event('change', { bubbles: true })); }",
+                target,
+            )
             p.wait_for_timeout(18_000)
             league, season = target.split("|")
-            want = p.evaluate("""async ([pid, league, season]) => { const r = await fetch('/api/advanced-stats', {method: 'POST',
+            want = p.evaluate(
+                """async ([pid, league, season]) => { const r = await fetch('/api/advanced-stats', {method: 'POST',
                 headers: {'Content-Type': 'application/json'}, body: JSON.stringify({player_id: pid, league, season, scope: 'all'})});
-                const d = await r.json(); return d.composite ? String(d.composite.score) : ''; }""", [pl["player_id"], league, season])
-            shown = p.evaluate("() => (document.querySelector('#profile-score-slot .score-num') || {}).textContent || ''")
-            verdict(f"slow answer / player rating after switching to {league} {season}", shown == want,
-                    f"shows {shown}, the new season's rating is {want}")
+                const d = await r.json(); return d.composite ? String(d.composite.score) : ''; }""",
+                [pl["player_id"], league, season],
+            )
+            shown = p.evaluate(
+                "() => (document.querySelector('#profile-score-slot .score-num') || {}).textContent || ''"
+            )
+            verdict(
+                f"slow answer / player rating after switching to {league} {season}",
+                shown == want,
+                f"shows {shown}, the new season's rating is {want}",
+            )
         p.add_init_script("window.__slow = ['league-table?league=Premier'];")
-        p.goto(base + "/league?" + urlencode({"league": "Premier League", "season": TEAM["season"]}),
-               wait_until="domcontentloaded", timeout=90_000)
+        p.goto(
+            base + "/league?" + urlencode({"league": "Premier League", "season": TEAM["season"]}),
+            wait_until="domcontentloaded",
+            timeout=90_000,
+        )
         p.wait_for_timeout(1500)
-        p.evaluate("() => { const s = document.getElementById('lg-league'); s.value = 'La Liga';"
-                   " s.dispatchEvent(new Event('change', { bubbles: true })); }")
+        p.evaluate(
+            "() => { const s = document.getElementById('lg-league'); s.value = 'La Liga';"
+            " s.dispatchEvent(new Event('change', { bubbles: true })); }"
+        )
         p.wait_for_timeout(10_000)
         title = p.evaluate("() => document.getElementById('lg-title').textContent")
-        verdict("slow answer / Teams table after switching to La Liga", title.startswith("La Liga"), f"title is '{title}'")
+        verdict(
+            "slow answer / Teams table after switching to La Liga", title.startswith("La Liga"), f"title is '{title}'"
+        )
     finally:
         p.close()
 
@@ -347,11 +409,13 @@ def verdict(name: str, ok: bool, detail: str) -> None:
 
 def check_compare(page: Page, base: str) -> None:
     open_page(page, base, "/compare", COMPARE)
-    tabs = page.evaluate("() => [...document.querySelectorAll('.adv-tab-btn, .cmp-tab-btn, [data-cat]')]"
-                         ".filter(b => b.tagName === 'BUTTON').map(b => b.dataset.cat)")
+    tabs = page.evaluate(
+        "() => [...document.querySelectorAll('.adv-tab-btn, .cmp-tab-btn, [data-cat]')]"
+        ".filter(b => b.tagName === 'BUTTON').map(b => b.dataset.cat)"
+    )
     record("compare / first view", page)
     scroll_through("compare / scroll", page)
-    for key in list(dict.fromkeys(k for k in tabs if k))[:3 if PHONE["on"] else None]:
+    for key in list(dict.fromkeys(k for k in tabs if k))[: 3 if PHONE["on"] else None]:
         page.evaluate("k => document.querySelector(`button[data-cat='${k}']`).click()", key)
         settle(page)
         record(f"compare / {key}", page)
@@ -369,7 +433,7 @@ def check_explore(page: Page, base: str) -> None:
     set_select(page, "explore-view", "quadrant")
     record("explore / quadrant", page)
     sel = "explore-quad"
-    presets = options(page, sel)[:8 if PHONE["on"] else None]      # the phone pass samples the shared renderer
+    presets = options(page, sel)[: 8 if PHONE["on"] else None]  # the phone pass samples the shared renderer
     bad_before = len(failures)
     for v in presets:
         set_select(page, sel, v)
@@ -387,7 +451,7 @@ def check_teams(page: Page, base: str) -> None:
     record("teams / how they play, other measures", page, "#lg-style-panel")
     page.click(".lg-tab[data-tab='map']")
     settle(page)
-    plots = options(page, "lg-map")[:4 if PHONE["on"] else None]
+    plots = options(page, "lg-map")[: 4 if PHONE["on"] else None]
     bad_before = len(failures)
     for v in plots:
         set_select(page, "lg-map", v)
@@ -415,7 +479,12 @@ def check_other_pages(page: Page, base: str) -> None:
 
 PASSES = {
     "desktop": {"viewport": {"width": 1440, "height": 900}},
-    "phone": {"viewport": {"width": 390, "height": 844}, "is_mobile": True, "has_touch": True, "device_scale_factor": 2},
+    "phone": {
+        "viewport": {"width": 390, "height": 844},
+        "is_mobile": True,
+        "has_touch": True,
+        "device_scale_factor": 2,
+    },
 }
 
 
@@ -438,7 +507,7 @@ def main() -> int:
                 browser = pw.chromium.launch(channel="chrome", headless=True)
             except Exception:
                 try:
-                    browser = pw.chromium.launch(headless=True)   # Playwright's own Chromium, if installed
+                    browser = pw.chromium.launch(headless=True)  # Playwright's own Chromium, if installed
                 except Exception as e:
                     print(f"No browser to run the check in (install Google Chrome): {str(e).splitlines()[0]}")
                     return 2
@@ -447,13 +516,22 @@ def main() -> int:
                 ctx = browser.new_context(**PASSES[pass_name])
                 page = ctx.new_page()
                 page.on("pageerror", lambda e, pg=page: js_errors.append(f"{pg.url}: {e}"))
-                page.on("console", lambda m, pg=page: m.type == "error" and js_errors.append(f"{pg.url}: {m.text[:300]}"))
-                for name, step in [("players", check_players), ("season switch", check_season_switch), ("slow answers", check_slow_answers), ("compare", check_compare), ("explore", check_explore),
-                                   ("teams", check_teams), ("other pages", check_other_pages)]:
+                page.on(
+                    "console", lambda m, pg=page: m.type == "error" and js_errors.append(f"{pg.url}: {m.text[:300]}")
+                )
+                for name, step in [
+                    ("players", check_players),
+                    ("season switch", check_season_switch),
+                    ("slow answers", check_slow_answers),
+                    ("compare", check_compare),
+                    ("explore", check_explore),
+                    ("teams", check_teams),
+                    ("other pages", check_other_pages),
+                ]:
                     print(f"- {pass_name}: {name}")
                     try:
                         step(page, base)
-                    except Exception as e:                        # a missing element or a timeout is a failure too
+                    except Exception as e:  # a missing element or a timeout is a failure too
                         failures.append(f"{pass_name} {name}: {type(e).__name__}: {str(e).splitlines()[0][:200]}")
                         print(f"  [FAIL] {name}: {type(e).__name__}: {str(e).splitlines()[0][:200]}")
                 ctx.close()

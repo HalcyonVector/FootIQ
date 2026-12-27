@@ -13,12 +13,15 @@ from core.advanced.accumulate import PlayerAcc
 from core.advanced.possession_chains import trace_forward
 
 P90_KEYS = {
-    "aer_duels_count", "aer_passes_off_duel", "aer_prog_passes_off_duel", "aer_shots_off_duel",
+    "aer_duels_count",
+    "aer_passes_off_duel",
+    "aer_prog_passes_off_duel",
+    "aer_shots_off_duel",
     "aer_duels_att_third",
 }
 
 
-SET_PIECE_WINDOW_S = 6.0   # a header this soon after a corner, free kick or throw-in belongs to that set piece
+SET_PIECE_WINDOW_S = 6.0  # a header this soon after a corner, free kick or throw-in belongs to that set piece
 
 
 def _from_set_piece(events: list[dict], i: int) -> bool:
@@ -27,12 +30,13 @@ def _from_set_piece(events: list[dict], i: int) -> bool:
     tags found no set-piece duels at all and the "Win rate, set piece" column was empty for every
     player. Look back past the other players' records of the same duel to the event before it."""
     from core.advanced import timing
+
     t = timing.event_seconds(events[i])
     for j in range(i - 1, max(-1, i - 6), -1):
         prev = events[j]
         if t - timing.event_seconds(prev) > SET_PIECE_WINDOW_S:
             return False
-        if prev["type"] == "Aerial":          # the other jumper's record of this same duel
+        if prev["type"] == "Aerial":  # the other jumper's record of this same duel
             continue
         return not q.is_open_play(q.qmap(prev.get("qualifiers") or []))
     return False
@@ -90,9 +94,11 @@ def compute_aerial(events: list[dict]) -> dict:
                 if k + 1 < len(trace):
                     nxt = trace[k + 1]
                     nxt_qm = q.qmap(nxt["qualifiers"])
-                    if nxt.get("team_id") != e["team_id"] and any(
-                        q.has_qualifier(nxt_qm, sp) for sp in ("ThrowIn", "GoalKick")
-                    ) or nxt["type"] == "CornerAwarded":
+                    if (
+                        nxt.get("team_id") != e["team_id"]
+                        and any(q.has_qualifier(nxt_qm, sp) for sp in ("ThrowIn", "GoalKick"))
+                        or nxt["type"] == "CornerAwarded"
+                    ):
                         cleared_out = True
                 continue
             controlling = te
@@ -125,8 +131,12 @@ def compute_aerial(events: list[dict]) -> dict:
             completed = controlling["outcome_type"] == "Successful"
             if completed:
                 acc.add(pid, "aer_passes_off_duel_completed")
-            if completed and None not in (cx, cy, cex, cey) \
-                    and not q.has_qualifier(cqm, q.CROSS_Q) and g.is_progressive_action((cx, cy), (cex, cey)):
+            if (
+                completed
+                and None not in (cx, cy, cex, cey)
+                and not q.has_qualifier(cqm, q.CROSS_Q)
+                and g.is_progressive_action((cx, cy), (cex, cey))
+            ):
                 acc.add(pid, "aer_prog_passes_off_duel")
         elif is_self and controlling["type"] in ("MissedShots", "SavedShot", "Goal", "ShotOnPost"):
             acc.add(pid, "aer_shots_off_duel")
@@ -142,16 +152,38 @@ def finalize_aerial(totals: dict) -> dict:
         duels_sp = t.get("aer_duels_sp", 0)
         out[pid] = {
             "aer_duels_count": t.get("aer_duels", 0),
-            "aer_win_rate_op_pct": round(100 * t.get("aer_won_op", 0) / duels_op, 1) if duels_op >= gates.gate(10) else None,
-            "aer_win_rate_sp_pct": round(100 * t.get("aer_won_sp", 0) / duels_sp, 1) if duels_sp >= gates.gate(5) else None,
-            "aer_aq_points_per_duel": round(t.get("aer_aq_points", 0) / won_duels, 2) if won_duels >= gates.gate(10) else None,
-            "aer_duel_quality_pct": round(100 * (t.get("aer_retains_plays", 0) + t.get("aer_falls_teammate", 0)) / won_duels, 1) if won_duels >= gates.gate(10) else None,
-            "aer_retains_plays_pct": round(100 * t.get("aer_retains_plays", 0) / won_duels, 1) if won_duels >= gates.gate(10) else None,
-            "aer_falls_teammate_pct": round(100 * t.get("aer_falls_teammate", 0) / won_duels, 1) if won_duels >= gates.gate(10) else None,
-            "aer_falls_opponent_pct": round(100 * t.get("aer_falls_opponent", 0) / won_duels, 1) if won_duels >= gates.gate(10) else None,
-            "aer_cleared_out_pct": round(100 * t.get("aer_cleared_out", 0) / won_duels, 1) if won_duels >= gates.gate(10) else None,
+            "aer_win_rate_op_pct": round(100 * t.get("aer_won_op", 0) / duels_op, 1)
+            if duels_op >= gates.gate(10)
+            else None,
+            "aer_win_rate_sp_pct": round(100 * t.get("aer_won_sp", 0) / duels_sp, 1)
+            if duels_sp >= gates.gate(5)
+            else None,
+            "aer_aq_points_per_duel": round(t.get("aer_aq_points", 0) / won_duels, 2)
+            if won_duels >= gates.gate(10)
+            else None,
+            "aer_duel_quality_pct": round(
+                100 * (t.get("aer_retains_plays", 0) + t.get("aer_falls_teammate", 0)) / won_duels, 1
+            )
+            if won_duels >= gates.gate(10)
+            else None,
+            "aer_retains_plays_pct": round(100 * t.get("aer_retains_plays", 0) / won_duels, 1)
+            if won_duels >= gates.gate(10)
+            else None,
+            "aer_falls_teammate_pct": round(100 * t.get("aer_falls_teammate", 0) / won_duels, 1)
+            if won_duels >= gates.gate(10)
+            else None,
+            "aer_falls_opponent_pct": round(100 * t.get("aer_falls_opponent", 0) / won_duels, 1)
+            if won_duels >= gates.gate(10)
+            else None,
+            "aer_cleared_out_pct": round(100 * t.get("aer_cleared_out", 0) / won_duels, 1)
+            if won_duels >= gates.gate(10)
+            else None,
             "aer_passes_off_duel": t.get("aer_passes_off_duel", 0),
-            "aer_post_aerial_accuracy_pct": round(100 * t.get("aer_passes_off_duel_completed", 0) / t.get("aer_passes_off_duel", 0), 1) if t.get("aer_passes_off_duel", 0) >= gates.gate(10) else None,
+            "aer_post_aerial_accuracy_pct": round(
+                100 * t.get("aer_passes_off_duel_completed", 0) / t.get("aer_passes_off_duel", 0), 1
+            )
+            if t.get("aer_passes_off_duel", 0) >= gates.gate(10)
+            else None,
             "aer_prog_passes_off_duel": t.get("aer_prog_passes_off_duel", 0),
             "aer_shots_off_duel": t.get("aer_shots_off_duel", 0),
             "aer_duels_att_third": t.get("aer_duels_att_third", 0),

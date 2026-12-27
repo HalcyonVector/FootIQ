@@ -13,6 +13,7 @@ itself; this applies the same rule to the data that is already built:
 Only the progress column (and so the minutes floor) changes. The sample-size gates on ratio metrics
 inside those seasons were applied at build time and are refreshed by the next full rebuild.
 """
+
 import sys
 from pathlib import Path
 

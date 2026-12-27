@@ -1,4 +1,5 @@
 """Schedule fetching in the weekly scrape: which failures are retried, which are not."""
+
 import pytest
 
 sw = pytest.importorskip("scraping.scrape_whoscored")
@@ -6,8 +7,9 @@ sw = pytest.importorskip("scraping.scrape_whoscored")
 
 class _Reader:
     """Stands in for soccerdata.WhoScored: fails with the queued exceptions, then succeeds."""
+
     made = 0
-    data_dir = None            # set per test (a temp dir holding seasons/<league>.html)
+    data_dir = None  # set per test (a temp dir holding seasons/<league>.html)
 
     def __init__(self, errors, **kw):
         type(self).made += 1
@@ -23,15 +25,18 @@ class _Reader:
 @pytest.fixture
 def fake(monkeypatch, tmp_path):
     import soccerdata
+
     (tmp_path / "seasons").mkdir()
     _Reader.data_dir = tmp_path
     _Reader.tmp = tmp_path
     monkeypatch.setattr(sw.time, "sleep", lambda s: None)
     monkeypatch.setattr(sw, "log", lambda m: None)
     _Reader.made = 0
+
     def install(errors):
         shared = list(errors)
         monkeypatch.setattr(soccerdata, "WhoScored", lambda **kw: _Reader(shared, **kw))
+
     return install
 
 
@@ -47,8 +52,8 @@ def test_unpublished_season_is_skipped_after_one_refresh_of_the_season_list(fake
     stale = _Reader.tmp / "seasons" / "EUR-Champions League.html"
     stale.write_text("saved in July")
     assert sw._fetch_schedule("EUR-Champions League", "2026-27", True) == (None, "not_published")
-    assert not stale.exists()           # the cached list was dropped so soccerdata fetches a fresh one
-    assert _Reader.made == 2            # a new reader (and browser) was built for the second look
+    assert not stale.exists()  # the cached list was dropped so soccerdata fetches a fresh one
+    assert _Reader.made == 2  # a new reader (and browser) was built for the second look
 
 
 def test_a_stale_season_list_no_longer_hides_a_real_season(fake):
@@ -62,7 +67,7 @@ def test_a_stale_season_list_no_longer_hides_a_real_season(fake):
 def test_transient_errors_are_retried_with_a_fresh_browser(fake):
     fake([ValueError("block page"), IndexError("no Fixtures link"), ValueError("again")])
     assert sw._fetch_schedule("ESP-La Liga", "2026-27", True) == ("SCHEDULE", "ok")
-    assert _Reader.made >= 2        # a new Chrome was started after the 2nd failure
+    assert _Reader.made >= 2  # a new Chrome was started after the 2nd failure
 
 
 def test_gives_up_after_five_attempts(fake):

@@ -1,4 +1,5 @@
 """The data health check must not treat unplayed fixtures of the current season as unusable."""
+
 import pytest
 
 pytest.importorskip("pandas")
@@ -7,13 +8,16 @@ from scraping import check_data_health as h
 
 def _run(monkeypatch, files, current):
     """files: {season: [json value or Exception, ...]}"""
-    monkeypatch.setattr(h, "iter_match_files", lambda league, season: [(season, i) for i in range(len(files.get(season, [])))])
+    monkeypatch.setattr(
+        h, "iter_match_files", lambda league, season: [(season, i) for i in range(len(files.get(season, [])))]
+    )
 
     def load(fp):
         v = files[fp[0]][fp[1]]
         if isinstance(v, Exception):
             raise v
         return v
+
     monkeypatch.setattr(h, "load_match_json", load)
     return h.check_league_seasons(0.05, leagues=["Premier League"], seasons=list(files), current=current)
 

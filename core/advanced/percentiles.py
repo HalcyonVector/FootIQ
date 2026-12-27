@@ -95,7 +95,7 @@ def _percentile_rank_series(series: pd.Series, invert: bool = False) -> pd.Serie
     valid_n = series.notna().sum()
     if valid_n < 5:
         return pd.Series(0, index=series.index)
-    pct = (series.rank(method="average") - 0.5) / valid_n * 100   # same arithmetic as _percentile_rank
+    pct = (series.rank(method="average") - 0.5) / valid_n * 100  # same arithmetic as _percentile_rank
     if invert:
         pct = 100 - pct
     return pct.round().fillna(0).astype(int)
@@ -117,7 +117,9 @@ def _completeness_impact(floor_pct: dict, per_touch_pct: dict, have_data: bool) 
     return completeness, impact
 
 
-def final_third_pillar_percentiles(row: dict, cohort: pd.DataFrame, df: pd.DataFrame = None, season: str = None) -> tuple:
+def final_third_pillar_percentiles(
+    row: dict, cohort: pd.DataFrame, df: pd.DataFrame = None, season: str = None
+) -> tuple:
     """Percentile-rank a player's 4 pillar floor/per-touch scores against the
     cohort's own distribution of those same (derived, not flat-column) scores.
     Shared by the Completeness/Impact stat-card composite and the Final Third
@@ -143,15 +145,25 @@ def final_third_pillar_percentiles(row: dict, cohort: pd.DataFrame, df: pd.DataF
     floor_pct, per_touch_pct = {}, {}
     for p in PILLAR_NAMES:
         ranked, centre = stabilize.adjust_series(cohort_floor[p], mins, k)
-        floor_pct[p] = _percentile_rank(stabilize.adjusted(player_floor[p], row.get("total_minutes"), centre, k)
-                                        if centre == centre else player_floor[p], ranked)
+        floor_pct[p] = _percentile_rank(
+            stabilize.adjusted(player_floor[p], row.get("total_minutes"), centre, k)
+            if centre == centre
+            else player_floor[p],
+            ranked,
+        )
         ranked, centre = stabilize.adjust_series(cohort_per_touch[p], mins, k)
-        per_touch_pct[p] = _percentile_rank(stabilize.adjusted(player_per_touch[p], row.get("total_minutes"), centre, k)
-                                            if centre == centre else player_per_touch[p], ranked)
+        per_touch_pct[p] = _percentile_rank(
+            stabilize.adjusted(player_per_touch[p], row.get("total_minutes"), centre, k)
+            if centre == centre
+            else player_per_touch[p],
+            ranked,
+        )
     return floor_pct, per_touch_pct, player_floor, player_per_touch
 
 
-def _build_final_third_stats(row: dict, cohort: pd.DataFrame, df: pd.DataFrame = None, season: str = None) -> list[dict]:
+def _build_final_third_stats(
+    row: dict, cohort: pd.DataFrame, df: pd.DataFrame = None, season: str = None
+) -> list[dict]:
     """Completeness/Impact composites need the whole cohort's pillar-score
     DISTRIBUTIONS to percentile-rank against — this can't be a flat column
     lookup like every other category, so it's handled separately here."""
@@ -161,30 +173,61 @@ def _build_final_third_stats(row: dict, cohort: pd.DataFrame, df: pd.DataFrame =
     completeness, impact = _completeness_impact(floor_pct, per_touch_pct, have_data)
 
     stats = [
-        {"label": "Completeness", "value": completeness if completeness is not None else 0,
-         "percentile": int(completeness) if completeness is not None else 0,
-         "unit": "", "no_data": completeness is None},
-        {"label": "Impact", "value": impact if impact is not None else 0,
-         "percentile": int(impact) if impact is not None else 0,
-         "unit": "", "no_data": impact is None},
+        {
+            "label": "Completeness",
+            "value": completeness if completeness is not None else 0,
+            "percentile": int(completeness) if completeness is not None else 0,
+            "unit": "",
+            "no_data": completeness is None,
+        },
+        {
+            "label": "Impact",
+            "value": impact if impact is not None else 0,
+            "percentile": int(impact) if impact is not None else 0,
+            "unit": "",
+            "no_data": impact is None,
+        },
     ]
     for p in PILLAR_NAMES:
-        stats.append({"label": f"{PILLAR_LABELS[p]} (floor)", "value": round(player_floor[p], 2),
-                       "percentile": floor_pct[p], "unit": ""})
+        stats.append(
+            {
+                "label": f"{PILLAR_LABELS[p]} (floor)",
+                "value": round(player_floor[p], 2),
+                "percentile": floor_pct[p],
+                "unit": "",
+            }
+        )
     for p in PILLAR_NAMES:
-        stats.append({"label": f"{PILLAR_LABELS[p]} (per touch)", "value": round(player_per_touch[p], 3),
-                       "percentile": per_touch_pct[p], "unit": ""})
+        stats.append(
+            {
+                "label": f"{PILLAR_LABELS[p]} (per touch)",
+                "value": round(player_per_touch[p], 3),
+                "percentile": per_touch_pct[p],
+                "unit": "",
+            }
+        )
 
-    for col, label in (("ft_touches_p90", "Final-third touches"), ("ft_shots_p90", "Final-third shots"),
-                        ("ft_passes_p90", "Final-third passes"), ("ft_carries_p90", "Final-third carries")):
+    for col, label in (
+        ("ft_touches_p90", "Final-third touches"),
+        ("ft_shots_p90", "Final-third shots"),
+        ("ft_passes_p90", "Final-third passes"),
+        ("ft_carries_p90", "Final-third carries"),
+    ):
         value = row.get(col)
         no_data = value is None or (isinstance(value, float) and pd.isna(value))
-        stats.append({
-            "label": label, "value": round(float(value), 2) if not no_data else 0,
-            "percentile": _percentile_rank(*reversed(stabilize.cohort_and_player(col, float(value), row.get("total_minutes"), cohort)))
-                          if not no_data and col in cohort.columns else 0,
-            "unit": "", "no_data": no_data,
-        })
+        stats.append(
+            {
+                "label": label,
+                "value": round(float(value), 2) if not no_data else 0,
+                "percentile": _percentile_rank(
+                    *reversed(stabilize.cohort_and_player(col, float(value), row.get("total_minutes"), cohort))
+                )
+                if not no_data and col in cohort.columns
+                else 0,
+                "unit": "",
+                "no_data": no_data,
+            }
+        )
 
     return stats
 
@@ -200,10 +243,14 @@ def build_final_third_scatter(position: str, season: str, df: pd.DataFrame, targ
     # per player per pillar — see _percentile_rank_series's docstring.
     # minutes-adjusted, so the scatter agrees with the stat card (see stabilize.py)
     mins = cohort["total_minutes"]
-    floor_pct_series = {p: _percentile_rank_series(stabilize.adjust_series(cohort_floor[p], mins, stabilize.PILLAR_K)[0])
-                        for p in PILLAR_NAMES}
-    per_touch_pct_series = {p: _percentile_rank_series(stabilize.adjust_series(cohort_per_touch[p], mins, stabilize.PILLAR_K)[0])
-                            for p in PILLAR_NAMES}
+    floor_pct_series = {
+        p: _percentile_rank_series(stabilize.adjust_series(cohort_floor[p], mins, stabilize.PILLAR_K)[0])
+        for p in PILLAR_NAMES
+    }
+    per_touch_pct_series = {
+        p: _percentile_rank_series(stabilize.adjust_series(cohort_per_touch[p], mins, stabilize.PILLAR_K)[0])
+        for p in PILLAR_NAMES
+    }
 
     points = []
     for i, r in enumerate(records):
@@ -212,10 +259,14 @@ def build_final_third_scatter(position: str, season: str, df: pd.DataFrame, targ
         floor_pct = {p: int(floor_pct_series[p].iloc[i]) for p in PILLAR_NAMES}
         per_touch_pct = {p: int(per_touch_pct_series[p].iloc[i]) for p in PILLAR_NAMES}
         completeness, impact = _completeness_impact(floor_pct, per_touch_pct, True)
-        points.append({
-            "name": r.get("player_name"), "completeness": completeness, "impact": impact,
-            "is_target": int(r.get("whoscored_player_id")) == int(target_pid),
-        })
+        points.append(
+            {
+                "name": r.get("player_name"),
+                "completeness": completeness,
+                "impact": impact,
+                "is_target": int(r.get("whoscored_player_id")) == int(target_pid),
+            }
+        )
     return points
 
 
@@ -234,7 +285,9 @@ def _category_visible(cat_key: str, is_gk: bool) -> bool:
     return True
 
 
-def _build_category_stats(cat_key: str, row: dict, cohort: pd.DataFrame, df: pd.DataFrame = None, season: str = None) -> list[dict]:
+def _build_category_stats(
+    cat_key: str, row: dict, cohort: pd.DataFrame, df: pd.DataFrame = None, season: str = None
+) -> list[dict]:
     """The per-category stats list, factored out of build_all_categories so
     build_one_category() can compute a single category without also ranking
     the other 11 against the cohort — category_percentile_trend() only ever
@@ -262,8 +315,16 @@ def _build_category_stats(cat_key: str, row: dict, cohort: pd.DataFrame, df: pd.
         # how much of this number is the player rather than luck, at their minutes (0 to 1); the
         # strengths list only uses stats where it is at least half
         signal = round(stabilize.weight(row.get("total_minutes"), stabilize.minutes_for_half_signal(col)), 2)
-        stats.append({"label": label, "key": col, "value": round(float(value), 2), "percentile": pct, "unit": unit,
-                      "signal": signal})
+        stats.append(
+            {
+                "label": label,
+                "key": col,
+                "value": round(float(value), 2),
+                "percentile": pct,
+                "unit": unit,
+                "signal": signal,
+            }
+        )
     return stats
 
 
@@ -279,17 +340,21 @@ def build_all_categories(row: dict, position: str, season: str, df: pd.DataFrame
         if not _category_visible(cat_key, is_gk):
             continue
         cat = CATEGORIES[cat_key]
-        out.append({
-            "key": cat_key,
-            "label": cat["label"],
-            "desc": cat.get("desc", ""),
-            "rows": [{
-                "player_name": row.get("player_name"),
-                "team": row.get("team_name"),
-                "photo": "",
-                "stats": _build_category_stats(cat_key, row, cohort, df, season),
-            }],
-        })
+        out.append(
+            {
+                "key": cat_key,
+                "label": cat["label"],
+                "desc": cat.get("desc", ""),
+                "rows": [
+                    {
+                        "player_name": row.get("player_name"),
+                        "team": row.get("team_name"),
+                        "photo": "",
+                        "stats": _build_category_stats(cat_key, row, cohort, df, season),
+                    }
+                ],
+            }
+        )
 
     return out
 
@@ -308,10 +373,12 @@ def build_one_category(row: dict, position: str, season: str, df: pd.DataFrame, 
         "key": cat_key,
         "label": cat["label"],
         "desc": cat.get("desc", ""),
-        "rows": [{
-            "player_name": row.get("player_name"),
-            "team": row.get("team_name"),
-            "photo": "",
-            "stats": _build_category_stats(cat_key, row, cohort, df, season),
-        }],
+        "rows": [
+            {
+                "player_name": row.get("player_name"),
+                "team": row.get("team_name"),
+                "photo": "",
+                "stats": _build_category_stats(cat_key, row, cohort, df, season),
+            }
+        ],
     }

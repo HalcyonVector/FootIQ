@@ -114,8 +114,12 @@ def _shot_rows(match_key: str, events: list[dict], by_seq: dict) -> list[dict]:
                 cand = by_seq.get((e["team_id"], int(qm["RelatedEventId"])))
             except (TypeError, ValueError):
                 cand = None
-            if cand and cand["type"] == "Pass" and cand["team_id"] == e["team_id"] \
-                    and cand.get("player_id") not in (None, pid):
+            if (
+                cand
+                and cand["type"] == "Pass"
+                and cand["team_id"] == e["team_id"]
+                and cand.get("player_id") not in (None, pid)
+            ):
                 assist_pid = cand["player_id"]
                 pass_ev = cand
 
@@ -131,32 +135,36 @@ def _shot_rows(match_key: str, events: list[dict], by_seq: dict) -> list[dict]:
         bp = q.body_part(qm)
         situation = _situation(qm)
         gm_y, gm_z = q.qualifier_float(qm, "GoalMouthY"), q.qualifier_float(qm, "GoalMouthZ")
-        rows.append({
-            "match_key": match_key,
-            "whoscored_player_id": pid,
-            "assist_pid": assist_pid,
-            # the assisting pass itself (start -> end), so "chances created"
-            # can be drawn on a pass map
-            "ax": _r1(pass_ev.get("x")) if pass_ev else None,
-            "ay": _r1(pass_ev.get("y")) if pass_ev else None,
-            "aex": _r1(pass_ev.get("end_x")) if pass_ev else None,
-            "aey": _r1(pass_ev.get("end_y")) if pass_ev else None,
-            "minute": e.get("minute"),
-            "x": round(float(x), 1), "y": round(float(y), 1),
-            "outcome": outcome,
-            "situation": situation,
-            "body": "head" if bp == "Head" else ("foot" if bp in ("RightFoot", "LeftFoot") else "other"),
-            "big_chance": "BigChance" in qm,
-            "gm_y": gm_y, "gm_z": gm_z,
-            # model flags
-            "f_head": bp == "Head",
-            "f_other_body": bp == "OtherBodyPart",
-            "f_direct_fk": situation == "free_kick",
-            "f_corner": situation == "corner",
-            "f_other_sp": situation == "set_piece",
-            "f_fast_break": "FastBreak" in qm,
-            "f_assisted": "Assisted" in qm,
-        })
+        rows.append(
+            {
+                "match_key": match_key,
+                "whoscored_player_id": pid,
+                "assist_pid": assist_pid,
+                # the assisting pass itself (start -> end), so "chances created"
+                # can be drawn on a pass map
+                "ax": _r1(pass_ev.get("x")) if pass_ev else None,
+                "ay": _r1(pass_ev.get("y")) if pass_ev else None,
+                "aex": _r1(pass_ev.get("end_x")) if pass_ev else None,
+                "aey": _r1(pass_ev.get("end_y")) if pass_ev else None,
+                "minute": e.get("minute"),
+                "x": round(float(x), 1),
+                "y": round(float(y), 1),
+                "outcome": outcome,
+                "situation": situation,
+                "body": "head" if bp == "Head" else ("foot" if bp in ("RightFoot", "LeftFoot") else "other"),
+                "big_chance": "BigChance" in qm,
+                "gm_y": gm_y,
+                "gm_z": gm_z,
+                # model flags
+                "f_head": bp == "Head",
+                "f_other_body": bp == "OtherBodyPart",
+                "f_direct_fk": situation == "free_kick",
+                "f_corner": situation == "corner",
+                "f_other_sp": situation == "set_piece",
+                "f_fast_break": "FastBreak" in qm,
+                "f_assisted": "Assisted" in qm,
+            }
+        )
     return rows
 
 
@@ -199,8 +207,7 @@ def extract_match(match_key: str, mj: dict, events: list[dict], minutes: dict):
             continue
         h = heat.get(pid)
         if h is None:
-            h = heat[pid] = (np.zeros(GRID_X * GRID_Y, dtype=np.uint16),
-                             np.zeros(GRID_X * GRID_Y, dtype=np.uint16))
+            h = heat[pid] = (np.zeros(GRID_X * GRID_Y, dtype=np.uint16), np.zeros(GRID_X * GRID_Y, dtype=np.uint16))
         c = _cell(x, y)
         if is_touch:
             h[0][c] += 1
@@ -230,7 +237,8 @@ def extract_match(match_key: str, mj: dict, events: list[dict], minutes: dict):
                 "team": team.get("name"),
                 "opp": opp.get("name"),
                 "home": side == "home",
-                "gf": gf, "ga": ga,
+                "gf": gf,
+                "ga": ga,
                 "started": bool(p.get("isFirstEleven")),
                 "minutes": round(float(mins), 1),
                 "pos": p.get("position"),

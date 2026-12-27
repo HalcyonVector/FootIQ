@@ -1,4 +1,5 @@
 """get_linkup_pairs: the compact Arrow-backed replacement for the old pandas summary frame."""
+
 import os
 
 import pytest
@@ -10,6 +11,7 @@ pytestmark = pytest.mark.skipif(not os.path.exists(config.LINKUP_SUMMARY_PARQUET
 
 def _any_pair():
     import pyarrow.parquet as pq
+
     t = pq.read_table(config.LINKUP_SUMMARY_PARQUET).slice(0, 1).to_pylist()[0]
     return t
 

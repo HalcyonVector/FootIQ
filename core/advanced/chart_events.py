@@ -24,8 +24,13 @@ from core.advanced import geometry as g, qualifiers as q, timing
 from core.advanced.carries import NON_TOUCH_TYPES, MAX_CARRY_SECONDS, MIN_CARRY_DISTANCE_UNITS
 from core.advanced.categories.shooting import SHOT_TYPES, is_on_target
 from core.advanced.categories.holdup import (
-    MIN_HOLD_SECONDS, MAX_HOLD_SECONDS, DANGEROUS_WINDOW_SECONDS,
-    OPPONENT_SHOT_TYPES, zone_of, _find_hold, _is_dangerous_aftermath,
+    MIN_HOLD_SECONDS,
+    MAX_HOLD_SECONDS,
+    DANGEROUS_WINDOW_SECONDS,
+    OPPONENT_SHOT_TYPES,
+    zone_of,
+    _find_hold,
+    _is_dangerous_aftermath,
 )
 from core.advanced.possession_chains import trace_forward_by_time
 
@@ -53,11 +58,18 @@ def extract_passing(events: list[dict]) -> dict:
         # unsuccessful progressive attempt falls through to plain "unsuccessful".
         progressive = completed and (not is_cross) and g.is_progressive_action((x, y), (ex, ey))
         into_box = completed and g.in_box(ex, ey)
-        out.setdefault(pid, []).append({
-            "x": x, "y": y, "end_x": ex, "end_y": ey,
-            "completed": bool(completed), "progressive": bool(progressive), "into_box": bool(into_box),
-            "release_s": release_times.get(e["event_id"]),
-        })
+        out.setdefault(pid, []).append(
+            {
+                "x": x,
+                "y": y,
+                "end_x": ex,
+                "end_y": ey,
+                "completed": bool(completed),
+                "progressive": bool(progressive),
+                "into_box": bool(into_box),
+                "release_s": release_times.get(e["event_id"]),
+            }
+        )
     return out
 
 
@@ -75,9 +87,13 @@ def extract_takeons(events: list[dict]) -> dict:
         x, y = e.get("x"), e.get("y")
         if x is None or y is None:
             continue
-        out.setdefault(pid, []).append({
-            "x": x, "y": y, "outcome": "won" if e["outcome_type"] == "Successful" else "lost",
-        })
+        out.setdefault(pid, []).append(
+            {
+                "x": x,
+                "y": y,
+                "outcome": "won" if e["outcome_type"] == "Successful" else "lost",
+            }
+        )
     return out
 
 
@@ -117,8 +133,12 @@ def extract_carrying(events: list[dict]) -> dict:
         if e.get("player_id") is None or e.get("x") is None or e.get("y") is None:
             prev = None
             continue
-        if prev is not None and prev["player_id"] == e["player_id"] and prev["team_id"] == e["team_id"] \
-                and prev["period"] == e["period"]:
+        if (
+            prev is not None
+            and prev["player_id"] == e["player_id"]
+            and prev["team_id"] == e["team_id"]
+            and prev["period"] == e["period"]
+        ):
             dt = timing.event_seconds(e) - timing.event_seconds(prev)
             if 0 <= dt <= MAX_CARRY_SECONDS:
                 straight = ((e["x"] - prev["x"]) ** 2 + (e["y"] - prev["y"]) ** 2) ** 0.5
@@ -132,15 +152,24 @@ def extract_carrying(events: list[dict]) -> dict:
                         if nxt["type"] == "Pass" and nxt["outcome_type"] == "Successful":
                             nqm = q.qmap(nxt["qualifiers"])
                             nx, ny, nex, ney = nxt.get("x"), nxt.get("y"), nxt.get("end_x"), nxt.get("end_y")
-                            if not q.has_qualifier(nqm, q.CROSS_Q) and None not in (nx, ny, nex, ney) \
-                                    and g.is_progressive_action((nx, ny), (nex, ney)):
+                            if (
+                                not q.has_qualifier(nqm, q.CROSS_Q)
+                                and None not in (nx, ny, nex, ney)
+                                and g.is_progressive_action((nx, ny), (nex, ney))
+                            ):
                                 followup = "prog_pass"
                         elif nxt["type"] == "TakeOn":
                             followup = "takeon_won" if nxt["outcome_type"] == "Successful" else "takeon_lost"
-                    out.setdefault(pid, []).append({
-                        "start_x": start[0], "start_y": start[1], "end_x": end[0], "end_y": end[1],
-                        "progressive": bool(progressive), "followup": followup,
-                    })
+                    out.setdefault(pid, []).append(
+                        {
+                            "start_x": start[0],
+                            "start_y": start[1],
+                            "end_x": end[0],
+                            "end_y": end[1],
+                            "progressive": bool(progressive),
+                            "followup": followup,
+                        }
+                    )
         prev = e
     return out
 
@@ -191,8 +220,11 @@ def extract_holdup(events: list[dict]) -> dict:
         if last["type"] == "Pass" and last["outcome_type"] == "Successful":
             ex, ey = last.get("end_x"), last.get("end_y")
             qm = q.qmap(last["qualifiers"])
-            if None not in (ex, ey) and not q.has_qualifier(qm, q.CROSS_Q) \
-                    and g.is_progressive_action((x0, y0), (ex, ey)):
+            if (
+                None not in (ex, ey)
+                and not q.has_qualifier(qm, q.CROSS_Q)
+                and g.is_progressive_action((x0, y0), (ex, ey))
+            ):
                 outcome = "prog_release"
         elif last["type"] in OPPONENT_SHOT_TYPES:
             outcome = "shot_from_hold"
@@ -247,10 +279,15 @@ def extract_half_spaces(events: list[dict], carries: list[dict]) -> tuple[dict, 
         if not _in_half_space(c["start_x"], c["start_y"]):
             continue
         progressive = g.is_progressive_action((c["start_x"], c["start_y"]), (c["end_x"], c["end_y"]))
-        offense.setdefault(c["player_id"], []).append({
-            "x": c["start_x"], "y": c["start_y"], "end_x": c["end_x"], "end_y": c["end_y"],
-            "kind": "prog_carry" if progressive else "carry",
-        })
+        offense.setdefault(c["player_id"], []).append(
+            {
+                "x": c["start_x"],
+                "y": c["start_y"],
+                "end_x": c["end_x"],
+                "end_y": c["end_y"],
+                "kind": "prog_carry" if progressive else "carry",
+            }
+        )
     return offense, defense
 
 
@@ -284,9 +321,15 @@ def extract_tempo(events: list[dict], carries: list[dict]) -> dict:
     for c in carries:
         start, end = (c["start_x"], c["start_y"]), (c["end_x"], c["end_y"])
         if c["duration_s"] < 3.0 and g.is_progressive_action(start, end):
-            out.setdefault(c["player_id"], []).append({
-                "x": start[0], "y": start[1], "end_x": end[0], "end_y": end[1], "kind": "injector_carry",
-            })
+            out.setdefault(c["player_id"], []).append(
+                {
+                    "x": start[0],
+                    "y": start[1],
+                    "end_x": end[0],
+                    "end_y": end[1],
+                    "kind": "injector_carry",
+                }
+            )
     return out
 
 
@@ -302,8 +345,9 @@ def extract_defending(events: list[dict]) -> dict:
         if x is None or y is None:
             continue
         if etype == "Tackle":
-            out.setdefault(pid, []).append({"x": x, "y": y, "action": "tackle",
-                                             "outcome": "won" if e["outcome_type"] == "Successful" else "lost"})
+            out.setdefault(pid, []).append(
+                {"x": x, "y": y, "action": "tackle", "outcome": "won" if e["outcome_type"] == "Successful" else "lost"}
+            )
         elif etype == "Interception":
             out.setdefault(pid, []).append({"x": x, "y": y, "action": "interception", "outcome": "won"})
         elif etype == "BlockedPass":
@@ -313,8 +357,9 @@ def extract_defending(events: list[dict]) -> dict:
         elif etype == "BallRecovery":
             out.setdefault(pid, []).append({"x": x, "y": y, "action": "recovery", "outcome": "won"})
         elif etype == "Aerial":
-            out.setdefault(pid, []).append({"x": x, "y": y, "action": "aerial",
-                                             "outcome": "won" if e["outcome_type"] == "Successful" else "lost"})
+            out.setdefault(pid, []).append(
+                {"x": x, "y": y, "action": "aerial", "outcome": "won" if e["outcome_type"] == "Successful" else "lost"}
+            )
     return out
 
 
@@ -359,8 +404,11 @@ def extract_post_recovery(events: list[dict]) -> dict:
             out.setdefault(pid, []).append({"x": x, "y": y, "end_x": ex, "end_y": ey, "outcome": outcome})
         else:
             nx, ny = next_own.get("x"), next_own.get("y")
-            outcome = "prog_carry" if (nx is not None and ny is not None
-                                        and g.is_progressive_action((x, y), (nx, ny))) else "unsuccessful"
+            outcome = (
+                "prog_carry"
+                if (nx is not None and ny is not None and g.is_progressive_action((x, y), (nx, ny)))
+                else "unsuccessful"
+            )
             out.setdefault(pid, []).append({"x": x, "y": y, "end_x": nx, "end_y": ny, "outcome": outcome})
     return out
 

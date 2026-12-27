@@ -77,8 +77,11 @@ def compute_post_recovery(events: list[dict]) -> dict:
                     qm3 = q.qmap(third["qualifiers"])
                     x2, y2 = next_own.get("x"), next_own.get("y")
                     ex2, ey2 = third.get("end_x"), third.get("end_y")
-                    if None not in (x2, y2, ex2, ey2) and not q.has_qualifier(qm3, q.CROSS_Q) \
-                            and g.is_progressive_action((x2, y2), (ex2, ey2)):
+                    if (
+                        None not in (x2, y2, ex2, ey2)
+                        and not q.has_qualifier(qm3, q.CROSS_Q)
+                        and g.is_progressive_action((x2, y2), (ex2, ey2))
+                    ):
                         acc.add(pid, "pr_carry_then_progress")
 
     return acc.to_dict()
@@ -93,11 +96,19 @@ def finalize_post_recovery(totals: dict) -> dict:
         out[pid] = {
             "pr_recoveries": recoveries,
             "pr_retention_pct": round(100 * pass_comp / pass_att, 1) if pass_att >= gates.gate(10) else None,
-            "pr_prog_pass_pct": round(100 * t.get("pr_prog_passes_off_recovery", 0) / recoveries, 1) if recoveries >= gates.gate(10) else None,
-            "pr_prog_carry_pct": round(100 * t.get("pr_prog_carries_off_recovery", 0) / recoveries, 1) if recoveries >= gates.gate(10) else None,
-            "pr_carry_then_progress_pct": round(100 * t.get("pr_carry_then_progress", 0) / recoveries, 1) if recoveries >= gates.gate(10) else None,
+            "pr_prog_pass_pct": round(100 * t.get("pr_prog_passes_off_recovery", 0) / recoveries, 1)
+            if recoveries >= gates.gate(10)
+            else None,
+            "pr_prog_carry_pct": round(100 * t.get("pr_prog_carries_off_recovery", 0) / recoveries, 1)
+            if recoveries >= gates.gate(10)
+            else None,
+            "pr_carry_then_progress_pct": round(100 * t.get("pr_carry_then_progress", 0) / recoveries, 1)
+            if recoveries >= gates.gate(10)
+            else None,
             "pr_prog_passes_off_recovery": t.get("pr_prog_passes_off_recovery", 0),
             "pr_prog_carries_off_recovery": t.get("pr_prog_carries_off_recovery", 0),
-            "pr_backward_release_pct": round(100 * t.get("pr_backward_passes", 0) / pass_comp, 1) if pass_comp >= gates.gate(10) else None,
+            "pr_backward_release_pct": round(100 * t.get("pr_backward_passes", 0) / pass_comp, 1)
+            if pass_comp >= gates.gate(10)
+            else None,
         }
     return out

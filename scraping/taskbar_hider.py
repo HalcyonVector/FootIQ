@@ -27,6 +27,7 @@ desktop's windows at all.)
     py -3 scraping/taskbar_hider.py --parent-pid 1234    # exits when that process ends (auto_update does this)
     py -3 scraping/taskbar_hider.py --parent-pid 1234 --verbose
 """
+
 import argparse
 import sys
 import threading
@@ -40,7 +41,7 @@ import ctypes.wintypes as wt
 
 try:
     import psutil
-except Exception:               # without it only the off-screen rule is available
+except Exception:  # without it only the off-screen rule is available
     psutil = None
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -64,7 +65,7 @@ user32.SetWinEventHook.restype = wt.HANDLE
 
 VERBOSE = False
 PARENT = 0
-_scraper_pids: dict = {}     # pid -> (belongs to the scraper?, checked at)
+_scraper_pids: dict = {}  # pid -> (belongs to the scraper?, checked at)
 
 
 def _log(msg: str) -> None:
@@ -93,11 +94,11 @@ def _wanted(hwnd, check_position: bool = False) -> bool:
     user32.GetClassNameW(hwnd, cls, 64)
     if not cls.value.startswith("Chrome_WidgetWin"):
         return False
-    if user32.GetWindow(hwnd, 4):                       # GW_OWNER: a child popup, never has its own taskbar button
+    if user32.GetWindow(hwnd, 4):  # GW_OWNER: a child popup, never has its own taskbar button
         return False
     pid = wt.DWORD()
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-    return _is_scraper_pid(pid.value)                   # the scraper's Chrome only; window position is never used
+    return _is_scraper_pid(pid.value)  # the scraper's Chrome only; window position is never used
 
 
 def _style_it(hwnd, was_visible: bool) -> None:
@@ -112,7 +113,7 @@ def _style_it(hwnd, was_visible: bool) -> None:
         user32.SetWindowLongW(hwnd, GWL_EXSTYLE, new)
         user32.ShowWindow(hwnd, SW_SHOWNA)
     else:
-        user32.SetWindowLongW(hwnd, GWL_EXSTYLE, new)   # not shown yet: no taskbar button was ever made
+        user32.SetWindowLongW(hwnd, GWL_EXSTYLE, new)  # not shown yet: no taskbar button was ever made
     _log(f"window {hwnd:#x}: taskbar button {'removed' if was_visible else 'prevented'}")
 
 
@@ -121,14 +122,17 @@ def _on_event(_hook, event, hwnd, id_object, id_child, _thread, _time) -> None:
         return
     try:
         if VERBOSE:
-            c = ctypes.create_unicode_buffer(64); user32.GetClassNameW(hwnd, c, 64)
+            c = ctypes.create_unicode_buffer(64)
+            user32.GetClassNameW(hwnd, c, 64)
             if c.value.startswith("Chrome_WidgetWin"):
                 ex = user32.GetWindowLongW(hwnd, GWL_EXSTYLE)
-                _log(f"event {'CREATE' if event == EVENT_OBJECT_CREATE else 'SHOW'} {hwnd:#x} visible={bool(user32.IsWindowVisible(hwnd))} "
-                     f"tool={bool(ex & WS_EX_TOOLWINDOW)} app={bool(ex & WS_EX_APPWINDOW)} owner={bool(user32.GetWindow(hwnd, 4))}")
+                _log(
+                    f"event {'CREATE' if event == EVENT_OBJECT_CREATE else 'SHOW'} {hwnd:#x} visible={bool(user32.IsWindowVisible(hwnd))} "
+                    f"tool={bool(ex & WS_EX_TOOLWINDOW)} app={bool(ex & WS_EX_APPWINDOW)} owner={bool(user32.GetWindow(hwnd, 4))}"
+                )
         if _wanted(hwnd, check_position=(event == EVENT_OBJECT_SHOW)):
             _style_it(hwnd, bool(user32.IsWindowVisible(hwnd)))
-    except Exception as e:                              # a callback must never raise
+    except Exception as e:  # a callback must never raise
         _log(f"event error: {e}")
 
 
@@ -145,7 +149,7 @@ def _alive(pid: int) -> bool:
     code = wt.DWORD()
     kernel32.GetExitCodeProcess(h, ctypes.byref(code))
     kernel32.CloseHandle(h)
-    return code.value == 259                            # STILL_ACTIVE
+    return code.value == 259  # STILL_ACTIVE
 
 
 def _watch_loop(stop: threading.Event) -> None:
@@ -171,16 +175,18 @@ def main() -> None:
     stop = threading.Event()
     threading.Thread(target=_watch_loop, args=(stop,), daemon=True).start()
 
-    proc = WinEventProc(_on_event)                      # keep a reference, or it is garbage collected
-    hooks = [user32.SetWinEventHook(ev, ev, None, proc, 0, 0, WINEVENT_OUTOFCONTEXT)
-             for ev in (EVENT_OBJECT_CREATE, EVENT_OBJECT_SHOW)]
+    proc = WinEventProc(_on_event)  # keep a reference, or it is garbage collected
+    hooks = [
+        user32.SetWinEventHook(ev, ev, None, proc, 0, 0, WINEVENT_OUTOFCONTEXT)
+        for ev in (EVENT_OBJECT_CREATE, EVENT_OBJECT_SHOW)
+    ]
     if not all(hooks):
         _log("could not install the window hook; falling back to polling only")
         while not stop.is_set():
             stop.wait(0.5)
         return
     msg = wt.MSG()
-    while not stop.is_set():                            # the hook's callbacks are delivered through this message loop
+    while not stop.is_set():  # the hook's callbacks are delivered through this message loop
         if user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
             user32.TranslateMessage(ctypes.byref(msg))
             user32.DispatchMessageW(ctypes.byref(msg))

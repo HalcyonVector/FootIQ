@@ -40,11 +40,12 @@ from pyarrow.dataset import field as _f
 from core.advanced import config
 
 import pyarrow as _pa
-_pa.set_cpu_count(1)        # see _read_parquet_lean: cores visible to the process != CPU it may use
+
+_pa.set_cpu_count(1)  # see _read_parquet_lean: cores visible to the process != CPU it may use
 _pa.set_io_thread_count(2)
 
 _DF: pd.DataFrame | None = None
-_LINKUP_PAIRS = None          # pyarrow Table (dictionary-encoded strings), see get_linkup_pairs()
+_LINKUP_PAIRS = None  # pyarrow Table (dictionary-encoded strings), see get_linkup_pairs()
 _LINKUP_LOCK = threading.Lock()
 
 
@@ -58,11 +59,14 @@ def trim_memory() -> None:
         _pa.default_memory_pool().release_unused()
     except Exception:
         pass
-    try:                                    # glibc only (Linux / Render); a no-op elsewhere
+    try:  # glibc only (Linux / Render); a no-op elsewhere
         import ctypes
+
         ctypes.CDLL("libc.so.6").malloc_trim(0)
     except Exception:
         pass
+
+
 _CHART_DATASETS: dict[str, pa_ds.Dataset] = {}
 _LINKUP_RECEPTIONS_DATASET: pa_ds.Dataset | None = None
 
@@ -101,6 +105,7 @@ def get_advanced_df() -> pd.DataFrame:
                     _DF[floats] = _DF[floats].astype("float32")
                 from core.media import _normalize_str
                 from core.position import pos_group
+
                 # Precomputed once here instead of re-normalizing every
                 # player's name / re-classifying every player's position
                 # group on every single search/Scout/Explore request —
@@ -123,11 +128,12 @@ def _linkup_pairs():
     (~62 MB, and a 100+ MB spike while loading); a lookup filters it in ~25 ms."""
     global _LINKUP_PAIRS
     if _LINKUP_PAIRS is None:
-        with _LINKUP_LOCK:          # the warm-up thread and a request may both get here
+        with _LINKUP_LOCK:  # the warm-up thread and a request may both get here
             if _LINKUP_PAIRS is None:
                 if os.path.exists(config.LINKUP_SUMMARY_PARQUET):
                     _LINKUP_PAIRS = pq.read_table(
-                        config.LINKUP_SUMMARY_PARQUET, use_threads=False,
+                        config.LINKUP_SUMMARY_PARQUET,
+                        use_threads=False,
                         read_dictionary=["passer_name", "receiver_name", "team_name", "league", "season"],
                     ).combine_chunks()
                     trim_memory()
@@ -140,11 +146,14 @@ def get_linkup_pairs(passer_id: int, league: str, season: str, receiver_id: int 
     """[{passer_name, receiver_id, receiver_name, count}] for one passer in one league-season, most
     passes first (all of them, or just the one pair when receiver_id is given)."""
     import pyarrow.compute as pc
+
     tbl = _linkup_pairs()
     if tbl is None:
         return []
-    mask = pc.and_(pc.equal(tbl["passer_id"], int(passer_id)),
-                   pc.and_(pc.equal(tbl["league"], league), pc.equal(tbl["season"], season)))
+    mask = pc.and_(
+        pc.equal(tbl["passer_id"], int(passer_id)),
+        pc.and_(pc.equal(tbl["league"], league), pc.equal(tbl["season"], season)),
+    )
     if receiver_id is not None:
         mask = pc.and_(mask, pc.equal(tbl["receiver_id"], int(receiver_id)))
     rows = tbl.select(["passer_name", "receiver_id", "receiver_name", "count"]).filter(mask).to_pylist()
@@ -155,8 +164,9 @@ def get_linkup_pairs(passer_id: int, league: str, season: str, receiver_id: int 
 def _chart_dataset(category: str) -> pa_ds.Dataset | None:
     if category not in _CHART_DATASETS:
         cat_dir = os.path.join(config.CHART_EVENTS_DIR, category)
-        _CHART_DATASETS[category] = pa_ds.dataset(cat_dir, format="parquet", partitioning="hive") \
-            if os.path.isdir(cat_dir) else None
+        _CHART_DATASETS[category] = (
+            pa_ds.dataset(cat_dir, format="parquet", partitioning="hive") if os.path.isdir(cat_dir) else None
+        )
     return _CHART_DATASETS[category]
 
 
@@ -178,8 +188,10 @@ def get_linkup_receptions(passer_id: int, receiver_id: int, league: str, season:
         return []
     table = dataset.to_table(
         columns=["reception_x", "reception_y", "outcome", "end_x", "end_y"],
-        filter=(_f("league") == league) & (_f("season") == season)
-        & (_f("passer_id") == passer_id) & (_f("receiver_id") == receiver_id),
+        filter=(_f("league") == league)
+        & (_f("season") == season)
+        & (_f("passer_id") == passer_id)
+        & (_f("receiver_id") == receiver_id),
     )
     return table.to_pylist()
 
@@ -208,6 +220,7 @@ def get_chart_partition(category: str, league: str, season: str, columns: list[s
     """Every player's events of one category in one competition-season, as a DataFrame (team-level
     summaries need the whole partition; one partition is a few hundred thousand short rows at most)."""
     import pandas as pd
+
     dataset = _chart_dataset(category)
     if dataset is None:
         return pd.DataFrame(columns=columns)
@@ -223,8 +236,11 @@ _OVERVIEW_DATASETS: dict[str, pa_ds.Dataset | None] = {}
 
 def _overview_dataset(name: str, path: str) -> pa_ds.Dataset | None:
     if name not in _OVERVIEW_DATASETS:
-        _OVERVIEW_DATASETS[name] = pa_ds.dataset(path, format="parquet", partitioning="hive") \
-            if os.path.isdir(path) and os.listdir(path) else None
+        _OVERVIEW_DATASETS[name] = (
+            pa_ds.dataset(path, format="parquet", partitioning="hive")
+            if os.path.isdir(path) and os.listdir(path)
+            else None
+        )
     return _OVERVIEW_DATASETS[name]
 
 
@@ -265,7 +281,9 @@ def player_partitions(player_id: int) -> list[tuple[str, str]]:
         df = get_advanced_df()
         idx: dict = {}
         if not df.empty:
-            for pid, lg, sn in zip(df["whoscored_player_id"].to_numpy(), df["league"].to_numpy(), df["season"].to_numpy()):
+            for pid, lg, sn in zip(
+                df["whoscored_player_id"].to_numpy(), df["league"].to_numpy(), df["season"].to_numpy()
+            ):
                 idx.setdefault(int(pid), []).append((lg, sn))
         _PID_PARTS = idx
     return _PID_PARTS.get(int(player_id), [])
@@ -277,8 +295,9 @@ def get_team_match_counts(league: str, season: str) -> dict[str, int]:
     ds = _overview_dataset("matches", config.PLAYER_MATCHES_DIR)
     if ds is None:
         return {}
-    t = ds.to_table(columns=["team", "match_key"],
-                    filter=(_f("league") == league) & (_f("season") == season)).to_pandas()
+    t = ds.to_table(
+        columns=["team", "match_key"], filter=(_f("league") == league) & (_f("season") == season)
+    ).to_pandas()
     return t.drop_duplicates().groupby("team")["match_key"].nunique().to_dict()
 
 
@@ -286,6 +305,7 @@ def get_season_matches(league: str, season: str):
     """Every player-match row of one competition-season as a DataFrame (a few
     thousand rows) -- league tables and team pages are built from this."""
     import pandas as pd
+
     ds = _overview_dataset("matches", config.PLAYER_MATCHES_DIR)
     if ds is None:
         return pd.DataFrame()
@@ -360,6 +380,7 @@ def warm_essentials(progress=None) -> None:
     step = progress or (lambda name: None)
     step("import aggregator")
     from core.advanced.aggregator import CHART_CATEGORIES  # noqa: F401  (the import is the point)
+
     step("player-season table")
     get_advanced_df()
 
@@ -370,14 +391,19 @@ def warm_datasets(progress=None) -> None:
     simply builds it (the accessors are lazy), so this only hides that cost."""
     step = progress or (lambda name: None)
     from core.advanced.aggregator import CHART_CATEGORIES
-    step("linkup summary")        # only the Link-Up tab needs it, so it is loaded after the gate opens
+
+    step("linkup summary")  # only the Link-Up tab needs it, so it is loaded after the gate opens
     _linkup_pairs()
     for category in CHART_CATEGORIES:
         step(f"chart dataset: {category}")
         _chart_dataset(category)
     step("linkup receptions")
     _linkup_receptions_dataset()
-    for name, path in (("matches", config.PLAYER_MATCHES_DIR), ("shots", config.SHOTS_DIR), ("heat", config.HEATMAPS_DIR)):
+    for name, path in (
+        ("matches", config.PLAYER_MATCHES_DIR),
+        ("shots", config.SHOTS_DIR),
+        ("heat", config.HEATMAPS_DIR),
+    ):
         step(f"overview dataset: {name}")
         _overview_dataset(name, path)
     trim_memory()

@@ -1,14 +1,22 @@
 """A request the client got wrong is a 400 with a short reason, never a 500 (which should only ever
 mean a fault on the server), and a 500 never echoes raw Python error text."""
+
 import pytest
 
 import app as flask_app
 
 CASES = [
-    ("/api/advanced-stats", {}), ("/api/advanced-stats", {"player_id": "abc"}), ("/api/player-overview", {"player_id": "x"}),
-    ("/api/pass-map", {}), ("/api/category-chart", {"player_id": 1}), ("/api/linkup-detail", {"passer_id": 1, "teammate_id": "x"}),
-    ("/api/compare-stats", {"players": [{"player_id": "x"}, {"player_id": "y"}]}), ("/api/scout-similar", {"player_id": 1, "max_age": "old"}),
-    ("/api/explore", {}), ("/api/explore", {"metric": "pass_prog_count_p90", "min_minutes": "lots"}), ("/api/explore-scatter", {}),
+    ("/api/advanced-stats", {}),
+    ("/api/advanced-stats", {"player_id": "abc"}),
+    ("/api/player-overview", {"player_id": "x"}),
+    ("/api/pass-map", {}),
+    ("/api/category-chart", {"player_id": 1}),
+    ("/api/linkup-detail", {"passer_id": 1, "teammate_id": "x"}),
+    ("/api/compare-stats", {"players": [{"player_id": "x"}, {"player_id": "y"}]}),
+    ("/api/scout-similar", {"player_id": 1, "max_age": "old"}),
+    ("/api/explore", {}),
+    ("/api/explore", {"metric": "pass_prog_count_p90", "min_minutes": "lots"}),
+    ("/api/explore-scatter", {}),
 ]
 
 

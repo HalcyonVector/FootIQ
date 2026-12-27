@@ -9,15 +9,29 @@ from core.advanced import geometry as g, qualifiers as q
 from core.advanced.accumulate import PlayerAcc
 
 P90_KEYS = {
-    "def_tackles_total", "def_interceptions_total", "def_blocks_total",
-    "def_clearances_total", "def_recoveries_total",
-    "def_box_actions", "def_box_tackles_count", "def_box_interceptions_count",
-    "def_box_blocks_count", "def_box_clearances_count", "def_clearance_distance_m",
-    "def_box_aerials_won_count", "def_channel_actions", "def_channel_tackles_count",
-    "def_channel_interceptions_count", "def_channel_recoveries_count",
-    "def_flank_actions", "def_flank_tackles_count", "def_flank_interceptions_count",
-    "def_flank_recoveries_count", "def_flank_clearances_count",
-    "def_fouls_box_count", "def_fouls_channel_count",
+    "def_tackles_total",
+    "def_interceptions_total",
+    "def_blocks_total",
+    "def_clearances_total",
+    "def_recoveries_total",
+    "def_box_actions",
+    "def_box_tackles_count",
+    "def_box_interceptions_count",
+    "def_box_blocks_count",
+    "def_box_clearances_count",
+    "def_clearance_distance_m",
+    "def_box_aerials_won_count",
+    "def_channel_actions",
+    "def_channel_tackles_count",
+    "def_channel_interceptions_count",
+    "def_channel_recoveries_count",
+    "def_flank_actions",
+    "def_flank_tackles_count",
+    "def_flank_interceptions_count",
+    "def_flank_recoveries_count",
+    "def_flank_clearances_count",
+    "def_fouls_box_count",
+    "def_fouls_channel_count",
 }
 
 
@@ -110,7 +124,10 @@ def finalize_defending(totals: dict) -> dict:
             "def_blocks_total": t.get("def_blocks", 0),
             "def_clearances_total": t.get("def_clearances", 0),
             "def_recoveries_total": t.get("def_recoveries_total", 0),
-            "def_box_actions": t.get("def_box_tackles", 0) + t.get("def_box_interceptions", 0) + t.get("def_box_blocks", 0) + t.get("def_box_clearances", 0),
+            "def_box_actions": t.get("def_box_tackles", 0)
+            + t.get("def_box_interceptions", 0)
+            + t.get("def_box_blocks", 0)
+            + t.get("def_box_clearances", 0),
             "def_box_tackles_count": t.get("def_box_tackles", 0),
             "def_box_tackle_success_pct": pct(t.get("def_box_tackles_won", 0), t.get("def_box_tackles", 0), 10),
             "def_box_interceptions_count": t.get("def_box_interceptions", 0),
@@ -119,12 +136,18 @@ def finalize_defending(totals: dict) -> dict:
             "def_clearance_distance_m": round(t.get("def_clearance_distance_m", 0), 1),
             "def_box_aerials_won_count": t.get("def_box_aerials_won", 0),
             "def_box_aerial_success_pct": pct(t.get("def_box_aerials_won", 0), t.get("def_box_aerials", 0), 10),
-            "def_channel_actions": t.get("def_channel_tackles", 0) + t.get("def_channel_interceptions", 0) + t.get("def_channel_recoveries", 0),
+            "def_channel_actions": t.get("def_channel_tackles", 0)
+            + t.get("def_channel_interceptions", 0)
+            + t.get("def_channel_recoveries", 0),
             "def_channel_tackles_count": t.get("def_channel_tackles", 0),
-            "def_channel_tackle_success_pct": pct(t.get("def_channel_tackles_won", 0), t.get("def_channel_tackles", 0), 10),
+            "def_channel_tackle_success_pct": pct(
+                t.get("def_channel_tackles_won", 0), t.get("def_channel_tackles", 0), 10
+            ),
             "def_channel_interceptions_count": t.get("def_channel_interceptions", 0),
             "def_channel_recoveries_count": t.get("def_channel_recoveries", 0),
-            "def_flank_actions": t.get("def_flank_tackles", 0) + t.get("def_flank_interceptions", 0) + t.get("def_flank_recoveries", 0),
+            "def_flank_actions": t.get("def_flank_tackles", 0)
+            + t.get("def_flank_interceptions", 0)
+            + t.get("def_flank_recoveries", 0),
             "def_flank_tackles_count": t.get("def_flank_tackles", 0),
             "def_flank_tackle_success_pct": pct(t.get("def_flank_tackles_won", 0), t.get("def_flank_tackles", 0), 10),
             "def_flank_interceptions_count": t.get("def_flank_interceptions", 0),

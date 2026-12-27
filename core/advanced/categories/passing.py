@@ -13,9 +13,14 @@ from core.advanced.accumulate import PlayerAcc
 # converted to per-90 rates by the aggregator (everything else is already a
 # ratio/percentage/median and is used as-is).
 P90_KEYS = {
-    "pass_prog_count", "pass_penetration_gain_m", "pass_into_box_count",
-    "pass_through_balls_count", "pass_through_balls_attempted_count",
-    "pass_crosses_count", "pass_key_passes_count", "pass_assists_count",
+    "pass_prog_count",
+    "pass_penetration_gain_m",
+    "pass_into_box_count",
+    "pass_through_balls_count",
+    "pass_through_balls_attempted_count",
+    "pass_crosses_count",
+    "pass_key_passes_count",
+    "pass_assists_count",
 }
 
 
@@ -51,7 +56,9 @@ def compute_passing(events: list[dict], rosters: list[dict]) -> dict:
                 acc.add(pid, "pass_prog_attempted")
                 if completed:
                     acc.add(pid, "pass_prog_completed")
-                    gain_m = g.units_to_meters(max(0.0, g.pct_distance_reduction((x, y), (ex, ey)) * g.dist_to_goal(x, y)))
+                    gain_m = g.units_to_meters(
+                        max(0.0, g.pct_distance_reduction((x, y), (ex, ey)) * g.dist_to_goal(x, y))
+                    )
                     acc.add(pid, "pass_penetration_gain_m", gain_m)
 
             if completed and g.in_box(ex, ey):

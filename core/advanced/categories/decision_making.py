@@ -19,7 +19,9 @@ from core.advanced.accumulate import PlayerAcc
 from core.advanced.possession_chains import trace_forward
 
 P90_KEYS = {
-    "dm_shot_creator", "dm_dribble_threat", "dm_direct_threat_actions",
+    "dm_shot_creator",
+    "dm_dribble_threat",
+    "dm_direct_threat_actions",
 }
 
 
@@ -54,8 +56,13 @@ def compute_decision_making(events: list[dict], carries: list[dict]) -> dict:
             if nxt and nxt.get("team_id") == e["team_id"] and nxt.get("player_id") not in (None, pid):
                 acc.add(pid, "dm_space_finder_attempts")
                 nx, ny = nxt.get("x"), nxt.get("y")
-                if nxt["type"] not in ("Pass",) and nx is not None and ex is not None and ey is not None \
-                        and g.is_progressive_action((ex, ey), (nx, ny)):
+                if (
+                    nxt["type"] not in ("Pass",)
+                    and nx is not None
+                    and ex is not None
+                    and ey is not None
+                    and g.is_progressive_action((ex, ey), (nx, ny))
+                ):
                     acc.add(pid, "dm_space_finder_hits")
 
                 # Time Bought (approximation, see module docstring)
@@ -72,8 +79,10 @@ def compute_decision_making(events: list[dict], carries: list[dict]) -> dict:
 
         if completed:
             trace = trace_forward(events, i, max_depth=2)
-            if any(te["type"] in ("MissedShots", "SavedShot", "Goal", "ShotOnPost")
-                   and te.get("team_id") == e["team_id"] for te in trace):
+            if any(
+                te["type"] in ("MissedShots", "SavedShot", "Goal", "ShotOnPost") and te.get("team_id") == e["team_id"]
+                for te in trace
+            ):
                 acc.add(pid, "dm_shot_creator")
 
     for c in carries:
@@ -115,14 +124,24 @@ def finalize_decision_making(totals: dict) -> dict:
         threat_list = t.get("list__dm_dribble_threat", [])
 
         out[pid] = {
-            "dm_space_finder_pct": round(100 * t.get("dm_space_finder_hits", 0) / space_att, 1) if space_att >= gates.gate(15) else None,
-            "dm_time_bought_s": round(statistics.mean(time_bought_list), 2) if len(time_bought_list) >= gates.gate(15) else None,
+            "dm_space_finder_pct": round(100 * t.get("dm_space_finder_hits", 0) / space_att, 1)
+            if space_att >= gates.gate(15)
+            else None,
+            "dm_time_bought_s": round(statistics.mean(time_bought_list), 2)
+            if len(time_bought_list) >= gates.gate(15)
+            else None,
             "dm_shot_creator": t.get("dm_shot_creator", 0),
             "dm_median_release_s": round(statistics.median(release_list), 2) if release_list else None,
-            "dm_press_resist_pct": round(100 * t.get("dm_press_resist_completed", 0) / press_att, 1) if press_att >= gates.gate(15) else None,
-            "dm_carry_iq_pct": round(100 * t.get("dm_carry_iq_good", 0) / carries, 1) if carries >= gates.gate(15) else None,
+            "dm_press_resist_pct": round(100 * t.get("dm_press_resist_completed", 0) / press_att, 1)
+            if press_att >= gates.gate(15)
+            else None,
+            "dm_carry_iq_pct": round(100 * t.get("dm_carry_iq_good", 0) / carries, 1)
+            if carries >= gates.gate(15)
+            else None,
             "dm_dribble_threat": round(sum(threat_list), 1) if threat_list else 0,
-            "dm_tempo_setter_pct": round(100 * t.get("dm_tempo_setter_hits", 0) / tempo_att, 1) if tempo_att >= gates.gate(10) else None,
+            "dm_tempo_setter_pct": round(100 * t.get("dm_tempo_setter_hits", 0) / tempo_att, 1)
+            if tempo_att >= gates.gate(10)
+            else None,
             "dm_direct_threat_actions": t.get("dm_direct_threat_actions", 0),
         }
     return out

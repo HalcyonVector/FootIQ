@@ -28,17 +28,27 @@ def explorable_metrics() -> list[dict]:
     out = []
     for cat_key in EXPLORABLE_CATEGORIES:
         cat = CATEGORIES[cat_key]
-        out.append({
-            "category": cat_key,
-            "category_label": cat["label"],
-            "gk_only": cat["gk_only"],
-            "metrics": [{"col": col, "label": label, "unit": unit} for col, label, unit in cat["metrics"]],
-        })
+        out.append(
+            {
+                "category": cat_key,
+                "category_label": cat["label"],
+                "gk_only": cat["gk_only"],
+                "metrics": [{"col": col, "label": label, "unit": unit} for col, label, unit in cat["metrics"]],
+            }
+        )
     return out
 
 
-def scatter_points(df: pd.DataFrame, x_col: str, y_col: str, season: str, league: str | None = None,
-                   position_group: str | None = None, min_minutes: int | None = None, limit: int = 2500) -> list[dict]:
+def scatter_points(
+    df: pd.DataFrame,
+    x_col: str,
+    y_col: str,
+    season: str,
+    league: str | None = None,
+    position_group: str | None = None,
+    min_minutes: int | None = None,
+    limit: int = 2500,
+) -> list[dict]:
     """Every player with both metrics present, under the same filters as rank_players: one dot each, for the
     competition they played most in.
     Capped at `limit`, keeping the players with the most minutes, so the payload stays small."""
@@ -51,13 +61,34 @@ def scatter_points(df: pd.DataFrame, x_col: str, y_col: str, season: str, league
     if x_col not in subset.columns or y_col not in subset.columns:
         return []
     subset = subset[subset[x_col].notna() & subset[y_col].notna()]
-    subset = subset.sort_values("total_minutes", ascending=False, kind="stable").drop_duplicates("whoscored_player_id").head(limit)
-    return [{"x": float(x), "y": float(y), "name": name, "team": team, "league": lg, "season": season, "group": grp,
-             "id": int(pid), "minutes": _clean_minutes(mins)}
-            for x, y, name, team, lg, grp, pid, mins in zip(
-                subset[x_col].to_numpy(), subset[y_col].to_numpy(), subset["player_name"].to_numpy(),
-                subset["team_name"].to_numpy(), subset["league"].to_numpy(), subset["_pos_group"].to_numpy(),
-                subset["whoscored_player_id"].to_numpy(), subset["total_minutes"].to_numpy())]
+    subset = (
+        subset.sort_values("total_minutes", ascending=False, kind="stable")
+        .drop_duplicates("whoscored_player_id")
+        .head(limit)
+    )
+    return [
+        {
+            "x": float(x),
+            "y": float(y),
+            "name": name,
+            "team": team,
+            "league": lg,
+            "season": season,
+            "group": grp,
+            "id": int(pid),
+            "minutes": _clean_minutes(mins),
+        }
+        for x, y, name, team, lg, grp, pid, mins in zip(
+            subset[x_col].to_numpy(),
+            subset[y_col].to_numpy(),
+            subset["player_name"].to_numpy(),
+            subset["team_name"].to_numpy(),
+            subset["league"].to_numpy(),
+            subset["_pos_group"].to_numpy(),
+            subset["whoscored_player_id"].to_numpy(),
+            subset["total_minutes"].to_numpy(),
+        )
+    ]
 
 
 def rank_players(
@@ -101,13 +132,19 @@ def rank_players(
     # so a 90-minute cameo cannot head the list on a lucky rate. The percentile is against the
     # same-season, same-position-group, cross-league cohort, so it matches the player page too.
     k = stabilize.minutes_for_half_signal(metric_col)
-    cohorts: dict[str, tuple] = {}      # group -> (adjusted cohort values, centre)
+    cohorts: dict[str, tuple] = {}  # group -> (adjusted cohort values, centre)
     for group in subset["_pos_group"].dropna().unique():
-        mask = (df["season"] == season) & (df["_pos_group"] == group) & (df["total_minutes"] >= config.minutes_floor(df))
+        mask = (
+            (df["season"] == season) & (df["_pos_group"] == group) & (df["total_minutes"] >= config.minutes_floor(df))
+        )
         cohort = df.loc[mask, [metric_col, "total_minutes"]].dropna(subset=[metric_col])
         centre = cohort[metric_col].median()
-        cohorts[group] = (stabilize.adjusted(cohort[metric_col], cohort["total_minutes"], centre, k)
-                          if centre == centre else cohort[metric_col], centre)
+        cohorts[group] = (
+            stabilize.adjusted(cohort[metric_col], cohort["total_minutes"], centre, k)
+            if centre == centre
+            else cohort[metric_col],
+            centre,
+        )
     centres = subset["_pos_group"].map(lambda g: cohorts.get(g, (None, float("nan")))[1])
     centres = centres.fillna(subset[metric_col].median())
     subset = subset.assign(_adjusted=stabilize.adjusted(subset[metric_col], subset["total_minutes"], centres, k))
@@ -125,21 +162,27 @@ def rank_players(
         ranked = cohorts.get(group, (None, None))[0]
         pct = _percentile_rank(row["_adjusted"], ranked, invert=ascending) if ranked is not None else 0
 
-        out.append({
-            "rank": rank,
-            "player_id": int(row.get("whoscored_player_id")),
-            "name": row.get("player_name"),
-            "team": row.get("team_name"),
-            "league": row.get("league"),
-            "season": season,
-            "position": _clean_position(row.get("position")),
-            "age": _clean_age(row.get("age")),
-            "minutes": _clean_minutes(row.get("total_minutes")),
-            "value": round(float(row[metric_col]), 2),
-            "adjusted": round(float(row["_adjusted"]), 2),      # what the list is ordered by
-            "percentile": pct,
-            "also": also.get(int(row.get("whoscored_player_id")), []),
-            "position_group": {"attacker": "attackers", "midfielder": "midfielders", "defender": "defenders",
-                               "goalkeeper": "goalkeepers"}.get(group, "same-position players"),
-        })
+        out.append(
+            {
+                "rank": rank,
+                "player_id": int(row.get("whoscored_player_id")),
+                "name": row.get("player_name"),
+                "team": row.get("team_name"),
+                "league": row.get("league"),
+                "season": season,
+                "position": _clean_position(row.get("position")),
+                "age": _clean_age(row.get("age")),
+                "minutes": _clean_minutes(row.get("total_minutes")),
+                "value": round(float(row[metric_col]), 2),
+                "adjusted": round(float(row["_adjusted"]), 2),  # what the list is ordered by
+                "percentile": pct,
+                "also": also.get(int(row.get("whoscored_player_id")), []),
+                "position_group": {
+                    "attacker": "attackers",
+                    "midfielder": "midfielders",
+                    "defender": "defenders",
+                    "goalkeeper": "goalkeepers",
+                }.get(group, "same-position players"),
+            }
+        )
     return out

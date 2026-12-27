@@ -74,7 +74,9 @@ LEAGUE_DIR_MAP = {
     "European Championship": "INT-European Championship",
 }
 
-ADVANCED_DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "advanced")
+ADVANCED_DATA_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "advanced"
+)
 PLAYER_SEASON_PARQUET = os.path.join(ADVANCED_DATA_DIR, "player_season_advanced.parquet")
 
 # Combination Play: a small summary table (one row per passer/receiver pair,

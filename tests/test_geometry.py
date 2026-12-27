@@ -1,11 +1,20 @@
 """Unit tests for core/advanced/geometry.py's pure pitch-geometry functions —
 no pandas/event-schema dependency, so these run in isolation from real data."""
+
 import pytest
 
 from core.advanced.geometry import (
-    dist_to_goal, in_box, is_progressive_action, zone_third,
-    half_space_of, defensive_zone, angle_bias, carry_directness,
-    PROG_TIER_OWN_HALF_UNITS, PROG_TIER_CROSSING_UNITS, PROG_TIER_ATT_HALF_UNITS,
+    dist_to_goal,
+    in_box,
+    is_progressive_action,
+    zone_third,
+    half_space_of,
+    defensive_zone,
+    angle_bias,
+    carry_directness,
+    PROG_TIER_OWN_HALF_UNITS,
+    PROG_TIER_CROSSING_UNITS,
+    PROG_TIER_ATT_HALF_UNITS,
 )
 
 
@@ -75,16 +84,16 @@ def test_zone_third_boundaries():
 def test_half_space_of_left_right_and_none():
     assert half_space_of(90, 30) == "left"
     assert half_space_of(90, 70) == "right"
-    assert half_space_of(90, 50) is None       # central channel, not a half-space
-    assert half_space_of(90, 5) is None         # out on the flank
+    assert half_space_of(90, 50) is None  # central channel, not a half-space
+    assert half_space_of(90, 5) is None  # out on the flank
 
 
 def test_defensive_zone_box_channel_flank_other():
     # x is already goal-relative per the docstring (0 = own goal line).
-    assert defensive_zone(10, 50) == "box"        # deep and central -> own box
-    assert defensive_zone(20, 30) == "channel"     # shallow, half-space strip
-    assert defensive_zone(20, 5) == "flank"        # shallow, out wide
-    assert defensive_zone(60, 50) == "other"       # too far upfield for any of the above
+    assert defensive_zone(10, 50) == "box"  # deep and central -> own box
+    assert defensive_zone(20, 30) == "channel"  # shallow, half-space strip
+    assert defensive_zone(20, 5) == "flank"  # shallow, out wide
+    assert defensive_zone(60, 50) == "other"  # too far upfield for any of the above
 
 
 def test_angle_bias_pure_vertical_is_zero():

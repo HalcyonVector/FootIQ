@@ -54,11 +54,15 @@ def compute_linkup(events: list[dict]) -> dict:
 
         outcome = _classify(rx, ry, cur)
         key = (passer, receiver)
-        pairs.setdefault(key, []).append({
-            "reception_x": rx, "reception_y": ry,
-            "outcome": outcome["kind"],
-            "end_x": outcome["end_x"], "end_y": outcome["end_y"],
-        })
+        pairs.setdefault(key, []).append(
+            {
+                "reception_x": rx,
+                "reception_y": ry,
+                "outcome": outcome["kind"],
+                "end_x": outcome["end_x"],
+                "end_y": outcome["end_y"],
+            }
+        )
 
     return pairs
 
@@ -73,8 +77,11 @@ def _classify(start_x: float, start_y: float, action: dict) -> dict:
         if action["outcome_type"] != "Successful":
             return {"kind": "unsuccessful", "end_x": end_x, "end_y": end_y}
         qm = q.qmap(action["qualifiers"])
-        if not q.has_qualifier(qm, q.CROSS_Q) and None not in (ex, ey) \
-                and g.is_progressive_action((start_x, start_y), (ex, ey)):
+        if (
+            not q.has_qualifier(qm, q.CROSS_Q)
+            and None not in (ex, ey)
+            and g.is_progressive_action((start_x, start_y), (ex, ey))
+        ):
             return {"kind": "prog_pass", "end_x": end_x, "end_y": end_y}
         return {"kind": "pass", "end_x": end_x, "end_y": end_y}
 

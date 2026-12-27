@@ -1,15 +1,19 @@
 """Unit tests for core/advanced/config.py's season_key() — the multi-year vs
 single-year season-folder-naming conversion."""
+
 import pytest
 
 from core.advanced.config import season_key, LEAGUE_DIR_MAP, match_dir
 
 
-@pytest.mark.parametrize("season,expected", [
-    ("2023-24", "2324"),
-    ("2024-25", "2425"),
-    ("2025-26", "2526"),
-])
+@pytest.mark.parametrize(
+    "season,expected",
+    [
+        ("2023-24", "2324"),
+        ("2024-25", "2425"),
+        ("2025-26", "2526"),
+    ],
+)
 def test_multi_year_season_converts_to_soccerdata_key(season, expected):
     assert season_key(season) == expected
 
@@ -27,6 +31,7 @@ def test_every_frontend_league_has_a_dir_map_entry():
     # app.py's LEAGUES ids must all resolve here, or match_dir() throws a
     # bare KeyError deep inside the aggregator instead of a clear error.
     from app import LEAGUES
+
     for league in LEAGUES:
         assert league["id"] in LEAGUE_DIR_MAP, f"{league['id']!r} missing from LEAGUE_DIR_MAP"
 

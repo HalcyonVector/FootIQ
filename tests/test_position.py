@@ -1,5 +1,6 @@
 """Unit tests for core/position.py's pos_group() — shared position-group
 classifier for both FBref-style and WhoScored-style position strings."""
+
 import math
 
 from core.position import pos_group

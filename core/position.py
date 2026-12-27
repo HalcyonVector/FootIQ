@@ -7,9 +7,9 @@ of truth rather than adding a 4th copy.
 """
 
 POS_GROUPS = {
-    "attacker":   ["attacker", "forward", "winger", "striker", "fw"],
+    "attacker": ["attacker", "forward", "winger", "striker", "fw"],
     "midfielder": ["midfielder", "midfield", "mf"],
-    "defender":   ["defender", "back", "defence", "defense", "df"],
+    "defender": ["defender", "back", "defence", "defense", "df"],
     "goalkeeper": ["goalkeeper", "keeper", "gk"],
 }
 
@@ -21,11 +21,11 @@ POS_GROUPS = {
 # as a defender instead of a (defensive) midfielder.
 _WHOSCORED_EXACT = {"gk": "goalkeeper", "fw": "attacker"}
 _WHOSCORED_PREFIXES = [
-    ("dm", "midfielder"),   # DMC, DML, DMR — defensive midfield
-    ("am", "midfielder"),   # AMC, AML, AMR — attacking midfield
-    ("fw", "attacker"),     # FWL, FWR
-    ("d", "defender"),      # DC, DL, DR
-    ("m", "midfielder"),    # MC, ML, MR
+    ("dm", "midfielder"),  # DMC, DML, DMR — defensive midfield
+    ("am", "midfielder"),  # AMC, AML, AMR — attacking midfield
+    ("fw", "attacker"),  # FWL, FWR
+    ("d", "defender"),  # DC, DL, DR
+    ("m", "midfielder"),  # MC, ML, MR
 ]
 
 
@@ -41,10 +41,14 @@ def pos_group(pos_str: str) -> str:
     # Compound codes like "FW,MF" — use the first part
     first = low.split(",")[0].strip() if "," in low else low
 
-    if first == "fw": return "attacker"
-    if first == "mf": return "midfielder"
-    if first == "df": return "defender"
-    if first == "gk": return "goalkeeper"
+    if first == "fw":
+        return "attacker"
+    if first == "mf":
+        return "midfielder"
+    if first == "df":
+        return "defender"
+    if first == "gk":
+        return "goalkeeper"
 
     if first in _WHOSCORED_EXACT:
         return _WHOSCORED_EXACT[first]

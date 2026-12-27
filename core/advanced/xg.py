@@ -31,9 +31,17 @@ _LEN_M, _WID_M = 105.0, 68.0
 _HALF_GOAL_M = 7.32 / 2
 
 FEATURES = [
-    "dist_m", "dist_m_sq", "angle_rad", "is_head", "is_big_chance",
-    "is_direct_fk", "is_corner", "is_other_set_piece", "is_fast_break",
-    "is_assisted", "is_other_body_part",
+    "dist_m",
+    "dist_m_sq",
+    "angle_rad",
+    "is_head",
+    "is_big_chance",
+    "is_direct_fk",
+    "is_corner",
+    "is_other_set_piece",
+    "is_fast_break",
+    "is_assisted",
+    "is_other_body_part",
 ]
 
 
@@ -52,7 +60,9 @@ def shot_geometry(x: float, y: float) -> tuple[float, float]:
 def feature_vector(x: float, y: float, flags: dict) -> list[float]:
     dist, angle = shot_geometry(x, y)
     return [
-        dist, dist * dist, angle,
+        dist,
+        dist * dist,
+        angle,
         float(flags.get("head", False)),
         float(flags.get("big_chance", False)),
         float(flags.get("direct_fk", False)),

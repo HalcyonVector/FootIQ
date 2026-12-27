@@ -9,9 +9,29 @@ never a whole table.
 
 import re
 
-_SUM_KEYS = ("goals", "pens_scored", "assists", "yellow", "red", "shots", "sot", "key_passes",
-             "passes", "passes_acc", "touches", "tackles", "tackles_won", "interceptions",
-             "clearances", "aerials", "aerials_won", "dribbles", "dribbles_won", "fouls", "saves")
+_SUM_KEYS = (
+    "goals",
+    "pens_scored",
+    "assists",
+    "yellow",
+    "red",
+    "shots",
+    "sot",
+    "key_passes",
+    "passes",
+    "passes_acc",
+    "touches",
+    "tackles",
+    "tackles_won",
+    "interceptions",
+    "clearances",
+    "aerials",
+    "aerials_won",
+    "dribbles",
+    "dribbles_won",
+    "fouls",
+    "saves",
+)
 
 
 def _f(v, nd=2):
@@ -33,7 +53,7 @@ def season_line(rows: list[dict]) -> dict:
         "xa": _f(sum(r["xa"] for r in rows), 1),
     }
     for k in _SUM_KEYS:
-        out[k] = int(sum(v for r in rows if (v := r.get(k)) is not None and v == v))   # skips None and NaN
+        out[k] = int(sum(v for r in rows if (v := r.get(k)) is not None and v == v))  # skips None and NaN
     out["npg"] = out["goals"] - out["pens_scored"]
     rated = [(r["rating"], r["minutes"]) for r in rows if r.get("rating") is not None]
     out["avg_rating"] = _f(sum(v for v, _ in rated) / len(rated), 2) if rated else None
@@ -46,10 +66,15 @@ def season_line(rows: list[dict]) -> dict:
     if mins >= 90:
         n90 = mins / 90.0
         out["per90"] = {
-            "goals": _f(out["goals"] / n90), "assists": _f(out["assists"] / n90),
-            "xg": _f(out["xg"] / n90), "npxg": _f(out["npxg"] / n90), "xa": _f(out["xa"] / n90),
-            "shots": _f(out["shots"] / n90), "key_passes": _f(out["key_passes"] / n90),
-            "tackles": _f(out["tackles"] / n90), "interceptions": _f(out["interceptions"] / n90),
+            "goals": _f(out["goals"] / n90),
+            "assists": _f(out["assists"] / n90),
+            "xg": _f(out["xg"] / n90),
+            "npxg": _f(out["npxg"] / n90),
+            "xa": _f(out["xa"] / n90),
+            "shots": _f(out["shots"] / n90),
+            "key_passes": _f(out["key_passes"] / n90),
+            "tackles": _f(out["tackles"] / n90),
+            "interceptions": _f(out["interceptions"] / n90),
         }
     return out
 
@@ -63,13 +88,26 @@ def _result(r: dict) -> str | None:
 def form(rows: list[dict], n: int = 38) -> list[dict]:
     """Most recent `n` matches, oldest -> newest (chart order)."""
     ordered = sorted(rows, key=lambda r: (r.get("date") or "", r.get("match_key") or ""))[-n:]
-    return [{
-        "date": r.get("date"), "opp": r.get("opp"), "home": bool(r.get("home")),
-        "gf": r.get("gf"), "ga": r.get("ga"), "result": _result(r),
-        "rating": r.get("rating"), "minutes": int(round(r["minutes"])), "started": bool(r["started"]),
-        "goals": r["goals"], "assists": r["assists"], "xg": _f(r["xg"]), "motm": bool(r["motm"]),
-        "yellow": r["yellow"], "red": r["red"],
-    } for r in ordered]
+    return [
+        {
+            "date": r.get("date"),
+            "opp": r.get("opp"),
+            "home": bool(r.get("home")),
+            "gf": r.get("gf"),
+            "ga": r.get("ga"),
+            "result": _result(r),
+            "rating": r.get("rating"),
+            "minutes": int(round(r["minutes"])),
+            "started": bool(r["started"]),
+            "goals": r["goals"],
+            "assists": r["assists"],
+            "xg": _f(r["xg"]),
+            "motm": bool(r["motm"]),
+            "yellow": r["yellow"],
+            "red": r["red"],
+        }
+        for r in ordered
+    ]
 
 
 def career(rows: list[dict]) -> list[dict]:
@@ -81,19 +119,30 @@ def career(rows: list[dict]) -> list[dict]:
     for (league, season), g in groups.items():
         line = season_line(g)
         last = sorted(g, key=lambda r: r.get("date") or "")[-1]
-        out.append({
-            "league": league, "season": season, "team": last.get("team"),
-            "apps": line["apps"], "minutes": line["minutes"], "goals": line["goals"],
-            "assists": line["assists"], "xg": line["xg"], "xa": line["xa"],
-            "avg_rating": line["avg_rating"], "yellow": line["yellow"], "red": line["red"],
-        })
+        out.append(
+            {
+                "league": league,
+                "season": season,
+                "team": last.get("team"),
+                "apps": line["apps"],
+                "minutes": line["minutes"],
+                "goals": line["goals"],
+                "assists": line["assists"],
+                "xg": line["xg"],
+                "xa": line["xa"],
+                "avg_rating": line["avg_rating"],
+                "yellow": line["yellow"],
+                "red": line["red"],
+            }
+        )
     from core.advanced.config import season_sort_key
+
     out.sort(key=lambda c: season_sort_key(c["season"]), reverse=True)
     return out
 
 
-LIMITED_FLOOR_MIN = 450      # matches config.ADV_MIN_MINUTES (the percentile cohort floor)
-LIMITED_TEAM_SHARE = 1 / 3   # ...but only "limited" if also under this share of the team's minutes
+LIMITED_FLOOR_MIN = 450  # matches config.ADV_MIN_MINUTES (the percentile cohort floor)
+LIMITED_TEAM_SHARE = 1 / 3  # ...but only "limited" if also under this share of the team's minutes
 
 
 def sample_info(minutes: float, team_matches: int, floor: int = LIMITED_FLOOR_MIN, progress: float = 1.0) -> dict:
@@ -108,13 +157,27 @@ def sample_info(minutes: float, team_matches: int, floor: int = LIMITED_FLOOR_MI
     note = ""
     if limited:
         of_team = f" of about {available:,} the team played ({share:.0%})" if share is not None else ""
-        note = (f"{int(minutes)} minutes played{of_team}. Percentiles rank players with {floor}+ minutes, "
-                f"so read these numbers with caution.")
+        note = (
+            f"{int(minutes)} minutes played{of_team}. Percentiles rank players with {floor}+ minutes, "
+            f"so read these numbers with caution."
+        )
     early = progress is not None and progress < 1.0
-    early_note = (f"Only {progress:.0%} of this season has been played. Ratio stats (win rates, accuracy, success) "
-                  f"rest on just a few events, so percentiles can swing a lot from week to week.") if early else ""
-    return {"limited": limited, "minutes": int(minutes), "team_minutes": available or None, "note": note,
-            "early_season": early, "early_note": early_note}
+    early_note = (
+        (
+            f"Only {progress:.0%} of this season has been played. Ratio stats (win rates, accuracy, success) "
+            f"rest on just a few events, so percentiles can swing a lot from week to week."
+        )
+        if early
+        else ""
+    )
+    return {
+        "limited": limited,
+        "minutes": int(minutes),
+        "team_minutes": available or None,
+        "note": note,
+        "early_season": early,
+        "early_note": early_note,
+    }
 
 
 # A stat goes in the strengths or weaknesses list only when at least half of it is the player
@@ -131,7 +194,8 @@ _QUALITY = re.compile(r"accuracy|success|conversion|completion", re.I)
 # The same measurement shown in more than one tab (each tab is read on its own, so it repeats
 # there on purpose). For the strengths list they count once.
 _SAME_MEASURE = {
-    "pass_median_release_s": "median_release", "tempo_median_release_s": "median_release",
+    "pass_median_release_s": "median_release",
+    "tempo_median_release_s": "median_release",
     "dm_median_release_s": "median_release",
 }
 
@@ -141,8 +205,11 @@ def _distinct(items: list[dict], n: int) -> list[dict]:
     percentile, which is what a repeated column looks like)."""
     seen, out = set(), []
     for s in items:
-        ids = {_SAME_MEASURE.get(s.get("key"), s.get("key") or s["label"]), (s.get("value"), s["percentile"], s.get("unit")),
-               s["label"]}   # one "Shots" chip, not one from Shooting and another from Half-Spaces
+        ids = {
+            _SAME_MEASURE.get(s.get("key"), s.get("key") or s["label"]),
+            (s.get("value"), s["percentile"], s.get("unit")),
+            s["label"],
+        }  # one "Shots" chip, not one from Shooting and another from Half-Spaces
         if ids & seen:
             continue
         seen |= ids
@@ -167,15 +234,30 @@ def insights(categories: list[dict], n_strengths: int = 4, n_weak: int = 3, samp
                 # tackle success): not something to call a strength or a weakness
                 if s.get("signal", 1) < MIN_SIGNAL:
                     continue
-                scored.append({"label": s["label"], "category": cat["label"], "percentile": s["percentile"],
-                               "value": s.get("value"), "unit": s.get("unit", ""), "key": s.get("key")})
-    strengths = _distinct(sorted((s for s in scored if s["percentile"] >= 85), key=lambda s: -s["percentile"]), n_strengths)
-    weak = _distinct(sorted((s for s in scored if s["percentile"] <= 20 and _QUALITY.search(s["label"])),
-                            key=lambda s: s["percentile"]), n_weak)
-    out = {"strengths": strengths, "weaknesses": weak, "early": False,
-           "minutes": (sample or {}).get("minutes")}
+                scored.append(
+                    {
+                        "label": s["label"],
+                        "category": cat["label"],
+                        "percentile": s["percentile"],
+                        "value": s.get("value"),
+                        "unit": s.get("unit", ""),
+                        "key": s.get("key"),
+                    }
+                )
+    strengths = _distinct(
+        sorted((s for s in scored if s["percentile"] >= 85), key=lambda s: -s["percentile"]), n_strengths
+    )
+    weak = _distinct(
+        sorted(
+            (s for s in scored if s["percentile"] <= 20 and _QUALITY.search(s["label"])), key=lambda s: s["percentile"]
+        ),
+        n_weak,
+    )
+    out = {"strengths": strengths, "weaknesses": weak, "early": False, "minutes": (sample or {}).get("minutes")}
     if sample and sample.get("limited"):
         out["early"] = True
-        out["early_note"] = (f"Only {sample['minutes']} minutes, so these rest on a small sample "
-                             f"and can change a lot with a few more games.")
+        out["early_note"] = (
+            f"Only {sample['minutes']} minutes, so these rest on a small sample "
+            f"and can change a lot with a few more games."
+        )
     return out

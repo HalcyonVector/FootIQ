@@ -42,8 +42,14 @@ def qualifier_float(qmap_: dict, name: str) -> Optional[float]:
 # ── Named qualifier-name sets (single source of truth for the exact strings) ──
 
 SET_PIECE_QUALIFIERS = {
-    "FreekickTaken", "CornerTaken", "ThrowIn", "GoalKick",
-    "FromCorner", "KeeperThrow", "IndirectFreekickTaken", "SetPiece",
+    "FreekickTaken",
+    "CornerTaken",
+    "ThrowIn",
+    "GoalKick",
+    "FromCorner",
+    "KeeperThrow",
+    "IndirectFreekickTaken",
+    "SetPiece",
 }
 # Presence of ANY of these means the event is set-piece / dead-ball, not open play.
 
@@ -54,7 +60,7 @@ THROUGHBALL_Q = "Throughball"
 KEY_PASS_Q = "KeyPass"
 ASSIST_Q = "IntentionalGoalAssist"  # pass that led directly to a goal
 PRE_ASSIST_Q = "IntentionalAssist"  # pass that led to a shot/chance (not necessarily a goal)
-SHOT_ASSIST_Q = "ShotAssist"        # pass that led directly to a shot
+SHOT_ASSIST_Q = "ShotAssist"  # pass that led directly to a shot
 BIG_CHANCE_Q = "BigChance"
 BIG_CHANCE_CREATED_Q = "BigChanceCreated"
 LONGBALL_Q = "Longball"

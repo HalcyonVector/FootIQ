@@ -11,6 +11,7 @@ scrape to catch that kind of gap automatically instead of by accident.
 Exits 1 if anything is flagged, 0 otherwise — safe to wire into a CI step
 or just run manually after a scrape.
 """
+
 import argparse
 import sys
 from pathlib import Path
@@ -49,21 +50,32 @@ def check_league_seasons(threshold: float, leagues=None, seasons=None, current=N
                             bad += 1
                 except Exception:
                     bad += 1
-            total = len(files) - pending        # fixtures still to be played are not part of the sample
+            total = len(files) - pending  # fixtures still to be played are not part of the sample
             if total <= 0:
                 continue
             rate = bad / total
-            results.append({
-                "league": league, "season": season, "total": total, "pending": pending,
-                "bad": bad, "rate": rate, "flagged": rate > threshold,
-            })
+            results.append(
+                {
+                    "league": league,
+                    "season": season,
+                    "total": total,
+                    "pending": pending,
+                    "bad": bad,
+                    "rate": rate,
+                    "flagged": rate > threshold,
+                }
+            )
     return results
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--threshold", type=float, default=DEFAULT_NULL_RATE_WARN,
-                         help=f"Flag any league-season above this unusable-match rate (default {DEFAULT_NULL_RATE_WARN})")
+    parser.add_argument(
+        "--threshold",
+        type=float,
+        default=DEFAULT_NULL_RATE_WARN,
+        help=f"Flag any league-season above this unusable-match rate (default {DEFAULT_NULL_RATE_WARN})",
+    )
     args = parser.parse_args()
 
     results = check_league_seasons(args.threshold)
@@ -75,14 +87,16 @@ def main():
     print("-" * 84)
     for r in sorted(results, key=lambda r: -r["rate"]):
         marker = "  <-- FLAGGED" if r["flagged"] else ""
-        print(f"{r['league']:<28} {r['season']:<10} {r['total']:>8} {r['bad']:>9} {r['rate']*100:>7.1f}% {r['pending']:>14}{marker}")
+        print(
+            f"{r['league']:<28} {r['season']:<10} {r['total']:>8} {r['bad']:>9} {r['rate'] * 100:>7.1f}% {r['pending']:>14}{marker}"
+        )
 
     flagged = [r for r in results if r["flagged"]]
     print()
     if flagged:
-        print(f"FLAGGED: {len(flagged)} league-season(s) above {args.threshold*100:.0f}% unusable:")
+        print(f"FLAGGED: {len(flagged)} league-season(s) above {args.threshold * 100:.0f}% unusable:")
         for r in flagged:
-            print(f"  - {r['league']} {r['season']}: {r['bad']}/{r['total']} unusable ({r['rate']*100:.1f}%)")
+            print(f"  - {r['league']} {r['season']}: {r['bad']}/{r['total']} unusable ({r['rate'] * 100:.1f}%)")
         sys.exit(1)
 
     print("All league-seasons within acceptable range.")

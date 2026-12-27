@@ -13,7 +13,7 @@ def compute_minutes_played(match_json: dict, events: list[dict], rosters: list[d
     """Returns {player_id: minutes_float} for every player who appeared."""
     end_minute = match_end_minute(match_json)
 
-    sub_on = {}   # player_id -> minute they came on
+    sub_on = {}  # player_id -> minute they came on
     sub_off = {}  # player_id -> minute they came off
     red_card_minute = {}  # player_id -> minute of red/second-yellow
 

@@ -74,7 +74,9 @@ def main() -> None:
     # failure ("cannot connect to chrome at 127.0.0.1:9222").
     STABLE_CHROME = r"C:\Program Files\Google\Chrome\Application\chrome.exe"
     ws = sd.WhoScored(
-        leagues="ENG-Premier League", seasons="2024-25", headless=False,
+        leagues="ENG-Premier League",
+        seasons="2024-25",
+        headless=False,
         path_to_browser=STABLE_CHROME,
     )
 

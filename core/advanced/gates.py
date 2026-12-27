@@ -11,12 +11,13 @@ The aggregator calls set_scale(progress) while it finalises one league-season
 category modules write their gates as gates.gate(10) instead of a bare 10.
 For a finished season gate(n) == n, so completed seasons are unchanged.
 """
+
 import math
 
 _SCALE = 1.0
-_FLOOR = 3          # never ask for fewer than this many attempts (or n itself, if smaller)
+_FLOOR = 3  # never ask for fewer than this many attempts (or n itself, if smaller)
 NO_ROUND_ROBIN = {"Champions League", "Europa League", "World Cup", "European Championship"}
-FINISHED_AT = 0.9   # a season this far along is treated as finished (a few cached matches may be missing)
+FINISHED_AT = 0.9  # a season this far along is treated as finished (a few cached matches may be missing)
 
 
 def set_scale(scale: float) -> None:

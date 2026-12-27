@@ -12,9 +12,18 @@ from core.advanced import raw_loader as rl, minutes as mn, chart_events as ce
 from core.advanced.accumulate import merge_into
 from core.advanced.carries import derive_carries
 from core.advanced.categories import (
-    passing, shooting, defending, goalkeeping,
-    carrying, half_spaces, tempo, post_recovery,
-    aerial, holdup, decision_making, final_third,
+    passing,
+    shooting,
+    defending,
+    goalkeeping,
+    carrying,
+    half_spaces,
+    tempo,
+    post_recovery,
+    aerial,
+    holdup,
+    decision_making,
+    final_third,
 )
 from core.advanced.linkup import compute_linkup
 from core.advanced.per90 import per_90
@@ -26,17 +35,25 @@ from core.advanced import gates
 # every player's every event into memory at once just to draw one player's
 # chart, which is what was blowing well past a 512MB hosting ceiling).
 CHART_CATEGORIES = (
-    "passing", "shooting", "carrying", "takeons", "aerial", "holdup",
-    "half_space_off", "half_space_def", "tempo", "defending",
-    "post_recovery", "goalkeeping",
+    "passing",
+    "shooting",
+    "carrying",
+    "takeons",
+    "aerial",
+    "holdup",
+    "half_space_off",
+    "half_space_def",
+    "tempo",
+    "defending",
+    "post_recovery",
+    "goalkeeping",
 )
 
 
 def _merge_chart_events(chart_totals: dict, category: str, records_by_pid: dict) -> None:
     for pid, records in records_by_pid.items():
-        chart_totals.setdefault(category, []).extend(
-            {"whoscored_player_id": pid, **r} for r in records
-        )
+        chart_totals.setdefault(category, []).extend({"whoscored_player_id": pid, **r} for r in records)
+
 
 # Categories needing only (events, rosters) — no carries/minutes.
 SIMPLE_CATEGORY_MODULES = [
@@ -49,16 +66,32 @@ SIMPLE_CATEGORY_MODULES = [
 # individually below since their compute() signatures differ.
 
 ALL_FINALIZERS = [
-    passing.finalize_passing, shooting.finalize_shooting, defending.finalize_defending,
-    goalkeeping.finalize_goalkeeping, carrying.finalize_carrying, half_spaces.finalize_half_spaces,
-    tempo.finalize_tempo, post_recovery.finalize_post_recovery,
-    aerial.finalize_aerial, holdup.finalize_holdup, decision_making.finalize_decision_making,
+    passing.finalize_passing,
+    shooting.finalize_shooting,
+    defending.finalize_defending,
+    goalkeeping.finalize_goalkeeping,
+    carrying.finalize_carrying,
+    half_spaces.finalize_half_spaces,
+    tempo.finalize_tempo,
+    post_recovery.finalize_post_recovery,
+    aerial.finalize_aerial,
+    holdup.finalize_holdup,
+    decision_making.finalize_decision_making,
     final_third.finalize_final_third,
 ]
 ALL_P90_KEYS = (
-    set(passing.P90_KEYS) | set(shooting.P90_KEYS) | set(defending.P90_KEYS) | set(goalkeeping.P90_KEYS)
-    | set(carrying.P90_KEYS) | set(half_spaces.P90_KEYS) | set(tempo.P90_KEYS) | set(post_recovery.P90_KEYS)
-    | set(aerial.P90_KEYS) | set(holdup.P90_KEYS) | set(decision_making.P90_KEYS) | set(final_third.P90_KEYS)
+    set(passing.P90_KEYS)
+    | set(shooting.P90_KEYS)
+    | set(defending.P90_KEYS)
+    | set(goalkeeping.P90_KEYS)
+    | set(carrying.P90_KEYS)
+    | set(half_spaces.P90_KEYS)
+    | set(tempo.P90_KEYS)
+    | set(post_recovery.P90_KEYS)
+    | set(aerial.P90_KEYS)
+    | set(holdup.P90_KEYS)
+    | set(decision_making.P90_KEYS)
+    | set(final_third.P90_KEYS)
 )
 
 
@@ -86,10 +119,16 @@ def build_player_season_table(league: str, season: str, collect_linkup: bool = T
             pid = r["player_id"]
             if pid is None:
                 continue
-            m = meta.setdefault(pid, {
-                "name": r["player_name"], "team_name": r["team_name"],
-                "positions": Counter(), "total_minutes": 0.0, "age": None,
-            })
+            m = meta.setdefault(
+                pid,
+                {
+                    "name": r["player_name"],
+                    "team_name": r["team_name"],
+                    "positions": Counter(),
+                    "total_minutes": 0.0,
+                    "age": None,
+                },
+            )
             m["team_name"] = r["team_name"]  # last team seen wins (mid-season transfers)
             if r.get("age"):
                 m["age"] = r["age"]  # last match seen wins -> age as of their most recent appearance
@@ -175,31 +214,47 @@ def build_player_season_table(league: str, season: str, collect_linkup: bool = T
         receiver_meta = meta.get(receiver_id)
         if not passer_meta or not receiver_meta:
             continue
-        linkup_summary_rows.append({
-            "passer_id": passer_id, "receiver_id": receiver_id,
-            "passer_name": passer_meta["name"], "receiver_name": receiver_meta["name"],
-            "team_name": passer_meta["team_name"],
-            "league": league, "season": season,
-            "count": len(receptions),
-        })
-        linkup_reception_rows.extend({
-            "passer_id": passer_id, "receiver_id": receiver_id,
-            "league": league, "season": season,
-            "reception_x": r["reception_x"], "reception_y": r["reception_y"],
-            "outcome": r["outcome"], "end_x": r["end_x"], "end_y": r["end_y"],
-        } for r in receptions)
+        linkup_summary_rows.append(
+            {
+                "passer_id": passer_id,
+                "receiver_id": receiver_id,
+                "passer_name": passer_meta["name"],
+                "receiver_name": receiver_meta["name"],
+                "team_name": passer_meta["team_name"],
+                "league": league,
+                "season": season,
+                "count": len(receptions),
+            }
+        )
+        linkup_reception_rows.extend(
+            {
+                "passer_id": passer_id,
+                "receiver_id": receiver_id,
+                "league": league,
+                "season": season,
+                "reception_x": r["reception_x"],
+                "reception_y": r["reception_y"],
+                "outcome": r["outcome"],
+                "end_x": r["end_x"],
+                "end_y": r["end_y"],
+            }
+            for r in receptions
+        )
 
     chart_rows_by_cat = {}
     for cat_key in CHART_CATEGORIES:
         chart_rows_by_cat[cat_key] = [
             {**rec, "league": league, "season": season}
-            for rec in chart_totals.get(cat_key, []) if rec["whoscored_player_id"] in meta
+            for rec in chart_totals.get(cat_key, [])
+            if rec["whoscored_player_id"] in meta
         ]
 
     skip_note = f", {n_skipped} skipped (corrupted)" if n_skipped else ""
     n_chart_rows = sum(len(v) for v in chart_rows_by_cat.values())
-    print(f"[advanced] {league} {season}: {n_matches} matches{skip_note}, {len(rows)} player-seasons, "
-          f"{len(linkup_summary_rows)} linkup pairs, {n_chart_rows} chart-event rows")
+    print(
+        f"[advanced] {league} {season}: {n_matches} matches{skip_note}, {len(rows)} player-seasons, "
+        f"{len(linkup_summary_rows)} linkup pairs, {n_chart_rows} chart-event rows"
+    )
     return rows, linkup_summary_rows, linkup_reception_rows, chart_rows_by_cat
 
 
@@ -208,7 +263,9 @@ def build_all(leagues: list[str], seasons: list[str]):
     all_chart_rows_by_cat = {cat: [] for cat in CHART_CATEGORIES}
     for league in leagues:
         for season in seasons:
-            rows, linkup_summary_rows, linkup_reception_rows, chart_rows_by_cat = build_player_season_table(league, season)
+            rows, linkup_summary_rows, linkup_reception_rows, chart_rows_by_cat = build_player_season_table(
+                league, season
+            )
             all_rows.extend(rows)
             all_linkup_summary.extend(linkup_summary_rows)
             all_linkup_receptions.extend(linkup_reception_rows)

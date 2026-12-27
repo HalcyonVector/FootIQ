@@ -45,8 +45,10 @@ def run(n_matches_per_league: int = 60):
 
         samples_by_league[league] = league_goal_x
 
-    print(f"Sampled goal-event x across {sum(len(v) for v in samples_by_league.values())} regular goals, "
-          f"{len(own_goal_x)} own goals\n")
+    print(
+        f"Sampled goal-event x across {sum(len(v) for v in samples_by_league.values())} regular goals, "
+        f"{len(own_goal_x)} own goals\n"
+    )
     for league, xs in samples_by_league.items():
         if not xs:
             print(f"  {league}: no goals sampled")
@@ -61,7 +63,9 @@ def run(n_matches_per_league: int = 60):
         if own_goal_x:
             og_avg = sum(own_goal_x) / len(own_goal_x)
             print(f"Own-goal mean x: {og_avg:.2f} (expect ~0-15 if normalized, since it's in the SCORING team's frame)")
-        verdict = "NORMALIZED" if overall_avg > 75 else "NOT NORMALIZED / MIXED — investigate before trusting geometry.py"
+        verdict = (
+            "NORMALIZED" if overall_avg > 75 else "NOT NORMALIZED / MIXED — investigate before trusting geometry.py"
+        )
         print(f"\nVERDICT: {verdict}")
 
 

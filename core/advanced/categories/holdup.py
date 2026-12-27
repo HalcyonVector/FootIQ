@@ -44,9 +44,9 @@ from core.advanced.carries import NON_TOUCH_TYPES
 from core.advanced.possession_chains import trace_forward_by_time
 
 MIN_HOLD_SECONDS = 5.0
-MAX_HOLD_SECONDS = 20.0            # beyond this, treat as an unrelated later touch, not one continuous hold
-DEFENSIVE_THIRD_MAX_X = 100 / 3    # 0 - 33.3: defensive third
-FINAL_THIRD_X = 200 / 3            # 33.3 - 66.7: middle third; >= 66.7: final third
+MAX_HOLD_SECONDS = 20.0  # beyond this, treat as an unrelated later touch, not one continuous hold
+DEFENSIVE_THIRD_MAX_X = 100 / 3  # 0 - 33.3: defensive third
+FINAL_THIRD_X = 200 / 3  # 33.3 - 66.7: middle third; >= 66.7: final third
 
 OPPONENT_SHOT_TYPES = ("MissedShots", "SavedShot", "Goal", "ShotOnPost")
 ZONES = ("final", "middle", "defensive")
@@ -76,6 +76,7 @@ def _is_dangerous_aftermath(aftermath: list[dict], team_id) -> bool:
             if ex is not None and ey is not None and g.in_box(ex, ey):
                 return True
     return False
+
 
 P90_KEYS = {"hu_final_episodes", "hu_middle_episodes", "hu_whole_episodes"}
 
@@ -167,7 +168,11 @@ def compute_holdup(events: list[dict]) -> dict:
         if last["type"] == "Pass" and last["outcome_type"] == "Successful":
             ex, ey = last.get("end_x"), last.get("end_y")
             qm = q.qmap(last["qualifiers"])
-            if None not in (ex, ey) and not q.has_qualifier(qm, q.CROSS_Q) and g.is_progressive_action((x0, y0), (ex, ey)):
+            if (
+                None not in (ex, ey)
+                and not q.has_qualifier(qm, q.CROSS_Q)
+                and g.is_progressive_action((x0, y0), (ex, ey))
+            ):
                 acc.add(pid, f"hu_prog_release_{zone}")
         elif last["type"] in OPPONENT_SHOT_TYPES:
             acc.add(pid, f"hu_shot_from_hold_{zone}")
@@ -176,7 +181,7 @@ def compute_holdup(events: list[dict]) -> dict:
         if xl is not None and yl is not None and g.is_progressive_action((x0, y0), (xl, yl)):
             acc.add(pid, f"hu_prog_carry_{zone}")
 
-        for te in events[i:last_idx + 1]:
+        for te in events[i : last_idx + 1]:
             if te["type"] == "Tackle" and te.get("team_id") != team_id and te["outcome_type"] == "Unsuccessful":
                 acc.add(pid, f"hu_tackles_avoided_{zone}")
             if te["type"] == "Foul" and te.get("team_id") != team_id:
@@ -222,7 +227,9 @@ def finalize_holdup(totals: dict) -> dict:
             entry[f"{p}_prog_carry_pct"] = pct(zd["prog_carry"], ep)
             entry[f"{p}_shot_from_hold_pct"] = pct(zd["shot_from_hold"], ep)
             entry[f"{p}_fouls_won_per_hold"] = round(zd["fouls_won"] / ep, 2) if ep >= gates.gate(10) else None
-            entry[f"{p}_tackles_avoided_per_hold"] = round(zd["tackles_avoided"] / ep, 2) if ep >= gates.gate(10) else None
+            entry[f"{p}_tackles_avoided_per_hold"] = (
+                round(zd["tackles_avoided"] / ep, 2) if ep >= gates.gate(10) else None
+            )
             entry[f"{p}_dangerous_loss_pct"] = pct(zd["dangerous_loss"], ep)
         out[pid] = entry
     return out

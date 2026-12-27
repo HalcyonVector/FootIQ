@@ -21,8 +21,17 @@ FINAL_THIRD_X = 200 / 3
 
 # Raw counters that feed the 4 pillars — converted to per-90 by the aggregator.
 P90_KEYS = {
-    "ft_touches", "ft_shots", "ft_goals", "ft_sot", "ft_passes", "ft_key_passes",
-    "ft_assists", "ft_carries", "ft_prog_carries", "ft_carries_into_box", "ft_def_actions_high",
+    "ft_touches",
+    "ft_shots",
+    "ft_goals",
+    "ft_sot",
+    "ft_passes",
+    "ft_key_passes",
+    "ft_assists",
+    "ft_carries",
+    "ft_prog_carries",
+    "ft_carries_into_box",
+    "ft_def_actions_high",
 }
 
 
@@ -108,7 +117,8 @@ def pillar_floor_scores(row: dict) -> dict:
     return {
         "shooting": g_("ft_goals_p90") * 4 + g_("ft_sot_p90") * 2 + g_("ft_shots_p90"),
         "linkup": g_("ft_passes_p90") * (g_("pass_accuracy_pct") / 100 if g_("pass_accuracy_pct") else 0.5)
-                  + g_("ft_key_passes_p90") * 3 + g_("ft_assists_p90") * 5,
+        + g_("ft_key_passes_p90") * 3
+        + g_("ft_assists_p90") * 5,
         "carrying": g_("ft_carries_p90") + g_("ft_prog_carries_p90") * 2 + g_("ft_carries_into_box_p90") * 3,
         "ballwinning": g_("ft_def_actions_high_p90") * 2,
     }

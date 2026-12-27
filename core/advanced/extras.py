@@ -12,6 +12,7 @@ data release. The app reads that file; if it is missing, or was built from a dif
 player-season table than the one loaded (a different row count), every accessor falls back to
 computing the same thing on demand, so the file is a speed-up and never a source of truth.
 """
+
 import json
 import math
 import os
@@ -27,10 +28,11 @@ HIGH_R, MEDIUM_R = 0.70, 0.45
 STABILITY_MIN_MINUTES = 900
 STABILITY_MIN_PAIRS = 150
 
-_loaded: dict = {}          # {"file": dict | None}
+_loaded: dict = {}  # {"file": dict | None}
 
 
 # ── home page ───────────────────────────────────────────────────────────────
+
 
 def _finished(progress) -> bool:
     """Is a season over, given how far each of its competitions has got? The typical one (the median) decides."""
@@ -51,6 +53,7 @@ def compute_hub_facts(df) -> dict:
     from core.advanced import store
     from core.advanced.lookup import search_players_global
     from core.advanced.metrics_master import CATEGORIES
+
     full_season = finished_seasons(df)[-1]
     matches = 0
     try:
@@ -63,9 +66,13 @@ def compute_hub_facts(df) -> dict:
         hit = search_players_global(name, full_season)
         if hit:
             featured.append({k: hit[0][k] for k in ("id", "name", "team", "league", "season")})
-    return {"matches": matches, "players": int(df["whoscored_player_id"].nunique()),
-            "metrics": sum(len(c["metrics"]) for c in CATEGORIES.values()),
-            "season": full_season, "featured": featured}
+    return {
+        "matches": matches,
+        "players": int(df["whoscored_player_id"].nunique()),
+        "metrics": sum(len(c["metrics"]) for c in CATEGORIES.values()),
+        "season": full_season,
+        "featured": featured,
+    }
 
 
 def compute_hub_player(p: dict, df) -> dict:
@@ -74,16 +81,25 @@ def compute_hub_player(p: dict, df) -> dict:
     from core.advanced.identity import match_to_advanced_row
     from core.advanced.percentiles import build_all_categories
     from visuals import specs as sp
+
     row = match_to_advanced_row(p["id"], p["league"], p["season"], df)
     cats = build_all_categories(row, row.get("position", ""), p["season"], df)
-    axes = [{"label": lbl, "value": round(sp._percentile_for(cats, k, l))}
-            for (k, l), lbl in zip(sp.RADAR_METRICS, sp.RADAR_LABELS)]
+    axes = [
+        {"label": lbl, "value": round(sp._percentile_for(cats, k, l))}
+        for (k, l), lbl in zip(sp.RADAR_METRICS, sp.RADAR_LABELS)
+    ]
     line = summary.season_line(store.get_player_matches(p["id"], p["league"], p["season"]))
-    return {**p, "axes": axes, "goals": line["goals"], "assists": line["assists"],
-            "final_third": next((a["value"] for a in axes if a["label"] == "Final Third"), None)}
+    return {
+        **p,
+        "axes": axes,
+        "goals": line["goals"],
+        "assists": line["assists"],
+        "final_third": next((a["value"] for a in axes if a["label"] == "Final Third"), None),
+    }
 
 
 # ── reliability of each metric ─────────────────────────────────────────────
+
 
 def tier_for(r) -> str | None:
     if r is None:
@@ -98,6 +114,7 @@ def compute_stability(df) -> dict:
     something stable about the player; low r means the number is mostly noise at that sample."""
     import pandas as pd
     from core.advanced.metrics_master import CATEGORIES
+
     full = finished_seasons(df)
     # one row per player per season: the one with most minutes (their league, not a cup run)
     d = df[df["season"].isin(full) & (df["total_minutes"] >= STABILITY_MIN_MINUTES)]
@@ -130,9 +147,11 @@ def compute_stability(df) -> dict:
 
 # ── coverage ────────────────────────────────────────────────────────────────
 
+
 def compute_coverage(df) -> list[dict]:
     import pandas as pd
     from core.advanced import store
+
     matches = {}
     try:
         ds = store._overview_dataset("matches", config.PLAYER_MATCHES_DIR)
@@ -143,19 +162,30 @@ def compute_coverage(df) -> list[dict]:
     g = df.groupby(["league", "season"])
     rows = []
     for (league, season), part in g:
-        prog = float(part["season_progress"].dropna().iloc[0]) if "season_progress" in part and part["season_progress"].notna().any() else 1.0
-        floor = config.minutes_floor(part)          # a number, or one per row while a season is in progress
+        prog = (
+            float(part["season_progress"].dropna().iloc[0])
+            if "season_progress" in part and part["season_progress"].notna().any()
+            else 1.0
+        )
+        floor = config.minutes_floor(part)  # a number, or one per row while a season is in progress
         ranked = int((part["total_minutes"] >= floor).sum())
-        rows.append({"league": league, "season": season, "matches": int(matches.get((league, season), 0)),
-                     "players": int(len(part)), "ranked": ranked,
-                     "progress": round(prog, 2)})
+        rows.append(
+            {
+                "league": league,
+                "season": season,
+                "matches": int(matches.get((league, season), 0)),
+                "players": int(len(part)),
+                "ranked": ranked,
+                "progress": round(prog, 2),
+            }
+        )
     rows.sort(key=lambda r: (-config.season_sort_key(r["season"]), r["league"]))
     return rows
 
 
 # ── breakout players ────────────────────────────────────────────────────────
 
-BREAKOUT_MIN_MINUTES = 900     # both seasons: a full-ish season each, so the change is not a small sample
+BREAKOUT_MIN_MINUTES = 900  # both seasons: a full-ish season each, so the change is not a small sample
 BREAKOUT_COUNT = 8
 _CONTINENTAL = {"Champions League", "Europa League"}
 
@@ -178,6 +208,7 @@ def compute_breakouts(df, season: str, progress=None) -> dict:
     from core.advanced.metrics_master import CATEGORIES
     from core.advanced.percentiles import build_all_categories
     from core.position import pos_group
+
     prev = _previous_club_season(season)
     if not prev:
         return {"season": season, "previous": None, "players": []}
@@ -212,13 +243,30 @@ def compute_breakouts(df, season: str, progress=None) -> dict:
         # with a change of role, such as headed shots, rather than with how well a player plays)
         moved = [(cats_now[k] - cats_before[k], k) for k in cats_now if k in cats_before]
         top = max(moved, default=None)
-        out.append({
-            "id": int(pid), "name": a["player_name"], "team": a["team_name"], "league": a["league"], "season": season,
-            "previous_team": b["team_name"], "position": _clean_position(a.get("position")), "age": _clean_age(a.get("age")),
-            "rating": score_now, "previous_rating": score_before, "change": round(score_now - score_before, 1),
-            "stat": ({"label": CATEGORIES[top[1]]["label"], "from": round(cats_before[top[1]]),
-                      "to": round(cats_now[top[1]])} if top and top[0] > 0 else None),
-        })
+        out.append(
+            {
+                "id": int(pid),
+                "name": a["player_name"],
+                "team": a["team_name"],
+                "league": a["league"],
+                "season": season,
+                "previous_team": b["team_name"],
+                "position": _clean_position(a.get("position")),
+                "age": _clean_age(a.get("age")),
+                "rating": score_now,
+                "previous_rating": score_before,
+                "change": round(score_now - score_before, 1),
+                "stat": (
+                    {
+                        "label": CATEGORIES[top[1]]["label"],
+                        "from": round(cats_before[top[1]]),
+                        "to": round(cats_now[top[1]]),
+                    }
+                    if top and top[0] > 0
+                    else None
+                ),
+            }
+        )
     # Two per position group: a goalkeeper's rating swings with the defence in front of them, so
     # without a cap the list fills with keepers.
     per_group, risers = {}, []
@@ -235,14 +283,19 @@ def compute_breakouts(df, season: str, progress=None) -> dict:
 
 # ── build / load ────────────────────────────────────────────────────────────
 
+
 def build(df=None) -> dict:
     from core.advanced import store
+
     df = store.get_advanced_df() if df is None else df
     facts = compute_hub_facts(df)
-    out = {"rows": int(len(df)), "hub": {"facts": facts,
-                                        "players": [compute_hub_player(p, df) for p in facts["featured"]]},
-           "stability": compute_stability(df), "coverage": compute_coverage(df),
-           "breakouts": compute_breakouts(df, facts["season"])}
+    out = {
+        "rows": int(len(df)),
+        "hub": {"facts": facts, "players": [compute_hub_player(p, df) for p in facts["featured"]]},
+        "stability": compute_stability(df),
+        "coverage": compute_coverage(df),
+        "breakouts": compute_breakouts(df, facts["season"]),
+    }
     with open(EXTRAS_JSON, "w", encoding="utf-8") as f:
         json.dump(out, f, separators=(",", ":"))
     return out
@@ -262,6 +315,7 @@ def _file() -> dict | None:
     if data is None:
         return None
     from core.advanced import store
+
     return data if data.get("rows") == len(store.get_advanced_df()) else None
 
 
@@ -275,6 +329,7 @@ def hub_facts() -> dict:
         return f["hub"]["facts"]
     if "hub_facts" not in _loaded:
         from core.advanced import store
+
         _loaded["hub_facts"] = compute_hub_facts(store.get_advanced_df())
     return _loaded["hub_facts"]
 
@@ -286,6 +341,7 @@ def hub_player(i: int) -> dict:
     key = ("hub_player", i)
     if key not in _loaded:
         from core.advanced import store
+
         _loaded[key] = compute_hub_player(hub_facts()["featured"][i], store.get_advanced_df())
     return _loaded[key]
 
@@ -296,6 +352,7 @@ def stability() -> dict:
         return f["stability"]
     if "stability" not in _loaded:
         from core.advanced import store
+
         _loaded["stability"] = compute_stability(store.get_advanced_df())
     return _loaded["stability"]
 
@@ -309,6 +366,7 @@ def _trust_lines(stability_rows: dict) -> list[dict]:
     """How much of a player's own number counts after m minutes, m / (m + K), for the two example
     stats (the weight core/advanced/stabilize.py applies before anyone is ranked)."""
     from core.advanced import stabilize
+
     out = []
     for col, label in TRUST_EXAMPLES:
         r = (stability_rows.get(col) or {}).get("r")
@@ -316,7 +374,12 @@ def _trust_lines(stability_rows: dict) -> list[dict]:
             continue
         r = min(max(r, stabilize.R_FLOOR), stabilize.R_CEIL)
         k = stabilize.TYPICAL_MINUTES * (1 - r) / r
-        out.append({"label": label, "points": [[m, round(100 * stabilize.weight(m, k), 1)] for m in range(0, TRUST_MINUTES + 1, 100)]})
+        out.append(
+            {
+                "label": label,
+                "points": [[m, round(100 * stabilize.weight(m, k), 1)] for m in range(0, TRUST_MINUTES + 1, 100)],
+            }
+        )
     return out
 
 
@@ -338,18 +401,33 @@ def page_info() -> dict:
         data = {}
     facts = (data.get("hub") or {}).get("facts") or {}
     rows = data.get("coverage") or []
-    club = sorted({r["season"] for r in rows if re.fullmatch(r"\d{4}-\d{2}", str(r["season"]))}, key=config.season_sort_key)
+    club = sorted(
+        {r["season"] for r in rows if re.fullmatch(r"\d{4}-\d{2}", str(r["season"]))}, key=config.season_sort_key
+    )
     latest: dict = {}
     for r in rows:
-        if r["league"] not in latest or config.season_sort_key(r["season"]) > config.season_sort_key(latest[r["league"]]):
+        if r["league"] not in latest or config.season_sort_key(r["season"]) > config.season_sort_key(
+            latest[r["league"]]
+        ):
             latest[r["league"]] = r["season"]
     played: dict = {}
     for r in rows:
-        played.setdefault(r["league"], {})[r["season"]] = {"matches": r.get("matches", 0), "done": r.get("progress", 1.0) >= config.FINISHED_FROM}
-    info = {"matches": facts.get("matches"), "players": facts.get("players"), "metrics": facts.get("metrics"),
-            "club_seasons": club, "tournaments": len({r["league"] for r in rows if not re.fullmatch(r"\d{4}-\d{2}", str(r["season"]))}),
-            "latest_season": latest, "breakouts": data.get("breakouts") or {}, "season": facts.get("season"),
-            "played": played, "trust": _trust_lines(data.get("stability") or {})}
+        played.setdefault(r["league"], {})[r["season"]] = {
+            "matches": r.get("matches", 0),
+            "done": r.get("progress", 1.0) >= config.FINISHED_FROM,
+        }
+    info = {
+        "matches": facts.get("matches"),
+        "players": facts.get("players"),
+        "metrics": facts.get("metrics"),
+        "club_seasons": club,
+        "tournaments": len({r["league"] for r in rows if not re.fullmatch(r"\d{4}-\d{2}", str(r["season"]))}),
+        "latest_season": latest,
+        "breakouts": data.get("breakouts") or {},
+        "season": facts.get("season"),
+        "played": played,
+        "trust": _trust_lines(data.get("stability") or {}),
+    }
     _loaded["page_info"] = (mtime, info)
     return info
 
@@ -387,5 +465,6 @@ def coverage() -> list[dict]:
         return f["coverage"]
     if "coverage" not in _loaded:
         from core.advanced import store
+
         _loaded["coverage"] = compute_coverage(store.get_advanced_df())
     return _loaded["coverage"]

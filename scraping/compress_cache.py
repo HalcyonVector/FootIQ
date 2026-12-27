@@ -14,6 +14,7 @@ Only folders that hold an uncompressed match are touched.
 
 Explorer's "Size" still shows the original size; "Size on disk" is the space really used.
 """
+
 import argparse
 import os
 import subprocess
@@ -25,12 +26,13 @@ sys.path.insert(0, str(REPO_ROOT))
 
 from core.advanced import config
 
-MIN_BYTES = 8192             # smaller files (a match with no data is 4 bytes) have nothing to save
+MIN_BYTES = 8192  # smaller files (a match with no data is 4 bytes) have nothing to save
 
 
 def size_on_disk(path: str) -> int:
     import ctypes
     from ctypes import wintypes
+
     fn = ctypes.WinDLL("kernel32", use_last_error=True).GetCompressedFileSizeW
     fn.argtypes, fn.restype = [wintypes.LPCWSTR, ctypes.POINTER(wintypes.DWORD)], wintypes.DWORD
     high = wintypes.DWORD()
@@ -55,9 +57,14 @@ def measure(folder: Path) -> tuple[int, int, int]:
 
 
 def _compact(folder: Path, undo: bool = False) -> None:
-    r = subprocess.run(["compact", "/u" if undo else "/c", "/i", "/q", "/exe:LZX", f"/s:{folder}"],
-                       stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace",
-                       creationflags=subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+    r = subprocess.run(
+        ["compact", "/u" if undo else "/c", "/i", "/q", "/exe:LZX", f"/s:{folder}"],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        errors="replace",
+        creationflags=subprocess.CREATE_NO_WINDOW | subprocess.BELOW_NORMAL_PRIORITY_CLASS,
+    )
     if r.returncode != 0:
         raise RuntimeError(f"compact failed on {folder.name}: {(r.stderr or r.stdout).strip()[-200:]}")
 
@@ -79,8 +86,10 @@ def compress(root: str | None = None, log=print, undo: bool = False) -> dict:
         out["content"] += total
         out["before"] += used
         out["after"] += after
-    log(f"Match cache: {out['content'] / 1e9:.1f} GB of matches take {out['after'] / 1e9:.2f} GB on disk "
-        f"({out['files']} newly compressed, {(out['before'] - out['after']) / 1e9:.2f} GB freed)")
+    log(
+        f"Match cache: {out['content'] / 1e9:.1f} GB of matches take {out['after'] / 1e9:.2f} GB on disk "
+        f"({out['files']} newly compressed, {(out['before'] - out['after']) / 1e9:.2f} GB freed)"
+    )
     return out
 
 

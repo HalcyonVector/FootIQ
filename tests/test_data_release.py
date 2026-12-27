@@ -1,5 +1,6 @@
 """data_release: deterministic pack, verified fetch/install, and the failure modes
 that must stop a Render build (bad checksum, missing version file)."""
+
 import json
 import os
 import sys
@@ -22,7 +23,7 @@ def _make_data(root: Path, payload=b"abc"):
 def test_pack_is_deterministic_and_content_addressed(tmp_path):
     d = _make_data(tmp_path / "advanced")
     a = dr.pack(tmp_path / "a.zip", d)
-    os.utime(d / "top.parquet", (1, 1))            # mtimes must not matter
+    os.utime(d / "top.parquet", (1, 1))  # mtimes must not matter
     b = dr.pack(tmp_path / "b.zip", d)
     assert a["sha256"] == b["sha256"] and a["asset"] == f"footiq-data-{a['sha256'][:12]}.zip"
     (d / "top.parquet").write_bytes(b"changed")
@@ -54,7 +55,7 @@ def test_fetch_installs_then_skips_when_current(tmp_path, monkeypatch):
     assert (dest / "top.parquet").read_bytes() == b"top"
     assert (dest / "league=A" / "season=1" / "x.parquet").exists()
     assert dr.installed_sha(dest) == meta["sha256"]
-    assert dr.fetch(version_file=vf, data_dir=dest) is False       # already current
+    assert dr.fetch(version_file=vf, data_dir=dest) is False  # already current
     assert dr.fetch(force=True, version_file=vf, data_dir=dest) is True
 
 

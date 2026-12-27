@@ -19,6 +19,7 @@ class _LazyRequests:
 
     def __getattr__(self, name):
         import requests as _requests
+
         return getattr(_requests, name)
 
 
@@ -42,11 +43,25 @@ _REQUEST_TIMEOUT_S = 2.0
 # these instead of transliterating them, breaking search for e.g. "Odegaard"
 # (Ø doesn't decompose to "O" + a combining mark, so it just disappears,
 # leaving "degaard").
-_MANUAL_TRANSLATE = str.maketrans({
-    "Ø": "O", "ø": "o", "Æ": "AE", "æ": "ae", "Œ": "OE", "œ": "oe",
-    "Đ": "D", "đ": "d", "Ł": "L", "ł": "l", "Þ": "TH", "þ": "th",
-    "ß": "ss", "Ð": "D", "ð": "d",
-})
+_MANUAL_TRANSLATE = str.maketrans(
+    {
+        "Ø": "O",
+        "ø": "o",
+        "Æ": "AE",
+        "æ": "ae",
+        "Œ": "OE",
+        "œ": "oe",
+        "Đ": "D",
+        "đ": "d",
+        "Ł": "L",
+        "ł": "l",
+        "Þ": "TH",
+        "þ": "th",
+        "ß": "ss",
+        "Ð": "D",
+        "ð": "d",
+    }
+)
 
 
 def _normalize_str(s: str) -> str:
@@ -60,8 +75,18 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
     cache_key = f"wiki_img_v4_{name.replace(' ', '_')}_{str(team).replace(' ', '_')}"
     cached = cache.get(cache_key)
     if cached and cached.startswith("http"):
-        bad_patterns = ["Flag_of_", "flag_of_", "coat_of_arms", "Coat_of_arms",
-                        "emblem", "Emblem", "logo", "Logo", "shield", "Shield"]
+        bad_patterns = [
+            "Flag_of_",
+            "flag_of_",
+            "coat_of_arms",
+            "Coat_of_arms",
+            "emblem",
+            "Emblem",
+            "logo",
+            "Logo",
+            "shield",
+            "Shield",
+        ]
         if not any(p in cached for p in bad_patterns):
             return cached
 
@@ -75,8 +100,22 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
     def _is_footballer(d: dict) -> bool:
         extract = (d.get("extract") or "").lower()
         desc = (d.get("description") or "").lower()
-        keywords = ["footballer", "soccer", "midfielder", "forward", "striker", "winger",
-                    "defender", "goalkeeper", "player", "club", "stats", "league", "born", "playing"]
+        keywords = [
+            "footballer",
+            "soccer",
+            "midfielder",
+            "forward",
+            "striker",
+            "winger",
+            "defender",
+            "goalkeeper",
+            "player",
+            "club",
+            "stats",
+            "league",
+            "born",
+            "playing",
+        ]
         match = any(k in extract for k in keywords) or any(k in desc for k in keywords)
         if team:
             t_low = team.lower()
@@ -93,7 +132,8 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
             encoded_slug = quote(slug, safe="")
             r = requests.get(
                 f"https://en.wikipedia.org/api/rest_v1/page/summary/{encoded_slug}",
-                headers=HEADERS, timeout=_REQUEST_TIMEOUT_S
+                headers=HEADERS,
+                timeout=_REQUEST_TIMEOUT_S,
             )
             if r.status_code != 200:
                 # Page doesn't exist under this exact title — there's no
@@ -108,10 +148,25 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
                 return None
             img = (d.get("originalimage") or d.get("thumbnail") or {}).get("source")
             if img:
-                bad = ["Flag_of_", "flag_of_", "coat_of_arms", "Coat_of_arms",
-                       "emblem", "Logo", "logo", "shield", "Shield",
-                       "city", "City", "town", "Town", "stadium", "Stadium",
-                       "landscape", "Panorama"]
+                bad = [
+                    "Flag_of_",
+                    "flag_of_",
+                    "coat_of_arms",
+                    "Coat_of_arms",
+                    "emblem",
+                    "Logo",
+                    "logo",
+                    "shield",
+                    "Shield",
+                    "city",
+                    "City",
+                    "town",
+                    "Town",
+                    "stadium",
+                    "Stadium",
+                    "landscape",
+                    "Panorama",
+                ]
                 if not any(b in img for b in bad):
                     return img
 
@@ -119,7 +174,8 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
                 return None
             pr = requests.get(
                 f"https://en.wikipedia.org/w/api.php?action=parse&page={encoded_slug}&prop=wikitext&section=0&format=json",
-                headers=HEADERS, timeout=_REQUEST_TIMEOUT_S
+                headers=HEADERS,
+                timeout=_REQUEST_TIMEOUT_S,
             )
             if pr.status_code == 200:
                 wt = pr.json().get("parse", {}).get("wikitext", {}).get("*", "")
@@ -129,7 +185,8 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
                     if file_name and not _expired():
                         ir = requests.get(
                             f"https://en.wikipedia.org/w/api.php?action=query&titles=File:{quote(file_name)}&prop=imageinfo&iiprop=url&format=json",
-                            headers=HEADERS, timeout=_REQUEST_TIMEOUT_S
+                            headers=HEADERS,
+                            timeout=_REQUEST_TIMEOUT_S,
                         )
                         pages = ir.json().get("query", {}).get("pages", {})
                         for pid in pages:
@@ -148,7 +205,8 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
         try:
             r = requests.get(
                 f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={quote(query)}&srlimit=3&format=json",
-                headers=HEADERS, timeout=_REQUEST_TIMEOUT_S
+                headers=HEADERS,
+                timeout=_REQUEST_TIMEOUT_S,
             )
             if r.status_code == 200:
                 results = r.json().get("query", {}).get("search", [])
@@ -165,7 +223,19 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
                     # matching a page titled "Jude Bellingham", since only
                     # "Bellingham" needed to be present).
                     name_match = bool(name_parts) and all(part in title_lower for part in name_parts)
-                    is_foot = any(k in snippet for k in ["footballer", "football player", "midfielder", "forward", "defender", "striker", "winger", "born"])
+                    is_foot = any(
+                        k in snippet
+                        for k in [
+                            "footballer",
+                            "football player",
+                            "midfielder",
+                            "forward",
+                            "defender",
+                            "striker",
+                            "winger",
+                            "born",
+                        ]
+                    )
                     if team and team.lower() in snippet:
                         is_foot = True
                     if name_match and is_foot:
@@ -219,8 +289,18 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
             break
 
     if img:
-        bad_patterns = ["Flag_of_", "flag_of_", "coat_of_arms", "Coat_of_arms",
-                        "emblem", "Emblem", "logo", "Logo", "shield", "Shield"]
+        bad_patterns = [
+            "Flag_of_",
+            "flag_of_",
+            "coat_of_arms",
+            "Coat_of_arms",
+            "emblem",
+            "Emblem",
+            "logo",
+            "Logo",
+            "shield",
+            "Shield",
+        ]
         if not any(p in img for p in bad_patterns):
             cache.put(cache_key, img)
             return img
@@ -229,17 +309,34 @@ def get_wikimedia_image(name: str, team: str = None) -> str:
 
 
 TEAM_COLORS = {
-    "Arsenal": "#EF0107", "Aston Villa": "#670E36", "Manchester City": "#6CABDD",
-    "Manchester Utd": "#DA291C", "Liverpool": "#C8102E", "Chelsea": "#034694",
-    "Tottenham": "#132257", "Newcastle Utd": "#241F20",
-    "Real Madrid": "#FEBE10", "Barcelona": "#004D98", "Atlético Madrid": "#CB3524",
-    "Real Sociedad": "#0067B1", "Villareal": "#FFE100",
-    "Bayern Munich": "#DC052D", "Dortmund": "#FDE100", "Leverkusen": "#E32221",
+    "Arsenal": "#EF0107",
+    "Aston Villa": "#670E36",
+    "Manchester City": "#6CABDD",
+    "Manchester Utd": "#DA291C",
+    "Liverpool": "#C8102E",
+    "Chelsea": "#034694",
+    "Tottenham": "#132257",
+    "Newcastle Utd": "#241F20",
+    "Real Madrid": "#FEBE10",
+    "Barcelona": "#004D98",
+    "Atlético Madrid": "#CB3524",
+    "Real Sociedad": "#0067B1",
+    "Villareal": "#FFE100",
+    "Bayern Munich": "#DC052D",
+    "Dortmund": "#FDE100",
+    "Leverkusen": "#E32221",
     "RB Leipzig": "#DD013F",
-    "Inter": "#010E80", "Milan": "#FB090B", "Juventus": "#000000",
-    "Napoli": "#12A0D7", "Roma": "#F0BC42", "Lazio": "#87D8F7",
-    "Paris S-G": "#004170", "Marseille": "#2FAEE0", "Monaco": "#E9212E",
-    "Lille": "#E01E13", "Lyon": "#ED1C24",
+    "Inter": "#010E80",
+    "Milan": "#FB090B",
+    "Juventus": "#000000",
+    "Napoli": "#12A0D7",
+    "Roma": "#F0BC42",
+    "Lazio": "#87D8F7",
+    "Paris S-G": "#004170",
+    "Marseille": "#2FAEE0",
+    "Monaco": "#E9212E",
+    "Lille": "#E01E13",
+    "Lyon": "#ED1C24",
 }
 
 

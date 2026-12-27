@@ -16,6 +16,7 @@ Nothing it opens can be seen from such a session anyway, so there the command ru
 The command's output goes to --log (default: scraping/run_hidden.log). Exit code is the command's, and a
 non-zero one is written to the log too.
 """
+
 import argparse
 import ctypes
 import ctypes.wintypes as wt
@@ -38,12 +39,26 @@ CREATE_NO_WINDOW = 0x08000000
 
 
 class STARTUPINFOW(ctypes.Structure):
-    _fields_ = [("cb", wt.DWORD), ("lpReserved", wt.LPWSTR), ("lpDesktop", wt.LPWSTR), ("lpTitle", wt.LPWSTR),
-                ("dwX", wt.DWORD), ("dwY", wt.DWORD), ("dwXSize", wt.DWORD), ("dwYSize", wt.DWORD),
-                ("dwXCountChars", wt.DWORD), ("dwYCountChars", wt.DWORD), ("dwFillAttribute", wt.DWORD),
-                ("dwFlags", wt.DWORD), ("wShowWindow", wt.WORD), ("cbReserved2", wt.WORD),
-                ("lpReserved2", ctypes.c_void_p), ("hStdInput", wt.HANDLE), ("hStdOutput", wt.HANDLE),
-                ("hStdError", wt.HANDLE)]
+    _fields_ = [
+        ("cb", wt.DWORD),
+        ("lpReserved", wt.LPWSTR),
+        ("lpDesktop", wt.LPWSTR),
+        ("lpTitle", wt.LPWSTR),
+        ("dwX", wt.DWORD),
+        ("dwY", wt.DWORD),
+        ("dwXSize", wt.DWORD),
+        ("dwYSize", wt.DWORD),
+        ("dwXCountChars", wt.DWORD),
+        ("dwYCountChars", wt.DWORD),
+        ("dwFillAttribute", wt.DWORD),
+        ("dwFlags", wt.DWORD),
+        ("wShowWindow", wt.WORD),
+        ("cbReserved2", wt.WORD),
+        ("lpReserved2", ctypes.c_void_p),
+        ("hStdInput", wt.HANDLE),
+        ("hStdOutput", wt.HANDLE),
+        ("hStdError", wt.HANDLE),
+    ]
 
 
 class PROCESS_INFORMATION(ctypes.Structure):
@@ -55,8 +70,18 @@ user32.CreateDesktopW.argtypes = [wt.LPCWSTR, wt.LPCWSTR, wt.LPVOID, wt.DWORD, w
 user32.GetProcessWindowStation.restype = wt.HANDLE
 user32.GetUserObjectInformationW.argtypes = [wt.HANDLE, ctypes.c_int, wt.LPVOID, wt.DWORD, ctypes.POINTER(wt.DWORD)]
 user32.CloseDesktop.argtypes = [wt.HANDLE]
-kernel32.CreateProcessW.argtypes = [wt.LPCWSTR, wt.LPWSTR, wt.LPVOID, wt.LPVOID, wt.BOOL, wt.DWORD, wt.LPVOID,
-                                    wt.LPCWSTR, ctypes.POINTER(STARTUPINFOW), ctypes.POINTER(PROCESS_INFORMATION)]
+kernel32.CreateProcessW.argtypes = [
+    wt.LPCWSTR,
+    wt.LPWSTR,
+    wt.LPVOID,
+    wt.LPVOID,
+    wt.BOOL,
+    wt.DWORD,
+    wt.LPVOID,
+    wt.LPCWSTR,
+    ctypes.POINTER(STARTUPINFOW),
+    ctypes.POINTER(PROCESS_INFORMATION),
+]
 
 
 def has_visible_session() -> bool:
@@ -82,10 +107,12 @@ def run_on_hidden_desktop(command: list[str], log_path: Path, cwd: Path) -> int:
         cmdline = f'cmd.exe /c "{inner} >> "{log_path}" 2>&1"'
         si = STARTUPINFOW()
         si.cb = ctypes.sizeof(si)
-        si.lpDesktop = f"WinSta0\\{name}" if name else None      # None: the desktop this process is already on
+        si.lpDesktop = f"WinSta0\\{name}" if name else None  # None: the desktop this process is already on
         pi = PROCESS_INFORMATION()
         buf = ctypes.create_unicode_buffer(cmdline)
-        if not kernel32.CreateProcessW(None, buf, None, None, False, CREATE_NO_WINDOW, None, str(cwd), ctypes.byref(si), ctypes.byref(pi)):
+        if not kernel32.CreateProcessW(
+            None, buf, None, None, False, CREATE_NO_WINDOW, None, str(cwd), ctypes.byref(si), ctypes.byref(pi)
+        ):
             raise OSError(f"CreateProcess failed: error {ctypes.get_last_error()}")
         kernel32.WaitForSingleObject(pi.hProcess, INFINITE)
         code = wt.DWORD()
@@ -114,7 +141,7 @@ def main() -> None:
     log_path = Path(args.log).resolve()
     try:
         code = run_on_hidden_desktop(command, log_path, Path.cwd())
-    except OSError as e:          # started by pythonw, so a traceback would go nowhere
+    except OSError as e:  # started by pythonw, so a traceback would go nowhere
         note(log_path, f"could not start the command: {e}")
         sys.exit(1)
     if code:

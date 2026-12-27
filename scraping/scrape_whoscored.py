@@ -90,6 +90,7 @@ def _init_webdriver_offscreen(self):
     flashed onto the desktop and grabbed focus for a moment. Falls back to the
     stock init if this SeleniumBase version rejects the arguments."""
     import seleniumbase as sb
+
     try:
         if hasattr(self, "_driver"):
             self._driver.quit()
@@ -122,7 +123,7 @@ def log(msg: str) -> None:
         f.write(line + "\n")
 
 
-SCHEDULE_BACKOFF_S = (20, 60, 120, 180)   # waits between the 5 schedule attempts
+SCHEDULE_BACKOFF_S = (20, 60, 120, 180)  # waits between the 5 schedule attempts
 
 
 def schedule_error_kind(exc: BaseException) -> str:
@@ -136,7 +137,8 @@ def schedule_error_kind(exc: BaseException) -> str:
 
 def _drop_cached_season_list(ws, league: str, season: str) -> None:
     import gc
-    gc.collect()                                    # closes the file the failed read left open
+
+    gc.collect()  # closes the file the failed read left open
     stale = Path(ws.data_dir) / "seasons" / f"{league}.html"
     if not stale.exists():
         return
@@ -181,7 +183,9 @@ def _fetch_schedule(league: str, season: str, headless: bool):
                     log(f"{league} {season}: WhoScored has no such season yet -- skipping (not an error)")
                     return None, "not_published"
             else:
-                log(f"{league} {season}: schedule fetch failed (attempt {attempt + 1}/{attempts}):\n{traceback.format_exc()}")
+                log(
+                    f"{league} {season}: schedule fetch failed (attempt {attempt + 1}/{attempts}):\n{traceback.format_exc()}"
+                )
         # Outside the except block, so the failed read's traceback (which still holds the open
         # season-list file, and Windows will not delete an open file) can be released first.
         if refresh_list:
@@ -301,9 +305,11 @@ def scrape(leagues: list[str], seasons: list[str], headless: bool, workers: int 
     else:
         import concurrent.futures
 
-        log(f"Running {len(tasks)} (league, season) task(s) with {workers} parallel worker(s) — "
+        log(
+            f"Running {len(tasks)} (league, season) task(s) with {workers} parallel worker(s) — "
             f"each gets its own Chrome instance. If this gets blocked/flagged, rerun with "
-            f"--workers 1 to fall back to sequential (already-cached matches are skipped either way).")
+            f"--workers 1 to fall back to sequential (already-cached matches are skipped either way)."
+        )
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
             futures = {pool.submit(_scrape_one, league, season, headless): (league, season) for league, season in tasks}
             for fut in concurrent.futures.as_completed(futures):
@@ -331,15 +337,24 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--leagues", nargs="+", default=TOP5_LEAGUES)
     parser.add_argument("--seasons", nargs="+", default=DEFAULT_SEASONS)
-    parser.add_argument("--headless", action="store_true", default=False,
-                         help="Run Chrome headless. Off by default — a visible "
-                              "browser is less likely to get flagged as a bot.")
-    parser.add_argument("--workers", type=int, default=1,
-                         help="Scrape this many (league, season) tasks concurrently, each "
-                              "in its own Chrome instance. Default 1 (sequential, original "
-                              "behavior). Higher values are faster but more likely to trip "
-                              "WhoScored's bot detection since requests fan out from one IP.")
+    parser.add_argument(
+        "--headless",
+        action="store_true",
+        default=False,
+        help="Run Chrome headless. Off by default — a visible browser is less likely to get flagged as a bot.",
+    )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Scrape this many (league, season) tasks concurrently, each "
+        "in its own Chrome instance. Default 1 (sequential, original "
+        "behavior). Higher values are faster but more likely to trip "
+        "WhoScored's bot detection since requests fan out from one IP.",
+    )
     args = parser.parse_args()
 
-    log(f"Starting scrape: leagues={args.leagues} seasons={args.seasons} headless={args.headless} workers={args.workers}")
+    log(
+        f"Starting scrape: leagues={args.leagues} seasons={args.seasons} headless={args.headless} workers={args.workers}"
+    )
     scrape(args.leagues, args.seasons, args.headless, args.workers)

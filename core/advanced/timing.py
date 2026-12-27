@@ -3,19 +3,32 @@ Timestamp helpers. expanded_minute is the continuous, stoppage-time-aware
 match clock (unlike minute/period which can behave oddly around halftime),
 so it's the right basis for release-time / tempo calculations.
 """
+
 import math
 
 MAX_RELEASE_GAP_SECONDS = 20.0  # beyond this, treat as a "fresh" possession, not a release
-BALL_SPEED_M_S = 13.0           # a typical pass or clearance: how long the ball is in the air before it arrives
+BALL_SPEED_M_S = 13.0  # a typical pass or clearance: how long the ball is in the air before it arrives
 
 # The passer's own events that hand them the ball: the release is timed from here.
 _WON_BALL = {"BallRecovery", "Interception", "KeeperPickup", "Claim", "Smother"}
-_WON_IF_SUCCESSFUL = {"Tackle", "Aerial", "TakeOn"}   # a won tackle or header gains the ball; a take-on keeps it
+_WON_IF_SUCCESSFUL = {"Tackle", "Aerial", "TakeOn"}  # a won tackle or header gains the ball; a take-on keeps it
 # The passer's own events while already on the ball: keep looking further back for when they got it.
 _ON_BALL = {"BallTouch", "TakeOn", "Dispossessed", "Foul", "Card", "Challenge"}
 # Events that never mean someone touched the ball.
-_NO_BALL = {"Start", "End", "FormationChange", "FormationSet", "SubstitutionOff", "SubstitutionOn",
-            "Card", "OffsideProvoked", "CornerAwarded", "PenaltyFaced", "ShieldBallOpp", "Error"}
+_NO_BALL = {
+    "Start",
+    "End",
+    "FormationChange",
+    "FormationSet",
+    "SubstitutionOff",
+    "SubstitutionOn",
+    "Card",
+    "OffsideProvoked",
+    "CornerAwarded",
+    "PenaltyFaced",
+    "ShieldBallOpp",
+    "Error",
+}
 
 
 def event_seconds(e: dict) -> float:
@@ -36,6 +49,7 @@ def _travel_seconds(e: dict) -> float:
 
 def _is_set_piece(e: dict) -> bool:
     from core.advanced import qualifiers as q
+
     return not q.is_open_play(q.qmap(e.get("qualifiers") or []))
 
 
@@ -65,17 +79,17 @@ def reception_seconds(events: list[dict], i: int):
                 return tj
             if typ in _ON_BALL:
                 continue
-            return None            # e.g. their own earlier pass: where they got it back is not recorded
+            return None  # e.g. their own earlier pass: where they got it back is not recorded
         if e.get("team_id") == team:
             if typ == "Pass":
                 return tj + _travel_seconds(e) if won else None
-            return tj              # a header, flick or touch by a teammate put it there
+            return tj  # a header, flick or touch by a teammate put it there
         # the opponent
         if typ in ("Aerial", "Challenge", "Tackle", "Foul") and not won:
-            continue               # their record of a duel they lost, or a foul on the passer
+            continue  # their record of a duel they lost, or a foul on the passer
         if typ in ("Pass", "Clearance"):
             return tj + _travel_seconds(e)
-        return tj                  # a loose touch, a block, a save that fell to the passer
+        return tj  # a loose touch, a block, a save that fell to the passer
 
 
 def release_times_by_player(events: list[dict]) -> dict:
@@ -102,4 +116,4 @@ def release_times_by_player(events: list[dict]) -> dict:
     return release
 
 
-_LAST: list = [None, 0, None]   # (events list, its length, its release times): the last match worked out
+_LAST: list = [None, 0, None]  # (events list, its length, its release times): the last match worked out

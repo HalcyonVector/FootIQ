@@ -9,8 +9,11 @@ from core.advanced import gates
 from core.advanced.accumulate import PlayerAcc
 
 P90_KEYS = {
-    "carry_prog_count", "carry_penetration_gain_m", "carry_into_box_count",
-    "carry_takeons_attempted", "carry_distance_sum_m",
+    "carry_prog_count",
+    "carry_penetration_gain_m",
+    "carry_into_box_count",
+    "carry_takeons_attempted",
+    "carry_distance_sum_m",
 }
 
 
@@ -23,7 +26,7 @@ def compute_carrying(carries: list[dict]) -> dict:
         end = (c["end_x"], c["end_y"])
 
         acc.add(pid, "carry_count")
-        dist_m = g.units_to_meters(((end[0]-start[0])**2 + (end[1]-start[1])**2) ** 0.5)
+        dist_m = g.units_to_meters(((end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2) ** 0.5)
         acc.add(pid, "carry_distance_sum_m", dist_m)
 
         if g.is_progressive_action(start, end):
@@ -72,7 +75,9 @@ def finalize_carrying(totals: dict) -> dict:
             "carry_penetration_gain_m": round(t.get("carry_penetration_gain_m", 0), 1),
             "carry_into_box_count": t.get("carry_into_box_count", 0),
             "carry_takeons_attempted": takeon_att,
-            "carry_takeon_success_pct": round(100 * takeon_won / takeon_att, 1) if takeon_att >= gates.gate(15) else None,
+            "carry_takeon_success_pct": round(100 * takeon_won / takeon_att, 1)
+            if takeon_att >= gates.gate(15)
+            else None,
             "carry_mean_distance_m": round(t.get("carry_distance_sum_m", 0) / count, 2) if count else None,
             "carry_distance_sum_m": round(t.get("carry_distance_sum_m", 0), 1),
             "carry_angle_bias_index": round(statistics.mean(angle_list), 2) if angle_list else None,

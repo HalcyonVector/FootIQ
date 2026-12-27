@@ -37,18 +37,48 @@ from core.advanced.partition_io import write_partitioned
 ALL_LEAGUES = list(config.LEAGUE_DIR_MAP.keys())
 ALL_SEASONS = config.all_domestic_seasons() + ["2022", "2024"]
 
-SHOT_OUT_COLS = ["whoscored_player_id", "assist_pid", "ax", "ay", "aex", "aey", "minute", "x", "y",
-                 "outcome", "situation", "body", "big_chance", "gm_y", "gm_z", "xg", "league", "season"]
+SHOT_OUT_COLS = [
+    "whoscored_player_id",
+    "assist_pid",
+    "ax",
+    "ay",
+    "aex",
+    "aey",
+    "minute",
+    "x",
+    "y",
+    "outcome",
+    "situation",
+    "body",
+    "big_chance",
+    "gm_y",
+    "gm_z",
+    "xg",
+    "league",
+    "season",
+]
 
 
 def _features(shots: pd.DataFrame) -> np.ndarray:
-    return np.array([
-        xg.feature_vector(r.x, r.y, {
-            "head": r.f_head, "big_chance": r.big_chance, "direct_fk": r.f_direct_fk,
-            "corner": r.f_corner, "other_set_piece": r.f_other_sp, "fast_break": r.f_fast_break,
-            "assisted": r.f_assisted, "other_body_part": r.f_other_body,
-        }) for r in shots.itertuples(index=False)
-    ])
+    return np.array(
+        [
+            xg.feature_vector(
+                r.x,
+                r.y,
+                {
+                    "head": r.f_head,
+                    "big_chance": r.big_chance,
+                    "direct_fk": r.f_direct_fk,
+                    "corner": r.f_corner,
+                    "other_set_piece": r.f_other_sp,
+                    "fast_break": r.f_fast_break,
+                    "assisted": r.f_assisted,
+                    "other_body_part": r.f_other_body,
+                },
+            )
+            for r in shots.itertuples(index=False)
+        ]
+    )
 
 
 def _write_partitioned(df_or_table, out_dir: str) -> None:
@@ -92,14 +122,22 @@ def _scan(leagues, seasons):
             if not sh.empty:
                 sh["league"], sh["season"] = league, season
                 shot_parts.append(sh)
-            heat_parts.append(pd.DataFrame({
-                "whoscored_player_id": list(heat_tot.keys()),
-                "touches": [np.minimum(v[0], 65535).astype(np.uint16) for v in heat_tot.values()],
-                "defs": [np.minimum(v[1], 65535).astype(np.uint16) for v in heat_tot.values()],
-                "league": league, "season": season,
-            }))
-            print(f"[overview] {league} {season}: {n} matches, {len(pm)} player-matches, "
-                  f"{len(sh)} shots ({time.time()-t0:.0f}s)", flush=True)
+            heat_parts.append(
+                pd.DataFrame(
+                    {
+                        "whoscored_player_id": list(heat_tot.keys()),
+                        "touches": [np.minimum(v[0], 65535).astype(np.uint16) for v in heat_tot.values()],
+                        "defs": [np.minimum(v[1], 65535).astype(np.uint16) for v in heat_tot.values()],
+                        "league": league,
+                        "season": season,
+                    }
+                )
+            )
+            print(
+                f"[overview] {league} {season}: {n} matches, {len(pm)} player-matches, "
+                f"{len(sh)} shots ({time.time() - t0:.0f}s)",
+                flush=True,
+            )
     return pm_parts, shot_parts, heat_parts
 
 
@@ -154,18 +192,30 @@ def main():
     shots["xg"] = shots["xg"].round(3)
     own = shots.groupby(["match_key", "whoscored_player_id"]).agg(xg=("xg", "sum")).reset_index()
     npx = shots[~is_pen].groupby(["match_key", "whoscored_player_id"]).agg(npxg=("xg", "sum")).reset_index()
-    xa = (shots[shots.assist_pid.notna() & ~is_pen]
-          .groupby(["match_key", "assist_pid"]).agg(xa=("xg", "sum")).reset_index()
-          .rename(columns={"assist_pid": "whoscored_player_id"}))
+    xa = (
+        shots[shots.assist_pid.notna() & ~is_pen]
+        .groupby(["match_key", "assist_pid"])
+        .agg(xa=("xg", "sum"))
+        .reset_index()
+        .rename(columns={"assist_pid": "whoscored_player_id"})
+    )
     xa["whoscored_player_id"] = xa["whoscored_player_id"].astype("int64")
     # Open-play-only versions (the Shooting / Passing tabs are open play only):
     # own xG + shot count, and xA from open-play shots.
     is_open = (shots.situation == "open_play").to_numpy()
-    oown = (shots[is_open].groupby(["match_key", "whoscored_player_id"])
-            .agg(oxg=("xg", "sum"), oshots=("xg", "size")).reset_index())
-    oxa = (shots[is_open & shots.assist_pid.notna().to_numpy()]
-           .groupby(["match_key", "assist_pid"]).agg(oxa=("xg", "sum")).reset_index()
-           .rename(columns={"assist_pid": "whoscored_player_id"}))
+    oown = (
+        shots[is_open]
+        .groupby(["match_key", "whoscored_player_id"])
+        .agg(oxg=("xg", "sum"), oshots=("xg", "size"))
+        .reset_index()
+    )
+    oxa = (
+        shots[is_open & shots.assist_pid.notna().to_numpy()]
+        .groupby(["match_key", "assist_pid"])
+        .agg(oxa=("xg", "sum"))
+        .reset_index()
+        .rename(columns={"assist_pid": "whoscored_player_id"})
+    )
     oxa["whoscored_player_id"] = oxa["whoscored_player_id"].astype("int64")
     for extra in (own, npx, xa, oown, oxa):
         pm = pm.merge(extra, on=["match_key", "whoscored_player_id"], how="left")
@@ -176,24 +226,29 @@ def main():
 
     _write_partitioned(pm, os.path.join(out, "player_matches"))
     shots_out = shots[SHOT_OUT_COLS].copy()
-    shots_out["assist_pid"] = shots_out["assist_pid"].astype("Int64")   # nullable int: shot not set up by a pass
+    shots_out["assist_pid"] = shots_out["assist_pid"].astype("Int64")  # nullable int: shot not set up by a pass
     _write_partitioned(shots_out, os.path.join(out, "shots"))
     n = GRID_X * GRID_Y
-    heat_tbl = pa.table({
-        "whoscored_player_id": pa.array(heat.whoscored_player_id.to_numpy(), pa.int64()),
-        "touches": pa.array([a.tolist() for a in heat.touches], pa.list_(pa.uint16(), n)),
-        "defs": pa.array([a.tolist() for a in heat.defs], pa.list_(pa.uint16(), n)),
-        "league": pa.array(heat.league.tolist()),
-        "season": pa.array(heat.season.tolist()),
-    })
+    heat_tbl = pa.table(
+        {
+            "whoscored_player_id": pa.array(heat.whoscored_player_id.to_numpy(), pa.int64()),
+            "touches": pa.array([a.tolist() for a in heat.touches], pa.list_(pa.uint16(), n)),
+            "defs": pa.array([a.tolist() for a in heat.defs], pa.list_(pa.uint16(), n)),
+            "league": pa.array(heat.league.tolist()),
+            "season": pa.array(heat.season.tolist()),
+        }
+    )
     _write_partitioned(heat_tbl, os.path.join(out, "heatmaps"))
 
     if not subset:
         from core.advanced.xg_merge import merge_xg_columns
+
         merge_xg_columns()
 
-    print(f"\nWrote {len(pm)} player-matches, {len(shots)} shots, {len(heat)} heatmap rows to {out} "
-          f"in {time.time()-t0:.0f}s")
+    print(
+        f"\nWrote {len(pm)} player-matches, {len(shots)} shots, {len(heat)} heatmap rows to {out} "
+        f"in {time.time() - t0:.0f}s"
+    )
 
 
 if __name__ == "__main__":

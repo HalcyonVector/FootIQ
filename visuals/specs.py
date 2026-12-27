@@ -20,6 +20,7 @@ Spec shapes (all have "type"; most have an optional "sub" caption and "stats"
   radar    {axes, series: [{name, color, values}]}
   grouped  {cats, series: [{name, color, values}]}
 """
+
 import math
 import statistics
 
@@ -32,12 +33,25 @@ from core.advanced.geometry import BOX_X_MIN, BOX_Y_MIN, BOX_Y_MAX, HALF_SPACE_Y
 # Shared palette (the JS renderer only ever sees these hex strings)
 # ─────────────────────────────────────────────────────────────────────────────
 BLUE, GREEN, RED, AMBER, PURPLE, PINK, SLATE, GREY = (
-    "#5f98d9", "#4fb286", "#d8635c", "#d9c25f", "#a98ccb", "#d0718a", "#64748b", "#6b7280")
+    "#5f98d9",
+    "#4fb286",
+    "#d8635c",
+    "#d9c25f",
+    "#a98ccb",
+    "#d0718a",
+    "#64748b",
+    "#6b7280",
+)
 
 # Same red -> orange -> yellow -> green -> blue gradient as app.js's percentileColor(),
 # so a stat's bar colour and its chart colour always match.
-_PCT_STOPS = [(0, (216, 99, 92)), (25, (217, 138, 84)), (50, (217, 174, 76)), (75, (79, 178, 134)), (100, (95, 152, 217))]
-
+_PCT_STOPS = [
+    (0, (216, 99, 92)),
+    (25, (217, 138, 84)),
+    (50, (217, 174, 76)),
+    (75, (79, 178, 134)),
+    (100, (95, 152, 217)),
+]
 
 
 def ordinal(n) -> str:
@@ -45,6 +59,7 @@ def ordinal(n) -> str:
     n = int(round(n))
     suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
     return f"{n}{suffix}"
+
 
 def percentile_color(pct: float) -> str:
     pct = max(0, min(100, pct))
@@ -60,7 +75,7 @@ def _share(n: int, total: int) -> int:
 
 
 def _r(v, d=1):
-    return None if v is None or v != v else round(float(v), d)   # v != v: NaN -> null (NaN isn't valid JSON)
+    return None if v is None or v != v else round(float(v), d)  # v != v: NaN -> null (NaN isn't valid JSON)
 
 
 def _ok(*vals) -> bool:
@@ -71,10 +86,16 @@ def _ok(*vals) -> bool:
 # Generic builders
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def bars(items: list, sub: str = None) -> dict:
     """items: (label, bar_value_0_100, colour, display_text)."""
-    return {"type": "bars", "sub": sub, "items": [
-        {"label": l, "value": round(max(0.0, min(100.0, v)), 1), "color": c, "text": t} for l, v, c, t in items]}
+    return {
+        "type": "bars",
+        "sub": sub,
+        "items": [
+            {"label": l, "value": round(max(0.0, min(100.0, v)), 1), "color": c, "text": t} for l, v, c, t in items
+        ],
+    }
 
 
 def count_bars(rows: list, total: int = None, sub: str = None) -> dict:
@@ -103,16 +124,30 @@ def hist(values: list, bins: int, unit: str = "", color: str = BLUE, marker: tup
     if not values:
         return {"type": "hist", "sub": sub, "counts": [], "edges": [], "unit": unit, "color": color}
     counts, edges = np.histogram(values, bins=bins)
-    spec = {"type": "hist", "sub": sub, "counts": [int(c) for c in counts], "edges": [round(float(e), 2) for e in edges],
-            "unit": unit, "color": color, "median": round(statistics.median(values), 2), "n": len(values)}
+    spec = {
+        "type": "hist",
+        "sub": sub,
+        "counts": [int(c) for c in counts],
+        "edges": [round(float(e), 2) for e in edges],
+        "unit": unit,
+        "color": color,
+        "median": round(statistics.median(values), 2),
+        "n": len(values),
+    }
     if marker is not None:
         spec["marker"] = {"value": round(float(marker[0]), 2), "label": marker[1]}
     return spec
 
 
 def layer(id, label, color, shape, pts, count=None, z=None, **kw) -> dict:
-    out = {"id": id, "label": label, "color": color, "shape": shape,
-           "pts": [[_r(v) for v in p] for p in pts], "count": len(pts) if count is None else count}
+    out = {
+        "id": id,
+        "label": label,
+        "color": color,
+        "shape": shape,
+        "pts": [[_r(v) for v in p] for p in pts],
+        "count": len(pts) if count is None else count,
+    }
     if z is not None:
         out["z"] = z
     out.update(kw)
@@ -202,21 +237,35 @@ def pass_outcomes(passes: list, of: int | None = None) -> dict:
     if of is not None:
         box = [p for p in passes if p["into_box"]]
         prog = [p for p in passes if p["progressive"] and not p["into_box"]]
-        rows = [("Into box, completed", sum(1 for p in box if p["completed"]), PASS_BOX),
-                ("Into box, missed", sum(1 for p in box if not p["completed"]), PASS_BAD),
-                ("Progressive, completed", sum(1 for p in prog if p["completed"]), PASS_PROG),
-                ("Progressive, missed", sum(1 for p in prog if not p["completed"]), PASS_BAD)]
+        rows = [
+            ("Into box, completed", sum(1 for p in box if p["completed"]), PASS_BOX),
+            ("Into box, missed", sum(1 for p in box if not p["completed"]), PASS_BAD),
+            ("Progressive, completed", sum(1 for p in prog if p["completed"]), PASS_PROG),
+            ("Progressive, missed", sum(1 for p in prog if not p["completed"]), PASS_BAD),
+        ]
         return count_bars(rows, n, sub=f"{n} progressive and into-box attempts, out of {of} passes in all")
     box = sum(1 for p in passes if p["into_box"])
     prog = sum(1 for p in passes if p["progressive"] and not p["into_box"])
     ok = sum(1 for p in passes if p["completed"] and not p["progressive"] and not p["into_box"])
-    return count_bars([("Into box", box, PASS_BOX), ("Progressive", prog, PASS_PROG), ("Completed", ok, PASS_OK),
-                       ("Unsuccessful", n - box - prog - ok, PASS_BAD)], n, sub=f"All {n} passes")
+    return count_bars(
+        [
+            ("Into box", box, PASS_BOX),
+            ("Progressive", prog, PASS_PROG),
+            ("Completed", ok, PASS_OK),
+            ("Unsuccessful", n - box - prog - ok, PASS_BAD),
+        ],
+        n,
+        sub=f"All {n} passes",
+    )
 
 
 def release_times(passes: list, of: int | None = None) -> dict:
     values = [p["release_s"] for p in passes if p.get("release_s") is not None]
-    sub = f"Sample: {len(values)} passes" if of is None else f"Sample: {len(values)} of the {len(passes)} completed progressive and into-box passes"
+    sub = (
+        f"Sample: {len(values)} passes"
+        if of is None
+        else f"Sample: {len(values)} of the {len(passes)} completed progressive and into-box passes"
+    )
     return hist(values, 14, "s", PASS_OK, sub=sub)
 
 
@@ -226,7 +275,9 @@ def _by_third(rows: list, sub_fmt: str) -> dict:
         if r["x"] is not None:
             counts[g.zone_third(r["x"])] += 1
     n = sum(counts.values())
-    return count_bars([(THIRD_LABELS[z], counts[z], THIRD_COLORS[z]) for z in ("def", "mid", "att")], n, sub=sub_fmt.format(n=n))
+    return count_bars(
+        [(THIRD_LABELS[z], counts[z], THIRD_COLORS[z]) for z in ("def", "mid", "att")], n, sub=sub_fmt.format(n=n)
+    )
 
 
 def pass_zones(passes: list, of: int | None = None) -> dict:
@@ -264,18 +315,29 @@ def shot_body_parts(shots: list) -> dict:
     for s in shots:
         bp = s.get("body_part") or "Other"
         counts[bp if bp in ("RightFoot", "LeftFoot", "Head") else "Other"] += 1
-    return count_bars([("Right Foot", counts["RightFoot"], RIGHT_C), ("Left Foot", counts["LeftFoot"], LEFT_C),
-                       ("Head", counts["Head"], HEAD_C), ("Other", counts["Other"], GREY)], len(shots),
-                      sub=f"Total shots: {len(shots)}")
+    return count_bars(
+        [
+            ("Right Foot", counts["RightFoot"], RIGHT_C),
+            ("Left Foot", counts["LeftFoot"], LEFT_C),
+            ("Head", counts["Head"], HEAD_C),
+            ("Other", counts["Other"], GREY),
+        ],
+        len(shots),
+        sub=f"Total shots: {len(shots)}",
+    )
 
 
 def shot_funnel(shots: list) -> dict:
     n = len(shots)
     sot = sum(1 for s in shots if s["outcome"] in ("goal", "on_target"))
     goals = sum(1 for s in shots if s["outcome"] == "goal")
-    return bars([("Shots", 100, OFF_T, str(n)),
-                 ("On Target", 100 * sot / n if n else 0, ON_T, f"{sot} ({_share(sot, n)}%)"),
-                 ("Goals", 100 * goals / n if n else 0, GOAL_C, f"{goals} ({_share(goals, n)}%)")])
+    return bars(
+        [
+            ("Shots", 100, OFF_T, str(n)),
+            ("On Target", 100 * sot / n if n else 0, ON_T, f"{sot} ({_share(sot, n)}%)"),
+            ("Goals", 100 * goals / n if n else 0, GOAL_C, f"{goals} ({_share(goals, n)}%)"),
+        ]
+    )
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -302,8 +364,12 @@ def carry_map(carries: list, show: tuple = ("prog_pass", "takeon_won", "takeon_l
         layer("tw", "Take-on won after", TAKEON_WON, "dot", ends["takeon_won"], counts["takeon_won"], z=3, r=8),
         layer("tl", "Take-on lost after", TAKEON_LOST, "dot", ends["takeon_lost"], counts["takeon_lost"], z=3, r=8),
     ]
-    stats = {"prog_carries": len(lines), "prog_pass_after": counts["prog_pass"],
-             "takeon_won_after": counts["takeon_won"], "takeon_lost_after": counts["takeon_lost"]}
+    stats = {
+        "prog_carries": len(lines),
+        "prog_pass_after": counts["prog_pass"],
+        "takeon_won_after": counts["takeon_won"],
+        "takeon_lost_after": counts["takeon_lost"],
+    }
     return pitch(layers), stats
 
 
@@ -333,7 +399,7 @@ def carry_distance(carries: list) -> dict:
     for c in carries:
         if _ok(c["start_x"], c["start_y"], c["end_x"], c["end_y"]):
             d = ((c["end_x"] - c["start_x"]) ** 2 + (c["end_y"] - c["start_y"]) ** 2) ** 0.5
-            values.append(d / 100.0 * 105.0)   # pitch units -> metres, same as geometry.units_to_meters
+            values.append(d / 100.0 * 105.0)  # pitch units -> metres, same as geometry.units_to_meters
     return hist(values, 12, "m", CARRY_C, sub=f"Sample: {len(values)} carries")
 
 
@@ -341,7 +407,10 @@ def takeon_map(takeons: list) -> dict:
     won = _dots([t for t in takeons if t["outcome"] == "won"])
     lost = _dots([t for t in takeons if t["outcome"] != "won"])
     n = len(won) + len(lost)
-    layers = [layer("won", "Won", TAKEON_WON, "dot", won, z=2, r=8), layer("lost", "Lost", TAKEON_LOST, "ring", lost, z=1)]
+    layers = [
+        layer("won", "Won", TAKEON_WON, "dot", won, z=2, r=8),
+        layer("lost", "Lost", TAKEON_LOST, "ring", lost, z=1),
+    ]
     return pitch(layers, stats=[["Won", len(won)], ["Lost", len(lost)], ["Success", f"{_share(len(won), n)}%"]])
 
 
@@ -372,8 +441,11 @@ def aerial_phases(stats: list, phases: tuple = ("open_play", "set_piece")) -> di
 # Hold-up
 # ─────────────────────────────────────────────────────────────────────────────
 HOLD_STYLE = {
-    "prog_release": (GREEN, "Progressive release"), "retained": (BLUE, "Retained"),
-    "shot_from_hold": (AMBER, "Shot from hold"), "dangerous_loss": (RED, "Dangerous loss"), "lost": (GREY, "Lost"),
+    "prog_release": (GREEN, "Progressive release"),
+    "retained": (BLUE, "Retained"),
+    "shot_from_hold": (AMBER, "Shot from hold"),
+    "dangerous_loss": (RED, "Dangerous loss"),
+    "lost": (GREY, "Lost"),
 }
 HOLD_ZONES = {"final": GREEN, "middle": AMBER, "defensive": BLUE}
 
@@ -393,8 +465,9 @@ def holdup_outcomes(episodes: list) -> dict:
     counts = {k: 0 for k in HOLD_STYLE}
     for ep in episodes:
         counts[ep["outcome"]] = counts.get(ep["outcome"], 0) + 1
-    return count_bars([(lbl, counts[k], col) for k, (col, lbl) in HOLD_STYLE.items()], len(episodes),
-                      sub=f"Episodes: {len(episodes)}")
+    return count_bars(
+        [(lbl, counts[k], col) for k, (col, lbl) in HOLD_STYLE.items()], len(episodes), sub=f"Episodes: {len(episodes)}"
+    )
 
 
 def holdup_zones(all_episodes: list) -> dict:
@@ -403,23 +476,36 @@ def holdup_zones(all_episodes: list) -> dict:
         counts[ep["zone"]] = counts.get(ep["zone"], 0) + 1
     labels = {"final": "Final Third", "middle": "Middle Third", "defensive": "Defensive Third"}
     n = sum(counts.values())
-    return count_bars([(labels[z], counts[z], HOLD_ZONES[z]) for z in ("final", "middle", "defensive")], n, sub=f"Total: {n}")
+    return count_bars(
+        [(labels[z], counts[z], HOLD_ZONES[z]) for z in ("final", "middle", "defensive")], n, sub=f"Total: {n}"
+    )
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Half-spaces
 # ─────────────────────────────────────────────────────────────────────────────
-HS_OFF = {"prog_pass": (GREEN, "Prog. Passes", False), "pass": (BLUE, "Passes", False),
-          "unsuccessful": (GREY, "Unsuccessful", False), "prog_carry": (RED, "Prog. Carries", True),
-          "carry": ("#d98a54", "Carries", True)}
-HS_DEF = {"tackle": (GREEN, "Tackles"), "interception": (AMBER, "Interceptions"), "recovery": (BLUE, "Recoveries"),
-          "block": (PURPLE, "Blocks"), "aerial": (PINK, "Aerials won")}
+HS_OFF = {
+    "prog_pass": (GREEN, "Prog. Passes", False),
+    "pass": (BLUE, "Passes", False),
+    "unsuccessful": (GREY, "Unsuccessful", False),
+    "prog_carry": (RED, "Prog. Carries", True),
+    "carry": ("#d98a54", "Carries", True),
+}
+HS_DEF = {
+    "tackle": (GREEN, "Tackles"),
+    "interception": (AMBER, "Interceptions"),
+    "recovery": (BLUE, "Recoveries"),
+    "block": (PURPLE, "Blocks"),
+    "aerial": (PINK, "Aerials won"),
+}
 HS_LEFT, HS_RIGHT = "#9a88cc", PINK
 
 
 def half_space_map(offense: list, defense: list, mode: str = "offensive") -> dict:
-    guides = [{"kind": "rect", "x0": 50, "x1": 100, "y0": y0, "y1": y1, "fill": "#9a88cc", "opacity": 0.14}
-              for y0, y1 in (HALF_SPACE_Y_LEFT, HALF_SPACE_Y_RIGHT)]
+    guides = [
+        {"kind": "rect", "x0": 50, "x1": 100, "y0": y0, "y1": y1, "fill": "#9a88cc", "opacity": 0.14}
+        for y0, y1 in (HALF_SPACE_Y_LEFT, HALF_SPACE_Y_RIGHT)
+    ]
     layers, off_n = [], {}
     if mode in ("offensive", "both"):
         for k, (col, lbl, dashed) in HS_OFF.items():
@@ -435,7 +521,10 @@ def half_space_map(offense: list, defense: list, mode: str = "offensive") -> dic
             if pts or mode == "defensive":
                 layers.append(layer(k, lbl, col, "x", pts, z=3))
     if mode == "offensive":
-        stats = [["Passes", off_n.get("pass", 0) + off_n.get("prog_pass", 0)], ["Progressive", off_n.get("prog_pass", 0)]]
+        stats = [
+            ["Passes", off_n.get("pass", 0) + off_n.get("prog_pass", 0)],
+            ["Progressive", off_n.get("prog_pass", 0)],
+        ]
     elif mode == "defensive":
         stats = [["Actions", def_n]]
     else:
@@ -447,8 +536,11 @@ def half_space_sides(offense: list, defense: list) -> dict:
     rows = offense + defense
     left = sum(1 for r in rows if r["y"] is not None and r["y"] < 50)
     right = sum(1 for r in rows if r["y"] is not None and r["y"] >= 50)
-    return count_bars([("Left half-space", left, HS_LEFT), ("Right half-space", right, HS_RIGHT)], left + right,
-                      sub=f"Total involvements: {left + right}")
+    return count_bars(
+        [("Left half-space", left, HS_LEFT), ("Right half-space", right, HS_RIGHT)],
+        left + right,
+        sub=f"Total involvements: {left + right}",
+    )
 
 
 def half_space_percentiles(stats: list, mode: str = "offensive") -> dict:
@@ -460,13 +552,18 @@ def half_space_percentiles(stats: list, mode: str = "offensive") -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 # Tempo
 # ─────────────────────────────────────────────────────────────────────────────
-TEMPO = {"injector_pass": (RED, "Injector Pass", False), "injector_carry": (GREEN, "Injector Carry", True),
-         "reset_pass": (BLUE, "Reset Pass", False)}
+TEMPO = {
+    "injector_pass": (RED, "Injector Pass", False),
+    "injector_carry": (GREEN, "Injector Carry", True),
+    "reset_pass": (BLUE, "Reset Pass", False),
+}
 
 
 def tempo_map(actions: list) -> dict:
-    layers = [layer(k, lbl, col, "dash" if dashed else "line", _lines([a for a in actions if a["kind"] == k]), width=2.3)
-              for k, (col, lbl, dashed) in TEMPO.items()]
+    layers = [
+        layer(k, lbl, col, "dash" if dashed else "line", _lines([a for a in actions if a["kind"] == k]), width=2.3)
+        for k, (col, lbl, dashed) in TEMPO.items()
+    ]
     inj = layers[0]["count"] + layers[1]["count"]
     return pitch(layers, stats=[["Injectors", inj], ["Resets", layers[2]["count"]]])
 
@@ -485,8 +582,14 @@ def tempo_balance(actions: list) -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 # Defending
 # ─────────────────────────────────────────────────────────────────────────────
-DEF_STYLE = {"tackle_won": (GREEN, "Tackle Won"), "tackle_lost": (GREY, "Tackle Lost"), "interception": (BLUE, "Interception"),
-             "block": (AMBER, "Block"), "recovery": (PURPLE, "Recovery"), "clearance": (RED, "Clearance")}
+DEF_STYLE = {
+    "tackle_won": (GREEN, "Tackle Won"),
+    "tackle_lost": (GREY, "Tackle Lost"),
+    "interception": (BLUE, "Interception"),
+    "block": (AMBER, "Block"),
+    "recovery": (PURPLE, "Recovery"),
+    "clearance": (RED, "Clearance"),
+}
 DEF_ZONES = {"box": RED, "channel": AMBER, "flank": BLUE, "other": GREY}
 
 
@@ -497,8 +600,18 @@ def _def_key(a: dict) -> str:
 
 
 def defending_map(actions: list) -> dict:
-    guides = [{"kind": "rect", "x0": 0, "x1": 100 - BOX_X_MIN, "y0": BOX_Y_MIN, "y1": BOX_Y_MAX, "stroke": "#9a88cc", "opacity": 0.6},
-              {"kind": "vline", "x": 35, "stroke": "#9a88cc", "dash": True, "opacity": 0.55}]
+    guides = [
+        {
+            "kind": "rect",
+            "x0": 0,
+            "x1": 100 - BOX_X_MIN,
+            "y0": BOX_Y_MIN,
+            "y1": BOX_Y_MAX,
+            "stroke": "#9a88cc",
+            "opacity": 0.6,
+        },
+        {"kind": "vline", "x": 35, "stroke": "#9a88cc", "dash": True, "opacity": 0.55},
+    ]
     by = {k: [] for k in DEF_STYLE}
     for a in actions:
         if _ok(a["x"], a["y"]):
@@ -530,8 +643,12 @@ def defending_types(actions: list) -> dict:
 # Post-recovery
 # ─────────────────────────────────────────────────────────────────────────────
 REC_C = AMBER
-REC_STYLE = {"prog_pass": (GREEN, "Prog. Passes", False), "pass": (BLUE, "Passes", False),
-             "prog_carry": (RED, "Prog. Carries", True), "unsuccessful": (GREY, "Unsuccessful", False)}
+REC_STYLE = {
+    "prog_pass": (GREEN, "Prog. Passes", False),
+    "pass": (BLUE, "Passes", False),
+    "prog_carry": (RED, "Prog. Carries", True),
+    "unsuccessful": (GREY, "Unsuccessful", False),
+}
 
 
 def post_recovery_map(recoveries: list) -> dict:
@@ -551,8 +668,11 @@ def post_recovery_outcomes(recoveries: list) -> dict:
     counts = dict.fromkeys(REC_STYLE, 0)
     for r in recoveries:
         counts[r["outcome"]] = counts.get(r["outcome"], 0) + 1
-    return count_bars([(lbl, counts[k], col) for k, (col, lbl, _d) in REC_STYLE.items()], len(recoveries),
-                      sub=f"Recoveries: {len(recoveries)}")
+    return count_bars(
+        [(lbl, counts[k], col) for k, (col, lbl, _d) in REC_STYLE.items()],
+        len(recoveries),
+        sub=f"Recoveries: {len(recoveries)}",
+    )
 
 
 def post_recovery_zones(recoveries: list) -> dict:
@@ -569,13 +689,20 @@ def gk_map(shots: list) -> dict:
     saved = _dots([s for s in shots if s["outcome"] == "saved"])
     conceded = _dots([s for s in shots if s["outcome"] != "saved"])
     n = len(saved) + len(conceded)
-    layers = [layer("saved", "Saved", SAVED_C, "dot", saved, z=1, r=8), layer("conc", "Conceded", CONCEDED_C, "star", conceded, z=2)]
+    layers = [
+        layer("saved", "Saved", SAVED_C, "dot", saved, z=1, r=8),
+        layer("conc", "Conceded", CONCEDED_C, "star", conceded, z=2),
+    ]
     return pitch(layers, stats=[["Shots faced", n], ["Save rate", f"{_share(len(saved), n)}%"]])
 
 
 def gk_outcomes(shots: list) -> dict:
     saved = sum(1 for s in shots if s["outcome"] == "saved")
-    return count_bars([("Saved", saved, SAVED_C), ("Conceded", len(shots) - saved, CONCEDED_C)], len(shots), sub=f"Faced: {len(shots)}")
+    return count_bars(
+        [("Saved", saved, SAVED_C), ("Conceded", len(shots) - saved, CONCEDED_C)],
+        len(shots),
+        sub=f"Faced: {len(shots)}",
+    )
 
 
 def gk_distribution(stats: list) -> dict:
@@ -586,33 +713,56 @@ def gk_distribution(stats: list) -> dict:
 # Decision making / Final third
 # ─────────────────────────────────────────────────────────────────────────────
 
+
 def decision_bloom(stats: list) -> dict:
-    items = [{"label": s["label"], "value": max(2, s["percentile"]), "color": percentile_color(max(2, s["percentile"]))} for s in stats]
+    items = [
+        {"label": s["label"], "value": max(2, s["percentile"]), "color": percentile_color(max(2, s["percentile"]))}
+        for s in stats
+    ]
     overall = round(sum(i["value"] for i in items) / len(items)) if items else 0
     return {"type": "bloom", "items": items, "center": overall, "center_label": "DECISION"}
 
 
 def decision_bars(stats: list) -> dict:
     ordered = sorted(stats, key=lambda s: s["percentile"], reverse=True)
-    return bars([(s["label"], s["percentile"], percentile_color(s["percentile"]), ordinal(s['percentile']) + " pct") for s in ordered])
+    return bars(
+        [
+            (s["label"], s["percentile"], percentile_color(s["percentile"]), ordinal(s["percentile"]) + " pct")
+            for s in ordered
+        ]
+    )
 
 
 TARGET_C = "#9a88cc"
-PILLARS = {"shooting": ("Shooting", AMBER), "linkup": ("Link-Up", BLUE), "carrying": ("Carrying", RED), "ballwinning": ("Ball Winning", GREEN)}
+PILLARS = {
+    "shooting": ("Shooting", AMBER),
+    "linkup": ("Link-Up", BLUE),
+    "carrying": ("Carrying", RED),
+    "ballwinning": ("Ball Winning", GREEN),
+}
 
 
 def final_third_scatter(player_name: str, points: list) -> dict:
     others = [[_r(p["completeness"]), _r(p["impact"])] for p in points if not p["is_target"]]
     target = next((p for p in points if p["is_target"]), None)
-    return {"type": "scatter", "points": others,
-            "target": {"x": _r(target["completeness"]), "y": _r(target["impact"]), "label": player_name} if target else None,
-            "xlabel": "Completeness (floor: sustained all-round involvement)", "ylabel": "Impact (ceiling: damage per touch)",
-            "quads": ["MOMENTS PLAYER", "COMPLETE & DECISIVE", "PERIPHERAL", "CONNECTOR"]}
+    return {
+        "type": "scatter",
+        "points": others,
+        "target": {"x": _r(target["completeness"]), "y": _r(target["impact"]), "label": player_name}
+        if target
+        else None,
+        "xlabel": "Completeness (floor: sustained all-round involvement)",
+        "ylabel": "Impact (ceiling: damage per touch)",
+        "quads": ["MOMENTS PLAYER", "COMPLETE & DECISIVE", "PERIPHERAL", "CONNECTOR"],
+    }
 
 
 def pillar_bars(floor_pct: dict, per_touch_pct: dict) -> dict:
     items = [(f"{PILLARS[p][0]} (floor)", floor_pct[p], PILLARS[p][1], ordinal(floor_pct[p]) + " pct") for p in PILLARS]
-    items += [(f"{PILLARS[p][0]} (per touch)", per_touch_pct[p], PILLARS[p][1], ordinal(per_touch_pct[p]) + " pct") for p in PILLARS]
+    items += [
+        (f"{PILLARS[p][0]} (per touch)", per_touch_pct[p], PILLARS[p][1], ordinal(per_touch_pct[p]) + " pct")
+        for p in PILLARS
+    ]
     return bars(items)
 
 
@@ -625,8 +775,12 @@ def completeness_distribution(player_name: str, cohort_points: list, player_comp
 # ─────────────────────────────────────────────────────────────────────────────
 # Combination play (passer -> receiver)
 # ─────────────────────────────────────────────────────────────────────────────
-LINK_STYLE = {"prog_pass": (GREEN, "Prog. Passes", False), "pass": (BLUE, "Passes", False),
-              "unsuccessful": (GREY, "Unsuccessful", False), "prog_carry": (RED, "Prog. Carries", True)}
+LINK_STYLE = {
+    "prog_pass": (GREEN, "Prog. Passes", False),
+    "pass": (BLUE, "Passes", False),
+    "unsuccessful": (GREY, "Unsuccessful", False),
+    "prog_carry": (RED, "Prog. Carries", True),
+}
 
 
 def linkup_map(passer_name: str, receptions: list) -> dict:
@@ -640,13 +794,25 @@ def linkup_map(passer_name: str, receptions: list) -> dict:
             lines[o].append([r["reception_x"], r["reception_y"], r["end_x"], r["end_y"]])
         elif o in dots:
             dots[o].append([r["reception_x"], r["reception_y"]])
-    layers = [layer("rec", f"Pass from {passer_name}", AMBER, "dot", [[r["reception_x"], r["reception_y"]] for r in receptions],
-                    z=1, r=4, opacity=0.7)]
+    layers = [
+        layer(
+            "rec",
+            f"Pass from {passer_name}",
+            AMBER,
+            "dot",
+            [[r["reception_x"], r["reception_y"]] for r in receptions],
+            z=1,
+            r=4,
+            opacity=0.7,
+        )
+    ]
     for k, (col, lbl, dashed) in LINK_STYLE.items():
         layers.append(layer(k, lbl, col, "dash" if dashed else "line", lines[k], counts[k], z=3, width=2.8))
-    layers += [layer("tw", "Take-Ons won", TAKEON_WON, "dot", dots["takeon_won"], z=4, r=8),
-               layer("tl", "Take-Ons lost", TAKEON_LOST, "dot", dots["takeon_lost"], z=4, r=8),
-               layer("shot", "Shots", PINK, "pent", dots["shot"], z=5)]
+    layers += [
+        layer("tw", "Take-Ons won", TAKEON_WON, "dot", dots["takeon_won"], z=4, r=8),
+        layer("tl", "Take-Ons lost", TAKEON_LOST, "dot", dots["takeon_lost"], z=4, r=8),
+        layer("shot", "Shots", PINK, "pent", dots["shot"], z=5),
+    ]
     n = len(receptions)
     prog = _share(counts["prog_pass"] + counts["prog_carry"], n)
     return pitch(layers, stats=[["Receptions", n], ["Progresses", f"{prog}%"]])
@@ -655,19 +821,34 @@ def linkup_map(passer_name: str, receptions: list) -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 # Compare
 # ─────────────────────────────────────────────────────────────────────────────
-from core.advanced.composite import category_percentile        # noqa: E402  (kept next to its only users)
-from core.advanced.metrics_master import CATEGORY_ORDER        # noqa: E402
+from core.advanced.composite import category_percentile  # noqa: E402  (kept next to its only users)
+from core.advanced.metrics_master import CATEGORY_ORDER  # noqa: E402
 
 PLAYER_COLORS = ["#dd8299", "#5f98d9", "#dcae45", "#6accb4"]
 CATEGORY_LABELS_SHORT = {
-    "passing": "Passing", "shooting": "Shooting", "carrying": "Carrying", "half_spaces": "Half-Spaces", "tempo": "Tempo",
-    "decision_making": "Decisions", "final_third": "Final Third", "aerial": "Aerial", "defending": "Defending",
-    "holdup": "Hold-Up", "post_recovery": "Post-Recovery", "goalkeeping": "Goalkeeping",
+    "passing": "Passing",
+    "shooting": "Shooting",
+    "carrying": "Carrying",
+    "half_spaces": "Half-Spaces",
+    "tempo": "Tempo",
+    "decision_making": "Decisions",
+    "final_third": "Final Third",
+    "aerial": "Aerial",
+    "defending": "Defending",
+    "holdup": "Hold-Up",
+    "post_recovery": "Post-Recovery",
+    "goalkeeping": "Goalkeeping",
 }
 # (category key, stat label) per radar axis. A player missing that category (e.g. a keeper has no
 # Aerial tab) plots 0 on the axis rather than erroring.
-RADAR_METRICS = [("passing", "Progressive passes"), ("carrying", "Progressive carries"), ("shooting", "Goals"),
-                 ("aerial", "Aerial duels"), ("defending", "Tackles"), ("final_third", "Completeness")]
+RADAR_METRICS = [
+    ("passing", "Progressive passes"),
+    ("carrying", "Progressive carries"),
+    ("shooting", "Goals"),
+    ("aerial", "Aerial duels"),
+    ("defending", "Tackles"),
+    ("final_third", "Completeness"),
+]
 RADAR_LABELS = ["Prog. Passes", "Prog. Carries", "Goals", "Aerial Duels", "Tackles", "Final Third"]
 
 
@@ -681,8 +862,14 @@ def _percentile_for(cats: list, cat_key: str, label: str) -> float:
 
 
 def compare_radar(players: list) -> dict:
-    series = [{"name": p["name"], "color": PLAYER_COLORS[i % 4],
-               "values": [_r(_percentile_for(p["cats"], k, l)) for k, l in RADAR_METRICS]} for i, p in enumerate(players)]
+    series = [
+        {
+            "name": p["name"],
+            "color": PLAYER_COLORS[i % 4],
+            "values": [_r(_percentile_for(p["cats"], k, l)) for k, l in RADAR_METRICS],
+        }
+        for i, p in enumerate(players)
+    ]
     return {"type": "radar", "axes": RADAR_LABELS, "series": series}
 
 
@@ -700,21 +887,54 @@ def profile_radar(cats: list, name: str, vs: str = "players in the same position
         values.append(_r(v))
     if len(axes) < 3:
         return None
-    return {"type": "radar", "sub": f"Average percentile in each category, against {vs}",
-            "axes": axes, "series": [{"name": name, "color": PLAYER_COLORS[0], "values": values}]}
+    return {
+        "type": "radar",
+        "sub": f"Average percentile in each category, against {vs}",
+        "axes": axes,
+        "series": [{"name": name, "color": PLAYER_COLORS[0], "values": values}],
+    }
 
 
 GROUP_COLORS = {"attacker": "#dd7489", "midfielder": "#6accb4", "defender": "#5f98d9", "goalkeeper": "#dcae45"}
 
 
-def metric_scatter(points: list, x_label: str, y_label: str, x_unit: str = "", y_unit: str = "",
-                   x_invert: bool = False, y_invert: bool = False, sub: str = None) -> dict:
+def metric_scatter(
+    points: list,
+    x_label: str,
+    y_label: str,
+    x_unit: str = "",
+    y_unit: str = "",
+    x_invert: bool = False,
+    y_invert: bool = False,
+    sub: str = None,
+) -> dict:
     """Every player-season as a dot on two chosen metrics. points: dicts with x, y, name, team,
     league, season, position, group, id, minutes. Kept small: one array per dot."""
-    return {"type": "xy", "sub": sub, "xlabel": x_label, "ylabel": y_label, "xunit": x_unit, "yunit": y_unit,
-            "xinvert": x_invert, "yinvert": y_invert, "colors": GROUP_COLORS,
-            "points": [[_r(p["x"], 3), _r(p["y"], 3), p["name"], p["team"], p["id"], p["league"], p["season"],
-                        p["group"], p["minutes"]] for p in points]}
+    return {
+        "type": "xy",
+        "sub": sub,
+        "xlabel": x_label,
+        "ylabel": y_label,
+        "xunit": x_unit,
+        "yunit": y_unit,
+        "xinvert": x_invert,
+        "yinvert": y_invert,
+        "colors": GROUP_COLORS,
+        "points": [
+            [
+                _r(p["x"], 3),
+                _r(p["y"], 3),
+                p["name"],
+                p["team"],
+                p["id"],
+                p["league"],
+                p["season"],
+                p["group"],
+                p["minutes"],
+            ]
+            for p in points
+        ],
+    }
 
 
 def quadrant_plot(result: dict, info: dict, sub: str = None) -> dict:
@@ -723,24 +943,57 @@ def quadrant_plot(result: dict, info: dict, sub: str = None) -> dict:
     info maps a column to its {label, unit}."""
     preset, pts = result["preset"], result["points"]
     part = lambda col: [info.get(col, {}).get("label", col), info.get(col, {}).get("unit", "")]
-    return {"type": "xy", "sub": sub, "xlabel": preset["x"]["label"] + " index", "ylabel": preset["y"]["label"] + " index",
-            "xunit": "", "yunit": "", "xinvert": False, "yinvert": False, "colors": GROUP_COLORS,
-            "question": preset["question"], "quad": preset["quad"], "xparts": [part(c) for c in preset["x"]["cols"]],
-            "yparts": [part(c) for c in preset["y"]["cols"]],
-            "points": [[_r(p["x"], 1), _r(p["y"], 1), p["name"], p["team"], p["id"], p["league"], p["season"],
-                        p["group"], p["minutes"], [_r(v, 2) for v in p["raw"]]] for p in pts]}
+    return {
+        "type": "xy",
+        "sub": sub,
+        "xlabel": preset["x"]["label"] + " index",
+        "ylabel": preset["y"]["label"] + " index",
+        "xunit": "",
+        "yunit": "",
+        "xinvert": False,
+        "yinvert": False,
+        "colors": GROUP_COLORS,
+        "question": preset["question"],
+        "quad": preset["quad"],
+        "xparts": [part(c) for c in preset["x"]["cols"]],
+        "yparts": [part(c) for c in preset["y"]["cols"]],
+        "points": [
+            [
+                _r(p["x"], 1),
+                _r(p["y"], 1),
+                p["name"],
+                p["team"],
+                p["id"],
+                p["league"],
+                p["season"],
+                p["group"],
+                p["minutes"],
+                [_r(v, 2) for v in p["raw"]],
+            ]
+            for p in pts
+        ],
+    }
 
 
 def compare_composite(players: list) -> dict:
     items = []
     for i, p in enumerate(players):
         score = p["composite"]["score"]
-        items.append((p["name"], score if score is not None else 0, PLAYER_COLORS[i % 4], f"{score}" if score is not None else "-"))
+        items.append(
+            (
+                p["name"],
+                score if score is not None else 0,
+                PLAYER_COLORS[i % 4],
+                f"{score}" if score is not None else "-",
+            )
+        )
     return bars(items, sub="Position-weighted across every category")
 
 
 def compare_categories(players: list) -> dict:
-    present = [k for k in CATEGORY_ORDER if k != "linkup" and any(any(c["key"] == k for c in p["cats"]) for p in players)] or ["passing"]
+    present = [
+        k for k in CATEGORY_ORDER if k != "linkup" and any(any(c["key"] == k for c in p["cats"]) for p in players)
+    ] or ["passing"]
     series = []
     for i, p in enumerate(players):
         vals = []

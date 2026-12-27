@@ -29,8 +29,9 @@ XG_COLUMNS = ["shoot_xg_p90", "shoot_xg_per_shot", "pass_xa_p90"]
 MIN_SHOTS_FOR_PER_SHOT = 12
 
 
-def merge_xg_columns(season_parquet: str = config.PLAYER_SEASON_PARQUET,
-                     matches_dir: str = config.PLAYER_MATCHES_DIR) -> bool:
+def merge_xg_columns(
+    season_parquet: str = config.PLAYER_SEASON_PARQUET, matches_dir: str = config.PLAYER_MATCHES_DIR
+) -> bool:
     if not (os.path.exists(season_parquet) and os.path.isdir(matches_dir)):
         print("[xg_merge] no season parquet or overview data yet -- skipped")
         return False
@@ -52,8 +53,11 @@ def merge_xg_columns(season_parquet: str = config.PLAYER_SEASON_PARQUET,
     df["pass_xa_p90"] = (df["oxa"] / mins * 90).round(3)
     # same in-progress-season relaxation as core/advanced/gates.py, applied per row
     progress = df["season_progress"].fillna(1.0).clip(0, 1) if "season_progress" in df.columns else 1.0
-    need = (MIN_SHOTS_FOR_PER_SHOT * progress).apply(lambda v: max(min(MIN_SHOTS_FOR_PER_SHOT, 3), math.ceil(v))) \
-        if hasattr(progress, "apply") else MIN_SHOTS_FOR_PER_SHOT
+    need = (
+        (MIN_SHOTS_FOR_PER_SHOT * progress).apply(lambda v: max(min(MIN_SHOTS_FOR_PER_SHOT, 3), math.ceil(v)))
+        if hasattr(progress, "apply")
+        else MIN_SHOTS_FOR_PER_SHOT
+    )
     df["shoot_xg_per_shot"] = (df["oxg"] / df["oshots"].where(df["oshots"] >= need)).round(3)
     df = df.drop(columns=needed)
     df.to_parquet(season_parquet, index=False)

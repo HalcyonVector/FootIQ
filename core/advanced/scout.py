@@ -11,6 +11,7 @@ comparing two players only on the metrics BOTH have data for (rather than
 treating a missing metric as 0, which would penalize players for gaps in
 event coverage rather than genuine statistical difference).
 """
+
 import numpy as np
 import pandas as pd
 
@@ -73,7 +74,16 @@ def _percentile_matrix(cohort: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
 # The cached cohort keeps only the columns a result card needs: the full-width copy (all ~180
 # metric columns, for each of the four position groups) added up to most of a second copy of the
 # player table in memory. The percentiles are float32, plenty for a 0-100 rank.
-_COHORT_COLS = ["whoscored_player_id", "player_name", "team_name", "league", "season", "position", "total_minutes", "age"]
+_COHORT_COLS = [
+    "whoscored_player_id",
+    "player_name",
+    "team_name",
+    "league",
+    "season",
+    "position",
+    "total_minutes",
+    "age",
+]
 
 
 def _get_percentiles(df: pd.DataFrame, position_group: str) -> tuple:
@@ -88,9 +98,16 @@ def _get_percentiles(df: pd.DataFrame, position_group: str) -> tuple:
     return slim, pct
 
 
-def find_similar(df: pd.DataFrame, target_pid: int, target_league: str, target_season: str,
-                  limit: int = 20, max_age: int | None = None, leagues: list[str] | None = None,
-                  seasons: list[str] | None = None) -> tuple:
+def find_similar(
+    df: pd.DataFrame,
+    target_pid: int,
+    target_league: str,
+    target_season: str,
+    limit: int = 20,
+    max_age: int | None = None,
+    leagues: list[str] | None = None,
+    seasons: list[str] | None = None,
+) -> tuple:
     """Up to `limit` most statistically-similar OTHER REAL PLAYERS (never the
     target — not just their exact league/season row, but every season of
     theirs, since the cohort pools across seasons and a player's own other
@@ -106,7 +123,11 @@ def find_similar(df: pd.DataFrame, target_pid: int, target_league: str, target_s
     Returns (matches, widened): widened=True if the filters excluded every candidate and
     were loosened to show the best available matches. Age and league are loosened first;
     the season window is only dropped if nothing at all is left inside it."""
-    target_rows = df[(df["whoscored_player_id"] == int(target_pid)) & (df["league"] == target_league) & (df["season"] == target_season)]
+    target_rows = df[
+        (df["whoscored_player_id"] == int(target_pid))
+        & (df["league"] == target_league)
+        & (df["season"] == target_season)
+    ]
     if target_rows.empty:
         return [], False
     target_row = target_rows.iloc[0]
@@ -134,7 +155,7 @@ def find_similar(df: pd.DataFrame, target_pid: int, target_league: str, target_s
     norm = np.sqrt((a * a).sum(axis=1)) * np.sqrt((b * b).sum(axis=1))
     with np.errstate(divide="ignore", invalid="ignore"):
         sim = (a * b).sum(axis=1) / norm
-    not_target = pid_by_idx.to_numpy().astype("int64") != target_pid_int   # excludes EVERY season of the target's own
+    not_target = pid_by_idx.to_numpy().astype("int64") != target_pid_int  # excludes EVERY season of the target's own
     eligible = (valid.sum(axis=1) >= MIN_COMMON_METRICS) & (norm > 0) & not_target
     # Everything below works on row positions in `pct` with plain numpy arrays: the per-candidate
     # pandas lookups it replaced (~20k .loc calls per search) were most of the search's time.
@@ -143,7 +164,7 @@ def find_similar(df: pd.DataFrame, target_pid: int, target_league: str, target_s
     season_arr = cohort["season"].reindex(labels).to_numpy()
     league_arr = cohort["league"].reindex(labels).to_numpy()
     order = np.flatnonzero(eligible)
-    order = order[np.argsort(-sim[order], kind="stable")]          # most similar first
+    order = order[np.argsort(-sim[order], kind="stable")]  # most similar first
 
     def best_per_player(positions, season_ok=None):
         """First (= most similar) row of each player, optionally only rows whose season is allowed."""
@@ -164,7 +185,9 @@ def find_similar(df: pd.DataFrame, target_pid: int, target_league: str, target_s
     def _passes(i) -> bool:
         if max_age is not None:
             age = _clean_age(cohort.at[labels[i], "age"])
-            if age is None or age >= max_age:  # "Under 23" leaves out 23-year-olds; unknown age treated as "doesn't qualify", not benefit-of-the-doubt
+            if (
+                age is None or age >= max_age
+            ):  # "Under 23" leaves out 23-year-olds; unknown age treated as "doesn't qualify", not benefit-of-the-doubt
                 return False
         if leagues and league_arr[i] not in leagues:
             return False
@@ -173,20 +196,27 @@ def find_similar(df: pd.DataFrame, target_pid: int, target_league: str, target_s
     filtered = [i for i in pool if _passes(i)] if (max_age is not None or leagues) else pool
     widened = False
     if not filtered and (max_age is not None or leagues) and pool:
-        filtered = pool                       # loosen age and league, keep the season window
+        filtered = pool  # loosen age and league, keep the season window
         widened = True
     if not filtered and seasons and deduped:
-        filtered = deduped                    # nothing recent at all: fall back to every season
+        filtered = deduped  # nothing recent at all: fall back to every season
         widened = True
 
     out = []
     for i in filtered[:limit]:
         similarity = float(sim[i])
         r = cohort.loc[labels[i]]
-        out.append({
-            "player_id": int(r["whoscored_player_id"]), "name": r["player_name"], "team": r["team_name"],
-            "league": r["league"], "season": r["season"], "position": _clean_position(r["position"]),
-            "minutes": _clean_minutes(r["total_minutes"]), "age": _clean_age(r.get("age")),
-            "similarity": round(similarity * 100, 1),
-        })
+        out.append(
+            {
+                "player_id": int(r["whoscored_player_id"]),
+                "name": r["player_name"],
+                "team": r["team_name"],
+                "league": r["league"],
+                "season": r["season"],
+                "position": _clean_position(r["position"]),
+                "minutes": _clean_minutes(r["total_minutes"]),
+                "age": _clean_age(r.get("age")),
+                "similarity": round(similarity * 100, 1),
+            }
+        )
     return out, widened

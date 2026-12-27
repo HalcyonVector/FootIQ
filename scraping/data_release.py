@@ -23,6 +23,7 @@ Stdlib only on purpose: it runs in Render's build step before anything else is
 guaranteed, and `publish` shells out to the GitHub CLI (`gh`) that is already
 logged in on this machine.
 """
+
 import argparse
 import hashlib
 import json
@@ -45,7 +46,7 @@ REPO = os.environ.get("FOOTIQ_DATA_REPO", "HalcyonVector/FootIQ")
 TAG = "data"
 KEEP_ASSETS = 2
 CHUNK = 1 << 20
-FIXED_TIME = (2020, 1, 1, 0, 0, 0)   # zip entries get a constant timestamp so identical data => identical zip
+FIXED_TIME = (2020, 1, 1, 0, 0, 0)  # zip entries get a constant timestamp so identical data => identical zip
 
 
 def _sha256(path: Path) -> str:
@@ -79,8 +80,9 @@ def pack(out_zip: Path, data_dir: Path = DATA_DIR) -> dict:
 
 
 def _gh(*args: str, check=True) -> subprocess.CompletedProcess:
-    return subprocess.run(["gh", *args, "--repo", REPO], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", check=check)
+    return subprocess.run(
+        ["gh", *args, "--repo", REPO], capture_output=True, text=True, encoding="utf-8", errors="replace", check=check
+    )
 
 
 def publish(data_dir: Path = DATA_DIR, version_file: Path = VERSION_FILE) -> bool:
@@ -96,9 +98,16 @@ def publish(data_dir: Path = DATA_DIR, version_file: Path = VERSION_FILE) -> boo
         named = Path(tmp) / meta["asset"]
         tmp_zip.rename(named)
         if _gh("release", "view", TAG, check=False).returncode != 0:
-            _gh("release", "create", TAG, "--title", "FootIQ data",
-                "--notes", "Parquet datasets for the app. Managed by scraping/data_release.py; do not edit.")
-        print(f"[data] uploading {meta['asset']} ({meta['bytes']/1e6:.0f} MB)...", flush=True)
+            _gh(
+                "release",
+                "create",
+                TAG,
+                "--title",
+                "FootIQ data",
+                "--notes",
+                "Parquet datasets for the app. Managed by scraping/data_release.py; do not edit.",
+            )
+        print(f"[data] uploading {meta['asset']} ({meta['bytes'] / 1e6:.0f} MB)...", flush=True)
         _gh("release", "upload", TAG, str(named), "--clobber")
 
     meta["built"] = date.today().isoformat()
@@ -139,7 +148,7 @@ def fetch(force: bool = False, version_file: Path = VERSION_FILE, data_dir: Path
         return False
 
     url = os.environ.get("FOOTIQ_DATA_URL") or meta["url"]
-    print(f"[data] downloading {url} ({meta['bytes']/1e6:.0f} MB)...", flush=True)
+    print(f"[data] downloading {url} ({meta['bytes'] / 1e6:.0f} MB)...", flush=True)
     data_dir.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=data_dir.parent) as tmp:
         zpath = Path(tmp) / "data.zip"
@@ -152,7 +161,7 @@ def fetch(force: bool = False, version_file: Path = VERSION_FILE, data_dir: Path
 
         staging = Path(tmp) / "advanced"
         with zipfile.ZipFile(zpath) as zf:
-            for name in zf.namelist():                       # no path traversal out of staging
+            for name in zf.namelist():  # no path traversal out of staging
                 if Path(name).is_absolute() or ".." in Path(name).parts:
                     raise SystemExit(f"unsafe path in archive: {name}")
             zf.extractall(staging)

@@ -14,10 +14,21 @@ from core.advanced import gates
 from core.advanced.accumulate import PlayerAcc
 
 P90_KEYS = {
-    "hs_receptions", "hs_passes", "hs_prog_passes", "hs_carries", "hs_prog_carries",
-    "hs_takeons", "hs_key_passes", "hs_shots", "hs_into_box",
-    "hs_def_actions", "hs_tackles", "hs_interceptions", "hs_recoveries",
-    "hs_blocks", "hs_aerials_won",
+    "hs_receptions",
+    "hs_passes",
+    "hs_prog_passes",
+    "hs_carries",
+    "hs_prog_carries",
+    "hs_takeons",
+    "hs_key_passes",
+    "hs_shots",
+    "hs_into_box",
+    "hs_def_actions",
+    "hs_tackles",
+    "hs_interceptions",
+    "hs_recoveries",
+    "hs_blocks",
+    "hs_aerials_won",
 }
 
 
@@ -106,17 +117,23 @@ def finalize_half_spaces(totals: dict) -> dict:
             "hs_receptions": t.get("hs_receptions", 0),
             "hs_passes": t.get("hs_passes", 0),
             "hs_prog_passes": t.get("hs_prog_passes", 0),
-            "hs_progression_rate_pct": round(100 * t.get("hs_prog_passes", 0) / t.get("hs_passes", 0), 1) if t.get("hs_passes", 0) else None,
+            "hs_progression_rate_pct": round(100 * t.get("hs_prog_passes", 0) / t.get("hs_passes", 0), 1)
+            if t.get("hs_passes", 0)
+            else None,
             "hs_carries": t.get("hs_carries", 0),
             "hs_prog_carries": t.get("hs_prog_carries", 0),
             "hs_takeons": takeon_att,
-            "hs_takeon_success_pct": round(100 * t.get("hs_takeons_won", 0) / takeon_att, 1) if takeon_att >= gates.gate(10) else None,
+            "hs_takeon_success_pct": round(100 * t.get("hs_takeons_won", 0) / takeon_att, 1)
+            if takeon_att >= gates.gate(10)
+            else None,
             "hs_key_passes": t.get("hs_key_passes", 0),
             "hs_shots": t.get("hs_shots", 0),
             "hs_into_box": t.get("hs_into_box", 0),
             "hs_def_actions": t.get("hs_def_actions", 0),
             "hs_tackles": tackle_att,
-            "hs_tackle_success_pct": round(100 * t.get("hs_tackles_won", 0) / tackle_att, 1) if tackle_att >= gates.gate(10) else None,
+            "hs_tackle_success_pct": round(100 * t.get("hs_tackles_won", 0) / tackle_att, 1)
+            if tackle_att >= gates.gate(10)
+            else None,
             "hs_interceptions": t.get("hs_interceptions", 0),
             "hs_recoveries": t.get("hs_recoveries", 0),
             "hs_blocks": t.get("hs_blocks", 0),

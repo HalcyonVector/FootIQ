@@ -1,4 +1,5 @@
 """The raw match cache is compressed in place by Windows: same contents, less space, new files picked up."""
+
 import json
 import sys
 
@@ -10,14 +11,16 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="uses Windows fi
 
 
 def _match(n):
-    return json.dumps({"events": [{"id": n * 10000 + i, "type": {"displayName": "Pass"}, "x": i % 100} for i in range(4000)]})
+    return json.dumps(
+        {"events": [{"id": n * 10000 + i, "type": {"displayName": "Pass"}, "x": i % 100} for i in range(4000)]}
+    )
 
 
 def test_compresses_keeps_contents_and_picks_up_new_files(tmp_path):
-    season = tmp_path / "ENG-Premier League_2627"          # a name with a space, like the real ones
+    season = tmp_path / "ENG-Premier League_2627"  # a name with a space, like the real ones
     season.mkdir()
     (season / "1.json").write_text(_match(1), encoding="utf-8")
-    (season / "2.json").write_text("null", encoding="utf-8")     # a match with no data
+    (season / "2.json").write_text("null", encoding="utf-8")  # a match with no data
     quiet = lambda *_: None
     try:
         first = cc.compress(str(tmp_path), log=quiet)
@@ -31,7 +34,7 @@ def test_compresses_keeps_contents_and_picks_up_new_files(tmp_path):
 
     (season / "3.json").write_text(_match(3), encoding="utf-8")  # next week's match
     assert cc.compress(str(tmp_path), log=quiet)["files"] == 1
-    assert cc.compress(str(tmp_path), log=quiet)["files"] == 0   # nothing left to do
+    assert cc.compress(str(tmp_path), log=quiet)["files"] == 0  # nothing left to do
 
     (season / "1.json").write_text(_match(9), encoding="utf-8")  # a re-scraped match overwrites fine
     assert (season / "1.json").read_text(encoding="utf-8") == _match(9)

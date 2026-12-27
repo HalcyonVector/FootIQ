@@ -15,15 +15,17 @@ reliability(m) = m / (m + K), K = M * (1 - r) / r. Shots per 90 (r = 0.89) need 
 tackle success (r = 0.09) needs a whole season many times over, so a single season moves it little.
 This is the usual empirical-Bayes shrinkage of rates; displayed values stay the real numbers.
 """
+
 import pandas as pd
 
-TYPICAL_MINUTES = 2000.0   # minutes per season of the players the correlations come from
-DEFAULT_R = 0.5            # a metric with no correlation on record: half signal at TYPICAL_MINUTES
+TYPICAL_MINUTES = 2000.0  # minutes per season of the players the correlations come from
+DEFAULT_R = 0.5  # a metric with no correlation on record: half signal at TYPICAL_MINUTES
 R_FLOOR, R_CEIL = 0.05, 0.95
 
 
 def minutes_for_half_signal(col: str) -> float:
     from core.advanced import extras
+
     info = extras.stability().get(col) or {}
     r = info.get("r", DEFAULT_R)
     r = min(max(r if r == r else DEFAULT_R, R_FLOOR), R_CEIL)
@@ -49,7 +51,7 @@ def cohort_and_player(col: str, value: float, minutes: float, cohort: pd.DataFra
     group's median, so a player with almost no minutes lands near the 50th percentile."""
     vals = cohort[col]
     centre = vals.median()
-    if centre != centre:               # nobody in the group has this metric
+    if centre != centre:  # nobody in the group has this metric
         return vals, value
     k = minutes_for_half_signal(col)
     return adjusted(vals, cohort["total_minutes"], centre, k), adjusted(value, minutes, centre, k)
