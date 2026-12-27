@@ -5,7 +5,11 @@
  * quiet spell can take 20 to 30 seconds (or fail while it wakes), so errors say that.
  */
 const FootIQUI = (() => {
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
 
   function card(host, kind, title, text, retry) {
     host.innerHTML = `<div class="state-card state-${kind}" ${kind === "error" ? 'role="alert"' : ""}>
@@ -19,11 +23,18 @@ const FootIQUI = (() => {
   return {
     /** Something failed: say so, explain the likely cause, offer a retry. */
     error(host, message, retry) {
-      card(host, "error", message || "Could not load this.",
-        "The server may still be waking up. The first request after a quiet spell can take 20 to 30 seconds.", retry);
+      card(
+        host,
+        "error",
+        message || "Could not load this.",
+        "The server may still be waking up. The first request after a quiet spell can take 20 to 30 seconds.",
+        retry,
+      );
     },
     /** Nothing to show: say why and what to try. */
-    empty(host, title, hint) { card(host, "empty", title, hint); },
+    empty(host, title, hint) {
+      card(host, "empty", title, hint);
+    },
     /** Waiting: a labelled spinner. */
     loading(host, text) {
       host.innerHTML = `<div class="state-card state-loading"><div class="mini-spinner"></div><div class="state-title">${esc(text || "Loading…")}</div></div>`;

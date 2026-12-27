@@ -1,0 +1,14 @@
+{
+  "name": "footiq-lint",
+  "private": true,
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}

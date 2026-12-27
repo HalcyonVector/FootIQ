@@ -69,3 +69,4 @@ logs/
 
 # Local scratch (logs, commit-message drafts, helper scripts)
 dev/
+node_modules/

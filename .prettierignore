@@ -1,0 +1,11 @@
+# Generated files, saved data, pages and prose are left exactly as written.
+site/
+dev/
+data/
+*.json
+*.html
+*.md
+*.yml
+*.yaml
+ruff.toml
+*.webmanifest

@@ -8,20 +8,20 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // State
 // ─────────────────────────────────────────────────────────────────────────────
-let primaryPlayer = null;   // {id, name, team, league, season, position, minutes}
+let primaryPlayer = null; // {id, name, team, league, season, position, minutes}
 let primaryLeague = "Premier League";
 let primarySeason = window.DEFAULT_SEASON || (window.SEASONS && window.SEASONS[0]) || "2024-25";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DOM refs
 // ─────────────────────────────────────────────────────────────────────────────
-const toast           = document.getElementById("toast");
-const profileSection  = document.getElementById("profile-section");
-const chartsLoading   = document.getElementById("charts-loading");
+const toast = document.getElementById("toast");
+const profileSection = document.getElementById("profile-section");
+const chartsLoading = document.getElementById("charts-loading");
 const advancedSection = document.getElementById("advanced-section");
 const CHARTS_LOADING_HTML = chartsLoading ? chartsLoading.innerHTML : "";
-const advTabs         = document.getElementById("adv-tabs");
-const advPanels       = document.getElementById("adv-panels");
+const advTabs = document.getElementById("adv-tabs");
+const advPanels = document.getElementById("adv-panels");
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Utilities
@@ -34,19 +34,29 @@ function showToast(msg) {
 
 function debounce(fn, ms) {
   let t;
-  return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
+  return (...a) => {
+    clearTimeout(t);
+    t = setTimeout(() => fn(...a), ms);
+  };
 }
 
 function percentileColor(pct) {
-  const stops = [[0,[216,99,92]],[25,[217,138,84]],[50,[217,174,76]],[75,[79,178,134]],[100,[95,152,217]]];
+  const stops = [
+    [0, [216, 99, 92]],
+    [25, [217, 138, 84]],
+    [50, [217, 174, 76]],
+    [75, [79, 178, 134]],
+    [100, [95, 152, 217]],
+  ];
   pct = Math.max(0, Math.min(100, pct));
   for (let i = 0; i < stops.length - 1; i++) {
-    const [t0,c0] = stops[i], [t1,c1] = stops[i+1];
+    const [t0, c0] = stops[i],
+      [t1, c1] = stops[i + 1];
     if (pct >= t0 && pct <= t1) {
-      const a = (pct-t0)/(t1-t0);
-      const r = Math.round(c0[0]+a*(c1[0]-c0[0]));
-      const g = Math.round(c0[1]+a*(c1[1]-c0[1]));
-      const b = Math.round(c0[2]+a*(c1[2]-c0[2]));
+      const a = (pct - t0) / (t1 - t0);
+      const r = Math.round(c0[0] + a * (c1[0] - c0[0]));
+      const g = Math.round(c0[1] + a * (c1[1] - c0[1]));
+      const b = Math.round(c0[2] + a * (c1[2] - c0[2]));
       return `rgb(${r},${g},${b})`;
     }
   }
@@ -57,30 +67,32 @@ function percentileColor(pct) {
 // Build & wire the main league dropdown
 // ─────────────────────────────────────────────────────────────────────────────
 function initMainDropdown() {
-  const dd     = document.getElementById("dd-main");
-  const ddSel  = document.getElementById("dd-sel-main");
+  const dd = document.getElementById("dd-main");
+  const ddSel = document.getElementById("dd-sel-main");
   const ddMenu = document.getElementById("dd-menu-main");
-  const lgInput= document.getElementById("main-league");
+  const lgInput = document.getElementById("main-league");
 
-  ddMenu.innerHTML = window.LEAGUES.map(lg => `
+  ddMenu.innerHTML = window.LEAGUES.map(
+    (lg) => `
     <div class="dd-item ${lg.id === "Premier League" ? "active" : ""}"
          data-value="${lg.id}" data-logo="${lg.logo}" data-name="${lg.name}">
       <img src="${lg.logo}" alt="" style="width:20px;height:20px;object-fit:contain;margin-right:8px;" />
       <span>${lg.name}</span>
     </div>
-  `).join("");
+  `,
+  ).join("");
 
-  ddSel.addEventListener("click", e => {
+  ddSel.addEventListener("click", (e) => {
     e.stopPropagation();
     dd.classList.toggle("open");
   });
 
-  ddMenu.querySelectorAll(".dd-item").forEach(item => {
+  ddMenu.querySelectorAll(".dd-item").forEach((item) => {
     item.addEventListener("click", () => {
       primaryLeague = item.dataset.value;
       ddSel.innerHTML = `<img src="${item.dataset.logo}" alt="" style="width:20px;height:20px;object-fit:contain;margin-right:8px;" /><span class="dd-name">${item.dataset.name}</span><span class="dd-arrow">▾</span>`;
       dd.classList.remove("open");
-      ddMenu.querySelectorAll(".dd-item").forEach(i => i.classList.remove("active"));
+      ddMenu.querySelectorAll(".dd-item").forEach((i) => i.classList.remove("active"));
       item.classList.add("active");
       lgInput.value = primaryLeague;
       if (primaryPlayer) resetPrimaryPlayer();
@@ -89,7 +101,7 @@ function initMainDropdown() {
 
   wireMenuKeys(dd, ddSel, ddMenu, "League");
 
-  document.getElementById("main-season")?.addEventListener("change", e => {
+  document.getElementById("main-season")?.addEventListener("change", (e) => {
     primarySeason = e.target.value;
     if (primaryPlayer) resetPrimaryPlayer();
   });
@@ -99,43 +111,57 @@ function initMainDropdown() {
 // Main search
 // ─────────────────────────────────────────────────────────────────────────────
 function initMainSearch() {
-  const searchEl  = document.getElementById("main-search");
+  const searchEl = document.getElementById("main-search");
   const resultsEl = document.getElementById("main-results");
 
-  let searchSeq = 0;   // answers can arrive out of order: only the newest query may fill the list
+  let searchSeq = 0; // answers can arrive out of order: only the newest query may fill the list
   const doSearch = debounce(async (isGlobal = false) => {
     const seq = ++searchSeq;
     const q = searchEl.value.trim();
-    if (q.length < 2) { resultsEl.innerHTML = ""; resultsEl.classList.remove("active"); return; }
+    if (q.length < 2) {
+      resultsEl.innerHTML = "";
+      resultsEl.classList.remove("active");
+      return;
+    }
     try {
-      const url = `/api/search?name=${encodeURIComponent(q)}&league=${primaryLeague}&season=${primarySeason}${isGlobal === true ? '&all_leagues=1' : ''}`;
-      const res  = await fetch(url);
+      const url = `/api/search?name=${encodeURIComponent(q)}&league=${primaryLeague}&season=${primarySeason}${isGlobal === true ? "&all_leagues=1" : ""}`;
+      const res = await fetch(url);
       const data = await res.json();
       if (seq !== searchSeq) return;
-      if (data.error) { showToast(data.error); return; }
+      if (data.error) {
+        showToast(data.error);
+        return;
+      }
       if (!data.length && !isGlobal) {
         return doSearch(true);
       } else if (!data.length) {
         resultsEl.innerHTML = `<div class="result-item" style="color:var(--muted);justify-content:center">No players found</div>`;
-        resultsEl.classList.add("active"); return;
+        resultsEl.classList.add("active");
+        return;
       }
-      resultsEl.innerHTML = data.map(p => `
-        <div class="result-item" data-id="${p.id}" data-player='${JSON.stringify(p).replace(/'/g,"&#39;")}'>
+      resultsEl.innerHTML = data
+        .map(
+          (p) => `
+        <div class="result-item" data-id="${p.id}" data-player='${JSON.stringify(p).replace(/'/g, "&#39;")}'>
           <div class="result-item-icon">${p.name.charAt(0).toUpperCase()}</div>
           <div>
             <div class="result-name">${p.name}</div>
-            <div class="result-meta">${[p.team, p.league, p.position].filter(Boolean).join(', ')}</div>
+            <div class="result-meta">${[p.team, p.league, p.position].filter(Boolean).join(", ")}</div>
           </div>
         </div>
-      `).join("");
+      `,
+        )
+        .join("");
       resultsEl.classList.add("active");
-    } catch { showToast("Search failed."); }
+    } catch {
+      showToast("Search failed.");
+    }
   }, 380);
 
   searchEl.addEventListener("input", doSearch);
   wireSearchKeys(searchEl, resultsEl);
 
-  resultsEl.addEventListener("click", e => {
+  resultsEl.addEventListener("click", (e) => {
     const item = e.target.closest(".result-item[data-id]");
     if (!item) return;
     selectPrimaryPlayer(JSON.parse(item.dataset.player));
@@ -158,12 +184,15 @@ function initMainSearch() {
 function _syncPrimaryFilters(player) {
   if (player.league && player.league !== primaryLeague) {
     primaryLeague = player.league;
-    const lgItem = [...document.querySelectorAll("#dd-menu-main .dd-item")]
-      .find(i => i.dataset.value === player.league);
+    const lgItem = [...document.querySelectorAll("#dd-menu-main .dd-item")].find(
+      (i) => i.dataset.value === player.league,
+    );
     if (lgItem) {
       document.getElementById("dd-sel-main").innerHTML =
         `<img src="${lgItem.dataset.logo}" alt="" style="width:20px;height:20px;object-fit:contain;margin-right:8px;" /><span class="dd-name">${lgItem.dataset.name}</span><span class="dd-arrow">▾</span>`;
-      document.querySelectorAll("#dd-menu-main .dd-item").forEach(i => i.classList.remove("active"));
+      document
+        .querySelectorAll("#dd-menu-main .dd-item")
+        .forEach((i) => i.classList.remove("active"));
       lgItem.classList.add("active");
     }
     const lgInput = document.getElementById("main-league");
@@ -207,12 +236,14 @@ let _pendingTab = new URLSearchParams(location.search).get("tab");
 
 function _openTabFromLink(want) {
   if (want === "similar") {
-    advancedSection.scrollIntoView({ behavior: "smooth", block: "end" });     // the similar players load once this is in view
+    advancedSection.scrollIntoView({ behavior: "smooth", block: "end" }); // the similar players load once this is in view
     let tries = 0;
     const wait = setInterval(() => {
       const sim = document.getElementById("similar-section");
-      if (sim && sim.style.display === "block") { clearInterval(wait); sim.scrollIntoView({ behavior: "smooth", block: "start" }); }
-      else if (++tries > 60) clearInterval(wait);
+      if (sim && sim.style.display === "block") {
+        clearInterval(wait);
+        sim.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (++tries > 60) clearInterval(wait);
     }, 250);
     return;
   }
@@ -222,28 +253,46 @@ function _openTabFromLink(want) {
   advancedSection.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-const RECENT_KEY = "footiq.recent", RECENT_MAX = 6;
+const RECENT_KEY = "footiq.recent",
+  RECENT_MAX = 6;
 
 function _rememberPlayer(p) {
   // kept in this browser only (localStorage): nothing is sent anywhere
   try {
     const keep = { id: p.id, name: p.name, team: p.team, league: p.league, season: p.season };
-    const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").filter(x => x.id !== keep.id);
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]").filter(
+      (x) => x.id !== keep.id,
+    );
     localStorage.setItem(RECENT_KEY, JSON.stringify([keep, ...list].slice(0, RECENT_MAX)));
-  } catch { /* storage blocked: no recent list */ }
+  } catch {
+    /* storage blocked: no recent list */
+  }
 }
 
 function _renderRecent() {
   const box = document.getElementById("search-hints");
   if (!box) return;
   let list = [];
-  try { list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch { return; }
-  if (!list.length) return;                 // a first visit keeps the example names
-  const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  box.innerHTML = `<span>Recent:</span>` + list.map(p =>
-    `<a class="hint-btn hint-recent" title="${esc(p.team)} · ${esc(p.league)} ${esc(p.season)}"
-        href="/player?player_id=${encodeURIComponent(p.id)}&league=${encodeURIComponent(p.league)}&season=${encodeURIComponent(p.season)}">${esc(p.name)}</a>`
-  ).join("");
+  try {
+    list = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+  } catch {
+    return;
+  }
+  if (!list.length) return; // a first visit keeps the example names
+  const esc = (t) =>
+    String(t ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+    );
+  box.innerHTML =
+    `<span>Recent:</span>` +
+    list
+      .map(
+        (p) =>
+          `<a class="hint-btn hint-recent" title="${esc(p.team)} · ${esc(p.league)} ${esc(p.season)}"
+        href="/player?player_id=${encodeURIComponent(p.id)}&league=${encodeURIComponent(p.league)}&season=${encodeURIComponent(p.season)}">${esc(p.name)}</a>`,
+      )
+      .join("");
 }
 
 async function selectPrimaryPlayer(player, { scroll = true } = {}) {
@@ -258,7 +307,7 @@ async function selectPrimaryPlayer(player, { scroll = true } = {}) {
   renderProfileHeader(player);
   loadSeasonSwitcher(player);
 
-  chartsLoading.innerHTML = CHARTS_LOADING_HTML;          // restore the spinner (a failed load may have swapped in an error card)
+  chartsLoading.innerHTML = CHARTS_LOADING_HTML; // restore the spinner (a failed load may have swapped in an error card)
   chartsLoading.style.display = "flex";
   advancedSection.style.display = "none";
 
@@ -270,11 +319,12 @@ async function selectPrimaryPlayer(player, { scroll = true } = {}) {
   // photo/name header (rendered just above) and the chartsLoading spinner
   // are both already on screen the instant this fires, so there's always
   // something real to scroll to and look at while the rest loads in.
-  if (scroll) setTimeout(() => {
-    const navH = document.querySelector(".navbar")?.offsetHeight || 70;
-    const top = profileSection.getBoundingClientRect().top + window.scrollY - navH - 16;
-    smoothScrollTo(top, 900);
-  }, 50);
+  if (scroll)
+    setTimeout(() => {
+      const navH = document.querySelector(".navbar")?.offsetHeight || 70;
+      const top = profileSection.getBoundingClientRect().top + window.scrollY - navH - 16;
+      smoothScrollTo(top, 900);
+    }, 50);
 
   // "passing" is always the first Advanced Metrics tab shown, for every
   // player regardless of position (CATEGORY_ORDER + GK gating both put/keep
@@ -288,7 +338,7 @@ async function selectPrimaryPlayer(player, { scroll = true } = {}) {
   // Overview (stat line, form, shot map, heatmaps, career) loads in parallel
   // and shows itself when ready; it hides silently if no overview data exists.
   const overviewSettled = FootIQOverview.load(player, primaryLeague, primarySeason);
-  FootIQSimilar.load(player, primaryLeague, primarySeason);   // lazy: fetches once the Advanced block scrolls into view
+  FootIQSimilar.load(player, primaryLeague, primarySeason); // lazy: fetches once the Advanced block scrolls into view
 
   // Stats are precomputed (fast parquet lookup) — reveal them immediately.
   // Charts (Combination Play now, per-category charts later) load lazily
@@ -300,11 +350,19 @@ async function selectPrimaryPlayer(player, { scroll = true } = {}) {
 // "View Profile" links already use, kept in the address bar so copying the
 // URL reopens exactly this player-season.
 function _shareUrl(player) {
-  const p = new URLSearchParams({ player_id: player.id, league: player.league || primaryLeague, season: player.season || primarySeason });
+  const p = new URLSearchParams({
+    player_id: player.id,
+    league: player.league || primaryLeague,
+    season: player.season || primarySeason,
+  });
   return `${location.origin}${location.pathname}?${p}`;
 }
 function _writeShareUrl(player) {
-  try { history.replaceState(null, "", _shareUrl(player)); } catch { /* non-fatal */ }
+  try {
+    history.replaceState(null, "", _shareUrl(player));
+  } catch {
+    /* non-fatal */
+  }
 }
 
 // Season switcher: every league/season this player has data for. Picking one
@@ -313,9 +371,11 @@ async function loadSeasonSwitcher(player) {
   const slot = document.getElementById("season-switch-slot");
   if (!slot) return;
   try {
-    const res = await fetch(`/api/player?id=${player.id}&league=${encodeURIComponent(player.league)}&season=${encodeURIComponent(player.season)}`);
+    const res = await fetch(
+      `/api/player?id=${player.id}&league=${encodeURIComponent(player.league)}&season=${encodeURIComponent(player.season)}`,
+    );
     const data = await res.json();
-    if (!res.ok || primaryPlayer !== player) return;   // stale: user already moved on
+    if (!res.ok || primaryPlayer !== player) return; // stale: user already moved on
 
     // "Limited sample" is decided server-side relative to the minutes the
     // team actually played in this competition (a flat minutes floor would
@@ -346,45 +406,65 @@ async function loadSeasonSwitcher(player) {
     }
 
     const seasons = data.seasons || [];
-    if (seasons.length < 2) { slot.innerHTML = ""; return; }
+    if (seasons.length < 2) {
+      slot.innerHTML = "";
+      return;
+    }
     const cur = `${player.league}|${player.season}`;
     slot.innerHTML = `
       <label class="season-switch">
         <span>Season</span>
         <select id="season-switch-select" aria-label="Switch season">
-          ${seasons.map(s => {
-            const v = `${s.league}|${s.season}`;
-            return `<option value="${v}" ${v === cur ? "selected" : ""}>${s.season} · ${s.league} · ${s.team} (${s.minutes.toLocaleString()} min)</option>`;
-          }).join("")}
+          ${seasons
+            .map((s) => {
+              const v = `${s.league}|${s.season}`;
+              return `<option value="${v}" ${v === cur ? "selected" : ""}>${s.season} · ${s.league} · ${s.team} (${s.minutes.toLocaleString()} min)</option>`;
+            })
+            .join("")}
         </select>
       </label>`;
-    document.getElementById("season-switch-select").addEventListener("change", async e => {
+    document.getElementById("season-switch-select").addEventListener("change", async (e) => {
       const want = e.target.value;
       const [league, season] = want.split("|");
       try {
-        const r = await fetch(`/api/player?id=${player.id}&league=${encodeURIComponent(league)}&season=${encodeURIComponent(season)}`);
+        const r = await fetch(
+          `/api/player?id=${player.id}&league=${encodeURIComponent(league)}&season=${encodeURIComponent(season)}`,
+        );
         const d = await r.json();
-        if (e.target.value !== want || primaryPlayer !== player) return;   // a later choice, or another player, came first
+        if (e.target.value !== want || primaryPlayer !== player) return; // a later choice, or another player, came first
         if (d.player) selectPrimaryPlayer(d.player, { scroll: false });
-      } catch { showToast("Could not switch season."); }
+      } catch {
+        showToast("Could not switch season.");
+      }
     });
-  } catch { slot.innerHTML = ""; }
+  } catch {
+    slot.innerHTML = "";
+  }
 }
 
 function resetPrimaryPlayer() {
   primaryPlayer = null;
-  try { history.replaceState(null, "", location.pathname); } catch { /* non-fatal */ }
+  try {
+    history.replaceState(null, "", location.pathname);
+  } catch {
+    /* non-fatal */
+  }
   FootIQOverview.reset();
   FootIQSimilar.reset();
   profileSection.style.display = "none";
   showFinderHome(true);
 }
 
-function _initialsAvatar(name, size=80) {
-  const initials = name.split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
-  const colors = ["#d0718a","#e59bac","#a8405a","#d0718a","#e59bac","#a8405a"];
+function _initialsAvatar(name, size = 80) {
+  const initials = name
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+  const colors = ["#d0718a", "#e59bac", "#a8405a", "#d0718a", "#e59bac", "#a8405a"];
   const color = colors[name.charCodeAt(0) % colors.length];
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${size/2}' cy='${size/2}' r='${size/2}' fill='${color}22'/><circle cx='${size/2}' cy='${size/2}' r='${size/2-1}' fill='none' stroke='${color}' stroke-width='1.5'/><text x='${size/2}' y='${size/2+size*0.15}' text-anchor='middle' font-family='system-ui,sans-serif' font-size='${size*0.3}' font-weight='700' fill='${color}'>${initials}</text></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 ${size} ${size}'><circle cx='${size / 2}' cy='${size / 2}' r='${size / 2}' fill='${color}22'/><circle cx='${size / 2}' cy='${size / 2}' r='${size / 2 - 1}' fill='none' stroke='${color}' stroke-width='1.5'/><text x='${size / 2}' y='${size / 2 + size * 0.15}' text-anchor='middle' font-family='system-ui,sans-serif' font-size='${size * 0.3}' font-weight='700' fill='${color}'>${initials}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
@@ -399,9 +479,11 @@ function renderProfileHeader(player) {
       <div class="profile-name">${player.name}</div>
       <div class="profile-sub">${player.position}</div>
       <div class="profile-team">
-        ${player.team
-          ? `<a class="team-link" href="/team?${new URLSearchParams({ league: player.league || primaryLeague, season: player.season || primarySeason, team: player.team })}" title="Results, squad and table position">${player.team}</a>`
-          : "<span></span>"}
+        ${
+          player.team
+            ? `<a class="team-link" href="/team?${new URLSearchParams({ league: player.league || primaryLeague, season: player.season || primarySeason, team: player.team })}" title="Results, squad and table position">${player.team}</a>`
+            : "<span></span>"
+        }
         ${player.league ? `<span style="color:var(--muted)">&middot; ${player.league}</span>` : ""}
       </div>
       <div class="profile-season-stats" id="season-stats-row">
@@ -421,9 +503,13 @@ function renderProfileHeader(player) {
 // placeholder renderProfileHeader() put there rather than blocking the
 // header on it.
 function renderProfileRadar(spec) {
-  const box = document.getElementById("adv-profile"), host = document.getElementById("adv-profile-chart");
+  const box = document.getElementById("adv-profile"),
+    host = document.getElementById("adv-profile-chart");
   if (!box || !host) return;
-  if (!spec || typeof FootIQCharts === "undefined") { box.style.display = "none"; return; }
+  if (!spec || typeof FootIQCharts === "undefined") {
+    box.style.display = "none";
+    return;
+  }
   FootIQCharts.render(host, spec);
   box.style.display = "block";
 }
@@ -431,8 +517,12 @@ function renderProfileRadar(spec) {
 function renderProfileScore(composite) {
   const slot = document.getElementById("profile-score-slot");
   if (!slot) return;
-  const score = composite && composite.score !== null && composite.score !== undefined ? composite.score : null;
-  if (score === null) { slot.remove(); return; }
+  const score =
+    composite && composite.score !== null && composite.score !== undefined ? composite.score : null;
+  if (score === null) {
+    slot.remove();
+    return;
+  }
   slot.outerHTML = `
     <div class="profile-score" id="profile-score-slot" title="Composite rating: a position-weighted blend of this player's category percentiles. It measures style and involvement as much as quality, and tracks WhoScored's average match rating only moderately (rank correlation about 0.7 for attackers, 0.5 for midfielders and defenders, 0.4 for goalkeepers).">
       <div class="score-num">${score}</div>
@@ -465,10 +555,14 @@ async function fetchWikiImage(name, team = "") {
 async function applyWikiImage(name, team, ...imgEls) {
   const url = await fetchWikiImage(name, team);
   if (url) {
-    imgEls.forEach(el => { if (el) el.src = url; });
+    imgEls.forEach((el) => {
+      if (el) el.src = url;
+    });
   } else {
     const dataUrl = _initialsAvatar(name, 80);
-    imgEls.forEach(el => { if (el) el.src = dataUrl; });
+    imgEls.forEach((el) => {
+      if (el) el.src = dataUrl;
+    });
   }
 }
 
@@ -477,7 +571,13 @@ async function applyWikiImage(name, team, ...imgEls) {
 // value+bar+percentile right), shared by every Advanced Metrics tab. Sits in
 // the left column of .adv-panel-body next to that tab's chart card.
 // ─────────────────────────────────────────────────────────────────────────────
-const LEGEND_STOPS = [["Elite 80+", 90], ["Above 60+", 70], ["Average 40+", 50], ["Below 20+", 30], ["Poor", 10]];
+const LEGEND_STOPS = [
+  ["Elite 80+", 90],
+  ["Above 60+", 70],
+  ["Average 40+", 50],
+  ["Below 20+", 30],
+  ["Poor", 10],
+];
 
 function renderStatCard(cat, containerId) {
   const el = document.getElementById(containerId);
@@ -487,31 +587,33 @@ function renderStatCard(cat, containerId) {
     <div class="adv-stat-card-title">${cat.label}</div>
     ${cat.desc ? `<div class="adv-stat-card-desc">${cat.desc}</div>` : ""}
     <div class="stat-card-rows">
-      ${stats.map(s => {
-        const color = percentileColor(s.percentile);
-        const noData = s.no_data || s.value === null;
-        // How well this metric repeats from one season to the next (see core/advanced/extras.py):
-        // a "noisy" flag where a single season says little, a quiet tooltip everywhere else.
-        const rel = s.reliability;
-        const relTip = rel
-          ? (rel.tier === "low"
+      ${stats
+        .map((s) => {
+          const color = percentileColor(s.percentile);
+          const noData = s.no_data || s.value === null;
+          // How well this metric repeats from one season to the next (see core/advanced/extras.py):
+          // a "noisy" flag where a single season says little, a quiet tooltip everywhere else.
+          const rel = s.reliability;
+          const relTip = rel
+            ? rel.tier === "low"
               ? `Single-season values of this metric correlate only r = ${rel.r} with the same player's next season, so read this percentile loosely.`
-              : `Repeats from season to season: ${rel.tier} (r = ${rel.r}).`)
-          : "";
-        return `
+              : `Repeats from season to season: ${rel.tier} (r = ${rel.r}).`
+            : "";
+          return `
           <div class="stat-card-row">
             <span class="scr-label"${relTip ? ` title="${relTip}"` : ""}>${s.label}${rel && rel.tier === "low" ? '<span class="scr-rel">noisy</span>' : ""}</span>
             <div class="scr-right">
-              <span class="scr-val" style="--pc:${noData ? 'var(--muted)' : color}">${noData ? '-' : s.value + (s.unit || '')}</span>
+              <span class="scr-val" style="--pc:${noData ? "var(--muted)" : color}">${noData ? "-" : s.value + (s.unit || "")}</span>
               <div class="scr-bar-bg"><div class="scr-bar-fill" style="width:${noData ? 0 : Math.min(s.percentile, 100)}%; background:${color}; box-shadow: 0 0 10px ${color}44;"></div></div>
             </div>
           </div>`;
-      }).join("")}
+        })
+        .join("")}
     </div>
     <div class="stat-card-legend">
       ${LEGEND_STOPS.map(([lbl, pct]) => `<span><i class="scl-dot" style="background:${percentileColor(pct)}"></i>${lbl}</span>`).join("")}
     </div>
-    ${stats.some(s => s.reliability && s.reliability.tier === "low") ? '<div class="adv-stat-card-desc" style="margin-top:6px">"noisy": a metric that repeats only weakly from one season to the next, so one season of data gives a rough percentile only.</div>' : ""}
+    ${stats.some((s) => s.reliability && s.reliability.tier === "low") ? '<div class="adv-stat-card-desc" style="margin-top:6px">"noisy": a metric that repeats only weakly from one season to the next, so one season of data gives a rough percentile only.</div>' : ""}
   `;
 }
 
@@ -526,7 +628,7 @@ let statScope = "all";
 function syncScopeControl() {
   const box = document.getElementById("adv-scope");
   if (!box) return;
-  const lg = (window.LEAGUES || []).find(l => l.id === primaryLeague);
+  const lg = (window.LEAGUES || []).find((l) => l.id === primaryLeague);
   const btn = document.getElementById("adv-scope-league");
   if (btn) btn.textContent = `${(lg && lg.name) || primaryLeague} only`;
   // A player outside those five leagues is not in the Top 5 pool, so there is nothing to rank them against: hide it
@@ -534,7 +636,9 @@ function syncScopeControl() {
   const top5Btn = document.getElementById("adv-scope-top5");
   if (top5Btn) top5Btn.style.display = inTop5 ? "" : "none";
   if (statScope === "top5" && !inTop5) statScope = "all";
-  box.querySelectorAll(".adv-scope-btn").forEach(b => b.classList.toggle("active", b.dataset.scope === statScope));
+  box
+    .querySelectorAll(".adv-scope-btn")
+    .forEach((b) => b.classList.toggle("active", b.dataset.scope === statScope));
   box.style.display = "flex";
 }
 
@@ -542,11 +646,11 @@ function wireScopeControl() {
   const box = document.getElementById("adv-scope");
   if (!box || box.dataset.wired) return;
   box.dataset.wired = "1";
-  box.addEventListener("click", e => {
+  box.addEventListener("click", (e) => {
     const b = e.target.closest(".adv-scope-btn");
     if (!b || b.dataset.scope === statScope || !primaryPlayer) return;
     statScope = b.dataset.scope;
-    Object.keys(_chartCache).forEach(k => delete _chartCache[k]);   // charts carry percentile stats too
+    Object.keys(_chartCache).forEach((k) => delete _chartCache[k]); // charts carry percentile stats too
     fetchAdvancedStats(primaryPlayer);
   });
 }
@@ -559,28 +663,50 @@ let _advToken = 0;
 async function fetchAdvancedStats(player, holdUntil) {
   if (!advancedSection) return true;
   const mine = ++_advToken;
-  const settle = card => { chartsLoading.style.display = "block"; card(chartsLoading); renderProfileScore(null); return false; };
+  const settle = (card) => {
+    chartsLoading.style.display = "block";
+    card(chartsLoading);
+    renderProfileScore(null);
+    return false;
+  };
   const retry = () => {
     chartsLoading.innerHTML = CHARTS_LOADING_HTML;
     chartsLoading.style.display = "flex";
-    fetchAdvancedStats(player, holdUntil).then(ok => { if (ok) chartsLoading.style.display = "none"; });
+    fetchAdvancedStats(player, holdUntil).then((ok) => {
+      if (ok) chartsLoading.style.display = "none";
+    });
   };
-  const activeCat = advTabs && advTabs.querySelector(".adv-tab-btn.active")
-    ? advTabs.querySelector(".adv-tab-btn.active").dataset.cat : null;
+  const activeCat =
+    advTabs && advTabs.querySelector(".adv-tab-btn.active")
+      ? advTabs.querySelector(".adv-tab-btn.active").dataset.cat
+      : null;
   try {
     const res = await fetch("/api/advanced-stats", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ player_id: player.id, league: primaryLeague, season: primarySeason, scope: statScope }),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        player_id: player.id,
+        league: primaryLeague,
+        season: primarySeason,
+        scope: statScope,
+      }),
     });
     const data = await res.json();
     if (mine !== _advToken) return null;
     if (!res.ok || !data.categories || !data.categories.length) {
-      if (res.status >= 500) return settle(h => FootIQUI.error(h, "Could not load the advanced stats.", retry));
-      return settle(h => FootIQUI.empty(h, "No advanced stats for this player-season",
-        "Try another season from the Season menu above, or a player with more minutes."));
+      if (res.status >= 500)
+        return settle((h) => FootIQUI.error(h, "Could not load the advanced stats.", retry));
+      return settle((h) =>
+        FootIQUI.empty(
+          h,
+          "No advanced stats for this player-season",
+          "Try another season from the Season menu above, or a player with more minutes.",
+        ),
+      );
     }
     renderAdvancedStats(data.categories);
-    if (activeCat) {                       // a scope change keeps you on the tab you were reading
+    if (activeCat) {
+      // a scope change keeps you on the tab you were reading
       const again = advTabs.querySelector(`.adv-tab-btn[data-cat="${activeCat}"]`);
       if (again) again.click();
     }
@@ -589,14 +715,18 @@ async function fetchAdvancedStats(player, holdUntil) {
     renderProfileRadar(data.profile);
     renderProfileScore(data.composite);
     FootIQOverview.renderInsights(data.insights);
-    if (holdUntil) await holdUntil;        // reveal it after the overview has taken (or given up) its place above
-    if (primaryPlayer !== player || mine !== _advToken) return null;  // the user already moved on
+    if (holdUntil) await holdUntil; // reveal it after the overview has taken (or given up) its place above
+    if (primaryPlayer !== player || mine !== _advToken) return null; // the user already moved on
     advancedSection.style.display = "block";
-    if (_pendingTab) { const want = _pendingTab; _pendingTab = null; setTimeout(() => _openTabFromLink(want), 300); }
+    if (_pendingTab) {
+      const want = _pendingTab;
+      _pendingTab = null;
+      setTimeout(() => _openTabFromLink(want), 300);
+    }
     return true;
   } catch {
     if (mine !== _advToken) return null;
-    return settle(h => FootIQUI.error(h, "Could not load the advanced stats.", retry));
+    return settle((h) => FootIQUI.error(h, "Could not load the advanced stats.", retry));
   }
 }
 
@@ -604,31 +734,69 @@ async function fetchAdvancedStats(player, holdUntil) {
 // activation via /api/category-chart. "linkup" has its own endpoints/flow,
 // handled separately.
 const CHART_CATEGORIES = new Set([
-  "passing", "shooting", "carrying", "aerial", "holdup", "half_spaces",
-  "tempo", "defending", "post_recovery", "goalkeeping", "decision_making", "final_third",
+  "passing",
+  "shooting",
+  "carrying",
+  "aerial",
+  "holdup",
+  "half_spaces",
+  "tempo",
+  "defending",
+  "post_recovery",
+  "goalkeeping",
+  "decision_making",
+  "final_third",
 ]);
 
 // category -> filter control config (radio = pick one, checkbox = pick many).
 // Omitted from this map = no filter row for that category.
 const CHART_FILTERS = {
-  passing: { type: "radio", default: "progressive", options: [
-    ["progressive", "Progressive & into box"], ["all", "All passes"],
-  ]},
-  aerial: { type: "checkbox", default: ["open_play", "set_piece"], options: [
-    ["open_play", "Open play"], ["set_piece", "Set piece"],
-  ]},
-  half_spaces: { type: "radio", default: "offensive", options: [
-    ["offensive", "Offensive"], ["defensive", "Defensive"], ["both", "Both"],
-  ]},
-  carrying: { type: "checkbox", default: ["prog_pass", "takeon_won", "takeon_lost"], options: [
-    ["prog_pass", "Prog. pass after"], ["takeon_won", "Take-on won after"], ["takeon_lost", "Take-on lost after"],
-  ]},
-  holdup: { type: "radio", default: "final", options: [
-    ["final", "Final third"], ["middle", "Middle third"], ["whole", "Whole pitch"],
-  ]},
+  passing: {
+    type: "radio",
+    default: "progressive",
+    options: [
+      ["progressive", "Progressive & into box"],
+      ["all", "All passes"],
+    ],
+  },
+  aerial: {
+    type: "checkbox",
+    default: ["open_play", "set_piece"],
+    options: [
+      ["open_play", "Open play"],
+      ["set_piece", "Set piece"],
+    ],
+  },
+  half_spaces: {
+    type: "radio",
+    default: "offensive",
+    options: [
+      ["offensive", "Offensive"],
+      ["defensive", "Defensive"],
+      ["both", "Both"],
+    ],
+  },
+  carrying: {
+    type: "checkbox",
+    default: ["prog_pass", "takeon_won", "takeon_lost"],
+    options: [
+      ["prog_pass", "Prog. pass after"],
+      ["takeon_won", "Take-on won after"],
+      ["takeon_lost", "Take-on lost after"],
+    ],
+  },
+  holdup: {
+    type: "radio",
+    default: "final",
+    options: [
+      ["final", "Final third"],
+      ["middle", "Middle third"],
+      ["whole", "Whole pitch"],
+    ],
+  },
 };
 
-const _chartCache = {};        // _chartKey(...) -> {charts:[...]}
+const _chartCache = {}; // _chartKey(...) -> {charts:[...]}
 
 // The cache key carries the player, competition, season and ranking scope, not just the tab and
 // filter. With only "${catKey}:${filterStr}" a season switch or a new player reused the charts of
@@ -640,7 +808,7 @@ function _chartContext() {
 function _chartKey(catKey, filterStr, ctx = _chartContext()) {
   return `${ctx}|${catKey}:${filterStr}`;
 }
-const _chartFilterState = {};  // catKey -> current filter value (string for radio, array for checkbox)
+const _chartFilterState = {}; // catKey -> current filter value (string for radio, array for checkbox)
 
 // Tab-order prefetch: chart generation is real server-side work (matplotlib
 // rendering, especially slow on Render's free-tier CPU), so switching to a
@@ -658,14 +826,17 @@ let _prefetchTimer = null;
 const PREFETCH_DELAY_MS = 2500;
 
 function _cancelPrefetch() {
-  if (_prefetchTimer) { clearTimeout(_prefetchTimer); _prefetchTimer = null; }
+  if (_prefetchTimer) {
+    clearTimeout(_prefetchTimer);
+    _prefetchTimer = null;
+  }
 }
 
 function _scheduleNextTabPrefetch(catKey) {
   _cancelPrefetch();
   const idx = _categoryOrder.indexOf(catKey);
   if (idx === -1) return;
-  const next = _categoryOrder.slice(idx + 1).find(k => k !== "linkup" && CHART_CATEGORIES.has(k));
+  const next = _categoryOrder.slice(idx + 1).find((k) => k !== "linkup" && CHART_CATEGORIES.has(k));
   if (!next) return;
   _prefetchTimer = setTimeout(() => _prefetchCategoryChart(next), PREFETCH_DELAY_MS);
 }
@@ -680,7 +851,7 @@ function _scheduleNextTabPrefetch(catKey) {
 // one queue behind the first instead of the two ever running usefully in
 // parallel. Concurrent callers for the same (catKey, filterStr) now share
 // one underlying fetch instead of duplicating it.
-const _chartFetchesInFlight = {};  // cacheKey -> Promise<data|null>
+const _chartFetchesInFlight = {}; // cacheKey -> Promise<data|null>
 
 function _fetchCategoryChartData(catKey, filterStr) {
   const cacheKey = _chartKey(catKey, filterStr);
@@ -690,10 +861,15 @@ function _fetchCategoryChartData(catKey, filterStr) {
   const promise = (async () => {
     try {
       const res = await fetch("/api/category-chart", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          player_id: primaryPlayer.id, league: primaryLeague, season: primarySeason,
-          category: catKey, filter: filterStr, scope: statScope,
+          player_id: primaryPlayer.id,
+          league: primaryLeague,
+          season: primarySeason,
+          category: catKey,
+          filter: filterStr,
+          scope: statScope,
         }),
       });
       const data = await res.json();
@@ -713,37 +889,47 @@ function _fetchCategoryChartData(catKey, filterStr) {
 async function _prefetchCategoryChart(catKey) {
   if (!primaryPlayer) return;
   const cfg = CHART_FILTERS[catKey];
-  const filterVal = _chartFilterState[catKey] !== undefined ? _chartFilterState[catKey] : (cfg ? cfg.default : null);
-  const filterStr = Array.isArray(filterVal) ? filterVal.join(",") : (filterVal || "");
-  await _fetchCategoryChartData(catKey, filterStr);  // result unused here — this call is only for its _chartCache side effect
+  const filterVal =
+    _chartFilterState[catKey] !== undefined ? _chartFilterState[catKey] : cfg ? cfg.default : null;
+  const filterStr = Array.isArray(filterVal) ? filterVal.join(",") : filterVal || "";
+  await _fetchCategoryChartData(catKey, filterStr); // result unused here — this call is only for its _chartCache side effect
 }
 
 function renderAdvancedStats(categories) {
-  _categoryOrder = categories.map(c => c.key);
-  advTabs.innerHTML = categories.map((cat, i) =>
-    `<button class="adv-tab-btn${i === 0 ? " active" : ""}" data-cat="${cat.key}">${cat.label}</button>`
-  ).join("");
+  _categoryOrder = categories.map((c) => c.key);
+  advTabs.innerHTML = categories
+    .map(
+      (cat, i) =>
+        `<button class="adv-tab-btn${i === 0 ? " active" : ""}" data-cat="${cat.key}">${cat.label}</button>`,
+    )
+    .join("");
   // On a phone the 12 tabs do not fit in a row, so the same choice is offered as a native picker;
   // it just clicks the matching tab, so both stay in step.
   const tabSelect = document.getElementById("adv-tab-select");
   if (tabSelect) {
-    tabSelect.innerHTML = categories.map(cat => `<option value="${cat.key}">${cat.label}</option>`).join("");
+    tabSelect.innerHTML = categories
+      .map((cat) => `<option value="${cat.key}">${cat.label}</option>`)
+      .join("");
     tabSelect.onchange = () => {
       const b = advTabs.querySelector(`.adv-tab-btn[data-cat="${tabSelect.value}"]`);
       if (b) b.click();
     };
   }
 
-  advPanels.innerHTML = categories.map((cat, i) => `
+  advPanels.innerHTML = categories
+    .map(
+      (cat, i) => `
     <div class="adv-panel" data-cat="${cat.key}" id="adv-panel-${cat.key}" style="display:${i === 0 ? "block" : "none"}">
       <div class="adv-panel-body">
         <div class="adv-stat-card" id="adv-stat-${cat.key}"></div>
         <div class="adv-chart-card" id="adv-chart-${cat.key}"></div>
       </div>
     </div>
-  `).join("");
+  `,
+    )
+    .join("");
 
-  categories.forEach(cat => {
+  categories.forEach((cat) => {
     if (cat.key === "linkup") {
       renderLinkupStatCard(cat, `adv-stat-${cat.key}`);
       document.getElementById(`adv-chart-${cat.key}`).innerHTML = `
@@ -762,17 +948,17 @@ function renderAdvancedStats(categories) {
     }
   });
 
-  advTabs.querySelectorAll(".adv-tab-btn").forEach(btn => {
+  advTabs.querySelectorAll(".adv-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      _cancelPrefetch();  // a real click always wins over a queued background prefetch
-      advTabs.querySelectorAll(".adv-tab-btn").forEach(b => b.classList.remove("active"));
+      _cancelPrefetch(); // a real click always wins over a queued background prefetch
+      advTabs.querySelectorAll(".adv-tab-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       if (tabSelect) tabSelect.value = btn.dataset.cat;
       // The strip scrolls horizontally instead of wrapping now, so a tab
       // near either edge can be half-cut-off when clicked — bring it fully
       // into view within the strip itself (not the whole page).
       btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-      advPanels.querySelectorAll(".adv-panel").forEach(p => {
+      advPanels.querySelectorAll(".adv-panel").forEach((p) => {
         p.style.display = p.dataset.cat === btn.dataset.cat ? "block" : "none";
       });
       activateTab(btn.dataset.cat);
@@ -812,15 +998,20 @@ function _chartGridSpinner() {
 
 function renderChartCardShell(catKey) {
   const cfg = CHART_FILTERS[catKey];
-  const filterHtml = cfg ? `
+  const filterHtml = cfg
+    ? `
     <div class="adv-chart-filter" id="adv-chart-filter-${catKey}">
-      ${cfg.options.map(([val, label]) => {
-        const active = cfg.type === "radio" ? val === cfg.default : cfg.default.includes(val);
-        return `<button type="button" class="adv-chart-filter-btn${active ? " active" : ""}" data-val="${val}">${label}</button>`;
-      }).join("")}
-    </div>` : "";
+      ${cfg.options
+        .map(([val, label]) => {
+          const active = cfg.type === "radio" ? val === cfg.default : cfg.default.includes(val);
+          return `<button type="button" class="adv-chart-filter-btn${active ? " active" : ""}" data-val="${val}">${label}</button>`;
+        })
+        .join("")}
+    </div>`
+    : "";
   const statsRowHtml = CHART_STATS_CATEGORIES.has(catKey)
-    ? `<div class="profile-season-stats" id="adv-chart-stats-${catKey}" style="margin-bottom:10px"></div>` : "";
+    ? `<div class="profile-season-stats" id="adv-chart-stats-${catKey}" style="margin-bottom:10px"></div>`
+    : "";
   return `${filterHtml}${statsRowHtml}<div class="adv-chart-grid" id="adv-chart-grid-${catKey}">${_chartGridSpinner()}</div>`;
 }
 
@@ -829,15 +1020,17 @@ function wireChartFilterControls(catKey) {
   if (!el || el.dataset.wired) return;
   el.dataset.wired = "1";
   const cfg = CHART_FILTERS[catKey];
-  el.querySelectorAll(".adv-chart-filter-btn").forEach(btn => {
+  el.querySelectorAll(".adv-chart-filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (cfg.type === "radio") {
-        el.querySelectorAll(".adv-chart-filter-btn").forEach(b => b.classList.remove("active"));
+        el.querySelectorAll(".adv-chart-filter-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         _chartFilterState[catKey] = btn.dataset.val;
       } else {
         btn.classList.toggle("active");
-        _chartFilterState[catKey] = [...el.querySelectorAll(".adv-chart-filter-btn.active")].map(b => b.dataset.val);
+        _chartFilterState[catKey] = [...el.querySelectorAll(".adv-chart-filter-btn.active")].map(
+          (b) => b.dataset.val,
+        );
       }
       loadCategoryChart(catKey, true);
     });
@@ -851,7 +1044,7 @@ async function loadCategoryChart(catKey, forceReload = false) {
     _chartFilterState[catKey] = cfg ? cfg.default : null;
   }
   const filterVal = _chartFilterState[catKey];
-  const filterStr = Array.isArray(filterVal) ? filterVal.join(",") : (filterVal || "");
+  const filterStr = Array.isArray(filterVal) ? filterVal.join(",") : filterVal || "";
   const ctx = _chartContext();
   const cacheKey = _chartKey(catKey, filterStr, ctx);
 
@@ -859,14 +1052,17 @@ async function loadCategoryChart(catKey, forceReload = false) {
     renderChartImages(catKey, _chartCache[cacheKey]);
     return;
   }
-  if (forceReload) delete _chartCache[cacheKey];  // a filter change revisiting an old value should still re-render, not silently reuse it
+  if (forceReload) delete _chartCache[cacheKey]; // a filter change revisiting an old value should still re-render, not silently reuse it
 
   const grid = document.getElementById(`adv-chart-grid-${catKey}`);
   if (grid) grid.innerHTML = _chartGridSpinner();
 
   const data = await _fetchCategoryChartData(catKey, filterStr);
-  if (ctx !== _chartContext()) return;   // the player, season or scope changed while this was loading
-  if (!data) { renderChartError(catKey); return; }
+  if (ctx !== _chartContext()) return; // the player, season or scope changed while this was loading
+  if (!data) {
+    renderChartError(catKey);
+    return;
+  }
   renderChartImages(catKey, data);
 }
 
@@ -876,7 +1072,8 @@ function renderChartImages(catKey, data) {
   if (data.stats && catKey === "carrying") {
     const s = data.stats;
     const statsRow = document.getElementById(`adv-chart-stats-${catKey}`);
-    if (statsRow) statsRow.innerHTML = `
+    if (statsRow)
+      statsRow.innerHTML = `
       <span class="profile-stat-chip goal-chip">Prog. Carries: ${s.prog_carries}</span>
       <span class="profile-stat-chip card-y-chip">Prog. pass after: ${s.prog_pass_after}</span>
       <span class="profile-stat-chip assist-chip">Take-on won after: ${s.takeon_won_after}</span>
@@ -888,7 +1085,8 @@ function renderChartImages(catKey, data) {
 
 function renderChartError(catKey) {
   const grid = document.getElementById(`adv-chart-grid-${catKey}`);
-  if (grid) grid.innerHTML = `<div class="adv-chart-tile" style="grid-column:1/-1"><div class="adv-chart-tile-body" style="color:var(--muted);font-size:12px">No chart data for this player/season.</div></div>`;
+  if (grid)
+    grid.innerHTML = `<div class="adv-chart-tile" style="grid-column:1/-1"><div class="adv-chart-tile-body" style="color:var(--muted);font-size:12px">No chart data for this player/season.</div></div>`;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -896,11 +1094,11 @@ function renderChartError(catKey) {
 // a "most-found teammates" table + dropdown selector; right side is the
 // chart for whichever teammate is selected, loaded lazily per selection.
 // ─────────────────────────────────────────────────────────────────────────────
-let linkupTeammates = null;    // null = not fetched yet; [] = fetched, no data
+let linkupTeammates = null; // null = not fetched yet; [] = fetched, no data
 let linkupLoading = false;
 let linkupPasserId = null;
 let linkupActiveTeammateId = null;
-let _linkupDetailCache = {};   // teammateId -> {stats, chart}
+let _linkupDetailCache = {}; // teammateId -> {stats, chart}
 
 // Bumped on every player or season change, so a link-up response for the previous one is dropped
 // instead of filling the new player's table and cache.
@@ -926,7 +1124,9 @@ function renderLinkupStatCard(cat, containerId) {
     <div class="linkup-select-label">Show what a teammate does after receiving</div>
     <select class="linkup-select" id="linkup-select"></select>
   `;
-  document.getElementById("linkup-select").addEventListener("change", e => selectLinkupTeammate(e.target.value));
+  document
+    .getElementById("linkup-select")
+    .addEventListener("change", (e) => selectLinkupTeammate(e.target.value));
 }
 
 async function loadLinkupTab() {
@@ -936,8 +1136,13 @@ async function loadLinkupTab() {
   const body = document.getElementById("linkup-table-body");
   try {
     const res = await fetch("/api/linkup-teammates", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ player_id: primaryPlayer.id, league: primaryLeague, season: primarySeason }),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        player_id: primaryPlayer.id,
+        league: primaryLeague,
+        season: primarySeason,
+      }),
     });
     const data = await res.json();
     if (gen !== _linkupGen) return;
@@ -948,25 +1153,32 @@ async function loadLinkupTab() {
     linkupPasserId = data.player_whoscored_id;
 
     if (!linkupTeammates.length) {
-      if (body) body.innerHTML = `<tr><td colspan="2" style="color:var(--muted)">Not enough data</td></tr>`;
+      if (body)
+        body.innerHTML = `<tr><td colspan="2" style="color:var(--muted)">Not enough data</td></tr>`;
       return;
     }
 
     if (body) {
-      body.innerHTML = linkupTeammates.map((t, i) =>
-        `<tr data-id="${t.teammate_id}" class="${i === 0 ? "active" : ""}"><td>${t.name}</td><td>${t.pass_count}</td></tr>`
-      ).join("");
-      body.querySelectorAll("tr[data-id]").forEach(tr =>
-        tr.addEventListener("click", () => selectLinkupTeammate(tr.dataset.id)));
+      body.innerHTML = linkupTeammates
+        .map(
+          (t, i) =>
+            `<tr data-id="${t.teammate_id}" class="${i === 0 ? "active" : ""}"><td>${t.name}</td><td>${t.pass_count}</td></tr>`,
+        )
+        .join("");
+      body
+        .querySelectorAll("tr[data-id]")
+        .forEach((tr) => tr.addEventListener("click", () => selectLinkupTeammate(tr.dataset.id)));
     }
     const select = document.getElementById("linkup-select");
-    if (select) select.innerHTML = linkupTeammates.map(t =>
-      `<option value="${t.teammate_id}">${t.name} (${t.pass_count} passes)</option>`
-    ).join("");
+    if (select)
+      select.innerHTML = linkupTeammates
+        .map((t) => `<option value="${t.teammate_id}">${t.name} (${t.pass_count} passes)</option>`)
+        .join("");
 
     await selectLinkupTeammate(linkupTeammates[0].teammate_id);
   } catch {
-    if (gen === _linkupGen && body) body.innerHTML = `<tr><td colspan="2" style="color:var(--muted)">Could not load. Switch tabs and come back to retry.</td></tr>`;
+    if (gen === _linkupGen && body)
+      body.innerHTML = `<tr><td colspan="2" style="color:var(--muted)">Could not load. Switch tabs and come back to retry.</td></tr>`;
   } finally {
     if (gen === _linkupGen) linkupLoading = false;
   }
@@ -975,8 +1187,9 @@ async function loadLinkupTab() {
 async function selectLinkupTeammate(teammateId) {
   teammateId = String(teammateId);
   linkupActiveTeammateId = teammateId;
-  document.querySelectorAll("#linkup-table-body tr[data-id]").forEach(tr =>
-    tr.classList.toggle("active", tr.dataset.id === teammateId));
+  document
+    .querySelectorAll("#linkup-table-body tr[data-id]")
+    .forEach((tr) => tr.classList.toggle("active", tr.dataset.id === teammateId));
   const select = document.getElementById("linkup-select");
   if (select) select.value = teammateId;
 
@@ -993,49 +1206,59 @@ async function selectLinkupTeammate(teammateId) {
   const current = () => gen === _linkupGen && linkupActiveTeammateId === teammateId;
   try {
     const res = await fetch("/api/linkup-detail", {
-      method: "POST", headers: { "Content-Type": "application/json" },
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        passer_id: linkupPasserId, teammate_id: teammateId,
-        league: primaryLeague, season: primarySeason,
+        passer_id: linkupPasserId,
+        teammate_id: teammateId,
+        league: primaryLeague,
+        season: primarySeason,
       }),
     });
     const data = await res.json();
     if (gen !== _linkupGen || !res.ok || !data.spec) return;
     _linkupDetailCache[teammateId] = data;
-    if (current()) renderLinkupDetail(data);   // a quicker click on another teammate wins
-  } catch { /* silent */ }
-  finally { if (spinner && current()) spinner.style.display = "none"; }
+    if (current()) renderLinkupDetail(data); // a quicker click on another teammate wins
+  } catch {
+    /* silent */
+  } finally {
+    if (spinner && current()) spinner.style.display = "none";
+  }
 }
 
 function renderLinkupDetail(data) {
   const s = data.stats;
   const statsRow = document.getElementById("linkup-stats-row");
-  if (statsRow) statsRow.innerHTML = `
+  if (statsRow)
+    statsRow.innerHTML = `
     <span class="profile-stat-chip goal-chip">Prog. Passes: ${s.prog_passes}</span>
     <span class="profile-stat-chip card-y-chip">Prog. Carries: ${s.prog_carries}</span>
     <span class="profile-stat-chip assist-chip">Take-Ons: ${s.take_ons_won}</span>
     <span class="profile-stat-chip apps-chip">Shots: ${s.shots}</span>
   `;
   const chartEl = document.getElementById("linkup-chart");
-  if (chartEl) { FootIQCharts.render(chartEl, data.spec); chartEl.style.display = "block"; }
+  if (chartEl) {
+    FootIQCharts.render(chartEl, data.spec);
+    chartEl.style.display = "block";
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Close any open dropdowns on outside click
 // ─────────────────────────────────────────────────────────────────────────────
 document.addEventListener("click", () => {
-  document.querySelectorAll(".custom-dd.open").forEach(d => d.classList.remove("open"));
-  document.querySelectorAll(".search-results.active").forEach(r => r.classList.remove("active"));
+  document.querySelectorAll(".custom-dd.open").forEach((d) => d.classList.remove("open"));
+  document.querySelectorAll(".search-results.active").forEach((r) => r.classList.remove("active"));
 });
 
 // Prevent search result closing when clicking inside the search card
-document.querySelector(".search-card")?.addEventListener("click", e => e.stopPropagation());
+document.querySelector(".search-card")?.addEventListener("click", (e) => e.stopPropagation());
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Hint buttons (pre-fill search)
 // ─────────────────────────────────────────────────────────────────────────────
-document.querySelectorAll(".hint-btn:not(.hint-recent)").forEach(btn => {
-  btn.addEventListener("click", e => {
+document.querySelectorAll(".hint-btn:not(.hint-recent)").forEach((btn) => {
+  btn.addEventListener("click", (e) => {
     e.stopPropagation();
     const searchEl = document.getElementById("main-search");
     if (!searchEl) return;
@@ -1060,12 +1283,22 @@ async function initFromQuery() {
   try {
     // /api/player falls back to the player's newest season if this exact
     // league/season has no row, so a stale link still lands somewhere real.
-    const res = await fetch(`/api/player?id=${encodeURIComponent(pid)}&league=${encodeURIComponent(league)}&season=${encodeURIComponent(season)}`);
+    const res = await fetch(
+      `/api/player?id=${encodeURIComponent(pid)}&league=${encodeURIComponent(league)}&season=${encodeURIComponent(season)}`,
+    );
     const data = await res.json();
     if (data.player) selectPrimaryPlayer(data.player);
-    else if (res.status === 404 || res.status === 400) showFinderHome(true), FootIQUI.empty(note, "That player is not in the data", "The link may be old or mistyped. Search for the player by name above.");
+    else if (res.status === 404 || res.status === 400)
+      (showFinderHome(true),
+        FootIQUI.empty(
+          note,
+          "That player is not in the data",
+          "The link may be old or mistyped. Search for the player by name above.",
+        ));
     else throw new Error(data.error || "no player");
-  } catch { FootIQUI.error(note, "Could not load that player.", initFromQuery); }
+  } catch {
+    FootIQUI.error(note, "Could not load that player.", initFromQuery);
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

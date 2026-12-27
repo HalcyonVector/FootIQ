@@ -9,19 +9,23 @@
 (() => {
   const orig = window.fetch.bind(window);
   const RETRY_STATUS = new Set([502, 503, 504]);
-  const DELAYS = [3000, 7000, 12000];   // waits before retry 1, 2, 3
+  const DELAYS = [3000, 7000, 12000]; // waits before retry 1, 2, 3
   const NOTE_AFTER_MS = 4000;
 
-  let pending = 0, timer = null, note = null;
+  let pending = 0,
+    timer = null,
+    note = null;
   function showNote() {
     if (note || !document.body) return;
     note = document.createElement("div");
     note.setAttribute("role", "status");
-    note.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;" +
+    note.style.cssText =
+      "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;" +
       "width:max-content;max-width:min(92vw,460px);padding:10px 16px;border-radius:12px;font:500 14px/1.4 var(--font);" +
       "color:var(--text);background:var(--surface-2);border:1px solid var(--border-strong);" +
       "box-shadow:0 10px 30px rgba(0,0,0,.4);text-align:center";
-    note.textContent = "Starting up and loading the player data. The first visit after a quiet spell takes a little while.";
+    note.textContent =
+      "Starting up and loading the player data. The first visit after a quiet spell takes a little while.";
     document.body.appendChild(note);
   }
   function begin() {
@@ -30,7 +34,10 @@
   function end() {
     if (--pending === 0) {
       clearTimeout(timer);
-      if (note) { note.remove(); note = null; }
+      if (note) {
+        note.remove();
+        note = null;
+      }
     }
   }
 
@@ -46,7 +53,7 @@
         } catch (err) {
           if (i >= DELAYS.length || (init && init.signal && init.signal.aborted)) throw err;
         }
-        await new Promise(r => setTimeout(r, DELAYS[i]));
+        await new Promise((r) => setTimeout(r, DELAYS[i]));
       }
     } finally {
       end();

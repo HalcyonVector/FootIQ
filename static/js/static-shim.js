@@ -14,10 +14,11 @@
   if (!window.FOOTIQ_STATIC) return;
   const native = window.fetch.bind(window);
   const files = {};
-  const load = name => (files[name] ||= native(`/data/${name}.json`).then(r => {
-    if (!r.ok) throw new Error(name);
-    return r.json();
-  }));
+  const load = (name) =>
+    (files[name] ||= native(`/data/${name}.json`).then((r) => {
+      if (!r.ok) throw new Error(name);
+      return r.json();
+    }));
   const reply = (obj, status = 200) =>
     new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json" } });
 
@@ -25,14 +26,19 @@
   native("/api/health", { cache: "no-store" }).catch(() => {});
 
   // Fetch the search index while the visitor is still reading the page, so the first search is instant.
-  window.addEventListener("load", () => setTimeout(() => { searchIndex().catch(() => {}); }, 800));
+  window.addEventListener("load", () =>
+    setTimeout(() => {
+      searchIndex().catch(() => {});
+    }, 800),
+  );
 
   // ── search ────────────────────────────────────────────────────────────────
   let index = null;
   async function searchIndex() {
     if (index) return index;
     const raw = await load("search-index");
-    const byLeagueSeason = new Map(), bySeason = new Map();
+    const byLeagueSeason = new Map(),
+      bySeason = new Map();
     for (const r of raw.rows) {
       const lsKey = raw.league[r[4]] + "\u0000" + raw.season[r[5]];
       (byLeagueSeason.get(lsKey) || byLeagueSeason.set(lsKey, []).get(lsKey)).push(r);
@@ -46,7 +52,10 @@
   function fold(s, translate) {
     let out = "";
     for (const c of s || "") out += translate[c] ?? c;
-    return out.normalize("NFD").replace(/[^\x00-\x7f]/g, "").toLowerCase();
+    return out
+      .normalize("NFD")
+      .replace(/[^\x00-\x7f]/g, "")
+      .toLowerCase();
   }
 
   function rank(norm, q, i) {
@@ -63,15 +72,23 @@
       hits.push([rank(r[0], q, i), -(r[7] || 0), r[0], r]);
     }
     hits.sort((a, b) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0));
-    return hits.slice(0, 15).map(h => {
+    return hits.slice(0, 15).map((h) => {
       const r = h[3];
-      return { id: r[1], name: r[2], team: raw.team[r[3]], league: raw.league[r[4]], season: raw.season[r[5]],
-               position: raw.position[r[6]], minutes: r[7], age: r[8] };
+      return {
+        id: r[1],
+        name: r[2],
+        team: raw.team[r[3]],
+        league: raw.league[r[4]],
+        season: raw.season[r[5]],
+        position: raw.position[r[6]],
+        minutes: r[7],
+        age: r[8],
+      };
     });
   }
 
   async function search(params) {
-    const name = (params.get("name") || "").trim();   // the server strips spaces too
+    const name = (params.get("name") || "").trim(); // the server strips spaces too
     if (name.length < 2) return [];
     const league = params.get("league") || "Premier League";
     const season = params.get("season") || "2024-25";
@@ -89,11 +106,21 @@
     const url = typeof input === "string" ? input : (input && input.url) || "";
     const method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
     if (method === "POST" && url.startsWith("/api/") && init && typeof init.body === "string") {
-      try {   // the answers Explore and Scout open with are built in advance, so those pages never open empty
-        const sorted = s => JSON.stringify(Object.entries(JSON.parse(s)).sort((a, b) => a[0] < b[0] ? -1 : 1).map(([k, v]) => [k, String(v)]));
-        const hit = (await load("openings")).find(o => o.path === url && sorted(o.body) === sorted(init.body));
+      try {
+        // the answers Explore and Scout open with are built in advance, so those pages never open empty
+        const sorted = (s) =>
+          JSON.stringify(
+            Object.entries(JSON.parse(s))
+              .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+              .map(([k, v]) => [k, String(v)]),
+          );
+        const hit = (await load("openings")).find(
+          (o) => o.path === url && sorted(o.body) === sorted(init.body),
+        );
         if (hit) return reply(hit.reply);
-      } catch (e) { /* ask the real server */ }
+      } catch (e) {
+        /* ask the real server */
+      }
     }
     if (method === "GET" && url.startsWith("/api/")) {
       const u = new URL(url, location.origin);
@@ -106,7 +133,9 @@
           return players[i] ? reply(players[i]) : reply({ error: "no such player" }, 404);
         }
         if (u.pathname === "/api/season-goals") {
-          const slug = fold(u.searchParams.get("league"), {}).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+          const slug = fold(u.searchParams.get("league"), {})
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
           return reply(await load(`goals/${slug}`));
         }
         if (u.pathname === "/api/example-chances") return reply(await load("example-chances"));
